@@ -1,6 +1,5 @@
 package dev.russellcullen.moxcounter.ui.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -112,50 +111,36 @@ fun Counter(
     }
 }
 
+const val PLAYERS_MIN = 1
+const val PLAYERS_MAX = 6
+
 @Preview
 @Composable
 fun PlayerGrid(
     initNum: Int = 4,
 ) {
     var num by remember { mutableStateOf(initNum) }
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(4.dp)) {
-        when (num) {
-            2 -> PlayerView(
-                modifier = Modifier
-                    .fillMaxHeight(0.5f),
-                rotation = Rotation.TOP,
-            )
-            3 -> Duo(modifier = Modifier.weight(2f))
-            4 -> {
-                PlayerView(
-                    modifier = Modifier
-                        .weight(1f),
-                    rotation = Rotation.TOP
-                )
-                Duo(modifier = Modifier.weight(2f))
-            }
+    Column(
+        modifier = Modifier.fillMaxSize().padding(4.dp),
 
-            5 -> {
-                Duo(modifier = Modifier.weight(2f))
-                Duo(modifier = Modifier.weight(2f))
-            }
-
-            6 -> {
+    ) {
+        val remaining = num -1
+        if (remaining % 2 == 1) {
+            PlayerView(modifier = Modifier.weight(1f), rotation = Rotation.TOP)
+        }
+        repeat(remaining / 2) {
+            Row(Modifier.weight(2f)) {
                 PlayerView(
                     modifier = Modifier.weight(1f),
-                    rotation = Rotation.TOP,
+                    rotation = Rotation.LEFT
                 )
-                Duo(modifier = Modifier.weight(2f))
-                InfoRow { num = it }
-                Duo(modifier = Modifier.weight(2f))
+                PlayerView(
+                    modifier = Modifier.weight(1f),
+                    rotation = Rotation.RIGHT
+                )
             }
         }
-        if (num != 6) {
-            InfoRow { num = it }
-        }
-        // Always one on bottom
+        InfoRow { num = it }
         PlayerView(modifier = Modifier.weight(1f))
     }
 }
@@ -174,25 +159,11 @@ fun InfoRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            (1 .. 6).forEach { idx ->
+            (PLAYERS_MIN .. PLAYERS_MAX).forEach { idx ->
                 TextButton(onClick = { totalPlayersSelected(idx) }) {
                     Text(text = idx.toString())
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Duo(modifier: Modifier = Modifier) {
-    Row(modifier) {
-        PlayerView(
-            modifier = Modifier.weight(1f),
-            rotation = Rotation.LEFT
-        )
-        PlayerView(
-            modifier = Modifier.weight(1f),
-            rotation = Rotation.RIGHT
-        )
     }
 }

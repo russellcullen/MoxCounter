@@ -1,5 +1,6 @@
 package dev.russellcullen.moxcounter.ui.player
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -69,6 +73,7 @@ fun PlayerView(
         }
     }
 }
+
 @Composable
 fun Counter(
     isVertical: Boolean = false,
@@ -78,9 +83,11 @@ fun Counter(
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         val tint = Color.Black.copy(alpha = 0.25f)
-        Box(modifier = Modifier
+        val sizeModifier = Modifier
             .fillMaxHeight(if (isVertical) 1f else 0.5f)
             .fillMaxWidth(if (isVertical) 0.5f else 1f)
+
+        Box(modifier = sizeModifier
             .align(Alignment.TopStart)
             .clickable { if (isReversed) onPositiveClicked() else onNegativeClicked() }
         ) {
@@ -93,9 +100,7 @@ fun Counter(
                 tint = tint,
             )
         }
-        Box(modifier = Modifier
-            .fillMaxHeight(if (isVertical) 1f else 0.5f)
-            .fillMaxWidth(if (isVertical) 0.5f else 1f)
+        Box(modifier = sizeModifier
             .align(Alignment.BottomEnd)
             .clickable { if (isReversed) onNegativeClicked() else onPositiveClicked() }
         ) {
@@ -119,35 +124,70 @@ const val PLAYERS_MAX = 6
 fun PlayerGrid(
     initNum: Int = 4,
 ) {
-    var num by remember { mutableStateOf(initNum) }
-    Column(
-        modifier = Modifier.fillMaxSize().padding(4.dp),
-
-    ) {
-        val remaining = num -1
-        if (remaining % 2 == 1) {
-            PlayerView(modifier = Modifier.weight(1f), rotation = Rotation.TOP)
-        }
-        repeat(remaining / 2) {
-            Row(Modifier.weight(2f)) {
-                PlayerView(
-                    modifier = Modifier.weight(1f),
-                    rotation = Rotation.LEFT
-                )
-                PlayerView(
-                    modifier = Modifier.weight(1f),
-                    rotation = Rotation.RIGHT
+    BoxWithConstraints {
+        var num by remember { mutableStateOf(initNum) }
+        var infoExpanded by remember { mutableStateOf(true) }
+        var rowTop by remember { mutableStateOf(0f) }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
+        ) {
+            val remaining = num - 1
+            if (remaining % 2 == 1) {
+                PlayerView(modifier = Modifier.weight(1f), rotation = Rotation.TOP)
+            }
+            repeat(remaining / 2) {
+                Row(Modifier.weight(2f)) {
+                    PlayerView(
+                        modifier = Modifier.weight(1f),
+                        rotation = Rotation.LEFT
+                    )
+                    PlayerView(
+                        modifier = Modifier.weight(1f),
+                        rotation = Rotation.RIGHT
+                    )
+                }
+            }
+            AnimatedVisibility(visible = infoExpanded) {
+                InfoRow(
+                    totalPlayersSelected = { num = it },
+                    onRowClose = { infoExpanded = false },
                 )
             }
+            PlayerView(modifier = Modifier
+                .weight(1f)
+                .onGloballyPositioned {
+                    rowTop = it.boundsInRoot().top
+                })
         }
-        InfoRow { num = it }
-        PlayerView(modifier = Modifier.weight(1f))
+        AnimatedVisibility(visible = !infoExpanded) {
+            FilledIconButton(
+                modifier = Modifier
+                    .layout { measurable, constraints ->
+                        val icon = measurable.measure(constraints)
+                        layout(icon.width, icon.height) {
+                            icon.placeRelative(
+                                x = maxWidth.roundToPx() / 2 - icon.width / 2,
+                                y = rowTop.toInt() - icon.height / 2,
+                            )
+                        }
+                    },
+                onClick = { infoExpanded = true },
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            ) {
+                Icon(painter = painterResource(id = R.drawable.add), contentDescription = null)
+            }
+        }
     }
 }
 
 @Composable
 fun InfoRow(
     totalPlayersSelected: (Int) -> Unit,
+    onRowClose: () -> Unit,
 ) {
     Box(
         Modifier
@@ -159,10 +199,13 @@ fun InfoRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            (PLAYERS_MIN .. PLAYERS_MAX).forEach { idx ->
+            (PLAYERS_MIN..PLAYERS_MAX).forEach { idx ->
                 TextButton(onClick = { totalPlayersSelected(idx) }) {
                     Text(text = idx.toString())
                 }
+            }
+            TextButton(onClick = onRowClose) {
+                Text(text = "X")
             }
         }
     }

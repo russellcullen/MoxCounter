@@ -57,7 +57,7 @@ fun PlayerScreen(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hil
     Box {
 
     }
-    PlayerView()
+    PlayerGrid()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,6 +96,6 @@ internal fun PlayerScreen(
 @Composable
 private fun DefaultPreview() {
     MyApplicationTheme {
-        PlayerGrid(num = 5)
+        PlayerGrid()
     }
 }

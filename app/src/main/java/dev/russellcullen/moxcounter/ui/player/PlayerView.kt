@@ -152,7 +152,7 @@ fun InfoRow(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(48.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),

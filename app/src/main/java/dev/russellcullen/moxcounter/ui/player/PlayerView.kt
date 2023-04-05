@@ -1,8 +1,12 @@
 package dev.russellcullen.moxcounter.ui.player
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -178,24 +182,38 @@ fun PlayerGrid(
                 onPlayerChange = playerUpdater,
             )
         }
-        AnimatedVisibility(visible = !infoExpanded) {
+        AnimatedVisibility(
+            visible = !infoExpanded,
+            modifier = Modifier
+                .layout { measurable, constraints ->
+                    val icon = measurable.measure(constraints)
+                    layout(icon.width, icon.height) {
+                        icon.placeRelative(
+                            x = maxWidth.roundToPx() / 2 - icon.width / 2,
+                            y = rowTop.toInt() - icon.height / 2,
+                        )
+                    }
+                }
+                .background(MaterialTheme.colorScheme.background, CircleShape),
+            enter  = fadeIn() + expandIn(
+                expandFrom = Alignment.Center,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium)
+            ),
+            exit = fadeOut() + shrinkOut(
+                shrinkTowards = Alignment.Center,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium)
+            ),
+        ) {
             FilledIconButton(
-                modifier = Modifier
-                    .layout { measurable, constraints ->
-                        val icon = measurable.measure(constraints)
-                        layout(icon.width, icon.height) {
-                            icon.placeRelative(
-                                x = maxWidth.roundToPx() / 2 - icon.width / 2,
-                                y = rowTop.toInt() - icon.height / 2,
-                            )
-                        }
-                    },
                 onClick = { infoExpanded = true },
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             ) {
-                Icon(painter = painterResource(id = R.drawable.add), contentDescription = null)
+                Icon(
+                    painter = painterResource(id = R.drawable.gem),
+                    contentDescription = null,
+                )
             }
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
@@ -135,7 +136,7 @@ fun PlayerGrid(
     val playerUpdater: (PlayerTile) -> Unit = { players = players.update(it) }
     var infoExpanded by remember { mutableStateOf(true) }
     BoxWithConstraints {
-        var rowTop by remember { mutableStateOf(0f) }
+        var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -171,16 +172,16 @@ fun PlayerGrid(
             }
             AnimatedVisibility(visible = infoExpanded) {
                 InfoRow(
+                    modifier = Modifier.onGloballyPositioned {
+                        infoCenter = it.boundsInRoot().center
+                    },
                     onTotalPlayersSelected = { num = it },
                     onRowClose = { infoExpanded = false },
                     onGameReset = { players = players.map { it.copy(life = initLife) } },
                 )
             }
-            PlayerView(modifier = Modifier
-                .weight(1f)
-                .onGloballyPositioned {
-                    rowTop = it.boundsInRoot().top
-                },
+            PlayerView(
+                modifier = Modifier.weight(1f),
                 player = bottom,
                 onPlayerChange = playerUpdater,
             )
@@ -189,11 +190,11 @@ fun PlayerGrid(
             visible = !infoExpanded,
             modifier = Modifier
                 .layout { measurable, constraints ->
-                    val icon = measurable.measure(constraints)
-                    layout(icon.width, icon.height) {
-                        icon.placeRelative(
-                            x = maxWidth.roundToPx() / 2 - icon.width / 2,
-                            y = rowTop.toInt() - icon.height / 2,
+                    val view = measurable.measure(constraints)
+                    layout(view.width, view.height) {
+                        view.placeRelative(
+                            x = infoCenter.x.toInt() - view.width / 2,
+                            y = infoCenter.y.toInt() - view.height / 2,
                         )
                     }
                 }
@@ -213,7 +214,7 @@ fun PlayerGrid(
             FilledIconButton(
                 onClick = { infoExpanded = true },
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = MaterialTheme.colorScheme.background,
                 )
             ) {
                 Icon(
@@ -227,12 +228,13 @@ fun PlayerGrid(
 
 @Composable
 fun InfoRow(
+    modifier: Modifier = Modifier,
     onTotalPlayersSelected: (Int) -> Unit,
     onRowClose: () -> Unit,
     onGameReset: () -> Unit,
 ) {
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(48.dp)
     ) {

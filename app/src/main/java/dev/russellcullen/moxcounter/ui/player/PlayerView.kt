@@ -5,11 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -44,12 +40,12 @@ enum class Rotation {
 @Composable
 fun PlayerView(
     modifier: Modifier = Modifier,
-    initialTotal: Int = 40,
     initialColor: Color = getUniqueColor(),
-    rotation: Rotation = Rotation.BOTTOM
+    rotation: Rotation = Rotation.BOTTOM,
+    player: PlayerTile,
+    onPlayerChange: (PlayerTile) -> Unit,
 ) {
     val color by remember { mutableStateOf(initialColor) }
-    var life by remember { mutableStateOf(initialTotal) }
     Surface(
         modifier = modifier.padding(4.dp),
         color = color,
@@ -58,8 +54,8 @@ fun PlayerView(
         Counter(
             isVertical = rotation.isVertical,
             isReversed = rotation.isFlipped,
-            onPositiveClicked = { life++ },
-            onNegativeClicked = { life-- },
+            onPositiveClicked = { onPlayerChange(player.copy(life = player.life + 1)) },
+            onNegativeClicked = { onPlayerChange(player.copy(life = player.life - 1)) },
         )
         Box(
             modifier = Modifier.fillMaxSize()
@@ -68,7 +64,7 @@ fun PlayerView(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .rotate(rotation.rotation),
-                text = life.toString(),
+                text = player.life.toString(),
             )
         }
     }
@@ -116,50 +112,71 @@ fun Counter(
     }
 }
 
-const val PLAYERS_MIN = 1
+const val PLAYERS_MIN = 2
 const val PLAYERS_MAX = 6
+data class PlayerTile(
+    val id: Int,
+    val life: Int,
+)
 
 @Preview
 @Composable
 fun PlayerGrid(
     initNum: Int = 4,
+    initLife: Int = 40,
 ) {
+    var num by remember { mutableStateOf(initNum) }
+    var players by remember(num) { mutableStateOf(List(num) { PlayerTile(it, initLife) }) }
+    val playerUpdater: (PlayerTile) -> Unit = { players = players.update(it) }
+    var infoExpanded by remember { mutableStateOf(true) }
     BoxWithConstraints {
-        var num by remember { mutableStateOf(initNum) }
-        var infoExpanded by remember { mutableStateOf(true) }
         var rowTop by remember { mutableStateOf(0f) }
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp),
+            modifier = Modifier.fillMaxSize().padding(4.dp),
         ) {
-            val remaining = num - 1
-            if (remaining % 2 == 1) {
-                PlayerView(modifier = Modifier.weight(1f), rotation = Rotation.TOP)
+            val bottom = players.last()
+            val others = players.dropLast(1)
+            val first = others.firstOrNull()?.takeIf { others.size % 2 == 1 }
+            if (first != null) {
+                PlayerView(
+                    modifier = Modifier.weight(1f),
+                    rotation = Rotation.TOP,
+                    player = first,
+                    onPlayerChange = playerUpdater,
+                )
             }
-            repeat(remaining / 2) {
+            val remaining = if (first != null) others.drop(1) else others
+            remaining.chunked(2).forEach { (left, right) ->
                 Row(Modifier.weight(2f)) {
                     PlayerView(
                         modifier = Modifier.weight(1f),
-                        rotation = Rotation.LEFT
+                        rotation = Rotation.LEFT,
+                        player = left,
+                        onPlayerChange = playerUpdater,
                     )
                     PlayerView(
                         modifier = Modifier.weight(1f),
-                        rotation = Rotation.RIGHT
+                        rotation = Rotation.RIGHT,
+                        player = right,
+                        onPlayerChange = playerUpdater,
                     )
                 }
             }
             AnimatedVisibility(visible = infoExpanded) {
                 InfoRow(
-                    totalPlayersSelected = { num = it },
+                    onTotalPlayersSelected = { num = it },
                     onRowClose = { infoExpanded = false },
+                    onGameReset = { players = players.map { it.copy(life = initLife) } },
                 )
             }
             PlayerView(modifier = Modifier
                 .weight(1f)
                 .onGloballyPositioned {
                     rowTop = it.boundsInRoot().top
-                })
+                },
+                player = bottom,
+                onPlayerChange = playerUpdater,
+            )
         }
         AnimatedVisibility(visible = !infoExpanded) {
             FilledIconButton(
@@ -186,8 +203,9 @@ fun PlayerGrid(
 
 @Composable
 fun InfoRow(
-    totalPlayersSelected: (Int) -> Unit,
+    onTotalPlayersSelected: (Int) -> Unit,
     onRowClose: () -> Unit,
+    onGameReset: () -> Unit,
 ) {
     Box(
         Modifier
@@ -199,9 +217,12 @@ fun InfoRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            (PLAYERS_MIN..PLAYERS_MAX).forEach { idx ->
-                TextButton(onClick = { totalPlayersSelected(idx) }) {
-                    Text(text = idx.toString())
+            TextButton(onClick = onGameReset) {
+                Text(text = "R")
+            }
+            (PLAYERS_MIN..PLAYERS_MAX).forEach { num ->
+                TextButton(onClick = { onTotalPlayersSelected(num) }) {
+                    Text(text = num.toString())
                 }
             }
             TextButton(onClick = onRowClose) {
@@ -210,3 +231,5 @@ fun InfoRow(
         }
     }
 }
+
+fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }

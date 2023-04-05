@@ -56,8 +56,7 @@ fun PlayerView(
         shape = RoundedCornerShape(12.dp)
     ) {
         Counter(
-            isVertical = rotation.isVertical,
-            isReversed = rotation.isFlipped,
+            rotation = rotation,
             onPositiveClicked = { onPlayerChange(player.copy(life = player.life + 1)) },
             onNegativeClicked = { onPlayerChange(player.copy(life = player.life - 1)) },
         )
@@ -69,6 +68,7 @@ fun PlayerView(
                     .align(Alignment.Center)
                     .rotate(rotation.rotation),
                 text = player.life.toString(),
+                style = MaterialTheme.typography.displayLarge,
             )
         }
     }
@@ -76,39 +76,40 @@ fun PlayerView(
 
 @Composable
 fun Counter(
-    isVertical: Boolean = false,
-    isReversed: Boolean = false,
+    rotation: Rotation = Rotation.BOTTOM,
     onPositiveClicked: () -> Unit = {},
     onNegativeClicked: () -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         val tint = Color.Black.copy(alpha = 0.25f)
         val sizeModifier = Modifier
-            .fillMaxHeight(if (isVertical) 1f else 0.5f)
-            .fillMaxWidth(if (isVertical) 0.5f else 1f)
+            .fillMaxHeight(if (rotation.isVertical) 1f else 0.5f)
+            .fillMaxWidth(if (rotation.isVertical) 0.5f else 1f)
 
         Box(modifier = sizeModifier
             .align(Alignment.TopStart)
-            .clickable { if (isReversed) onPositiveClicked() else onNegativeClicked() }
+            .clickable { if (rotation.isFlipped) onPositiveClicked() else onNegativeClicked() }
         ) {
             Icon(
                 modifier = Modifier
-                    .align(if (isVertical) Alignment.CenterStart else Alignment.TopCenter)
+                    .align(if (rotation.isVertical) Alignment.CenterStart else Alignment.TopCenter)
+                    .rotate(rotation.rotation)
                     .padding(16.dp),
-                painter = painterResource(id = if (isReversed) R.drawable.add else R.drawable.subtract),
+                painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
                 contentDescription = null,
                 tint = tint,
             )
         }
         Box(modifier = sizeModifier
             .align(Alignment.BottomEnd)
-            .clickable { if (isReversed) onNegativeClicked() else onPositiveClicked() }
+            .clickable { if (rotation.isFlipped) onNegativeClicked() else onPositiveClicked() }
         ) {
             Icon(
                 modifier = Modifier
-                    .align(if (isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
+                    .align(if (rotation.isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
+                    .rotate(rotation.rotation)
                     .padding(16.dp),
-                painter = painterResource(id = if (isReversed) R.drawable.subtract else R.drawable.add),
+                painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
                 contentDescription = null,
                 tint = tint,
             )
@@ -136,7 +137,9 @@ fun PlayerGrid(
     BoxWithConstraints {
         var rowTop by remember { mutableStateOf(0f) }
         Column(
-            modifier = Modifier.fillMaxSize().padding(4.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
         ) {
             val bottom = players.last()
             val others = players.dropLast(1)

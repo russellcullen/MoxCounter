@@ -200,11 +200,14 @@ fun PlayerGrid(
                 .background(MaterialTheme.colorScheme.background, CircleShape),
             enter  = fadeIn() + expandIn(
                 expandFrom = Alignment.Center,
-                animationSpec = spring(stiffness = Spring.StiffnessMedium)
+                animationSpec = spring(
+                    stiffness = Spring.StiffnessMediumLow,
+                    dampingRatio = Spring.DampingRatioMediumBouncy
+                )
             ),
             exit = fadeOut() + shrinkOut(
                 shrinkTowards = Alignment.Center,
-                animationSpec = spring(stiffness = Spring.StiffnessMedium)
+                animationSpec = spring()
             ),
         ) {
             FilledIconButton(

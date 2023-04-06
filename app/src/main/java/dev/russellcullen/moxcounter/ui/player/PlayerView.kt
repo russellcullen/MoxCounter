@@ -15,14 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.getUniqueColor
+import kotlin.math.roundToInt
 
 enum class Rotation {
     LEFT, RIGHT, TOP, BOTTOM;
@@ -128,6 +127,7 @@ data class PlayerTile(
 @Preview
 @Composable
 fun PlayerGrid(
+    modifier: Modifier = Modifier,
     initNum: Int = 4,
     initLife: Int = 40,
 ) {
@@ -135,7 +135,7 @@ fun PlayerGrid(
     var players by remember(num) { mutableStateOf(List(num) { PlayerTile(it, initLife) }) }
     val playerUpdater: (PlayerTile) -> Unit = { players = players.update(it) }
     var infoExpanded by remember { mutableStateOf(true) }
-    BoxWithConstraints {
+    Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
         Column(
             modifier = Modifier
@@ -170,11 +170,16 @@ fun PlayerGrid(
                     )
                 }
             }
-            AnimatedVisibility(visible = infoExpanded) {
-                InfoRow(
-                    modifier = Modifier.onGloballyPositioned {
+            AnimatedVisibility(
+                visible = infoExpanded,
+                modifier = Modifier.onGloballyPositioned {
+                    val center = it.boundsInRoot().center
+                    if (center.x > 1f && center.y > 1f) {
                         infoCenter = it.boundsInRoot().center
-                    },
+                    }
+                },
+            ) {
+                InfoRow(
                     onTotalPlayersSelected = { num = it },
                     onRowClose = { infoExpanded = false },
                     onGameReset = { players = players.map { it.copy(life = initLife) } },
@@ -193,8 +198,8 @@ fun PlayerGrid(
                     val view = measurable.measure(constraints)
                     layout(view.width, view.height) {
                         view.placeRelative(
-                            x = infoCenter.x.toInt() - view.width / 2,
-                            y = infoCenter.y.toInt() - view.height / 2,
+                            x = infoCenter.x.roundToInt() - view.width / 2,
+                            y = infoCenter.y.roundToInt() - view.height / 2,
                         )
                     }
                 }

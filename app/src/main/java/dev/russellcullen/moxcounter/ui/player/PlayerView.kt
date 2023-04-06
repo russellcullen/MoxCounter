@@ -169,6 +169,9 @@ fun PlayerGrid(
     var num by remember { mutableStateOf(initNum) }
     var players by remember(num) { mutableStateOf(List(num) { PlayerTile(it, initLife) }) }
     var infoExpanded by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        infoExpanded = false
+    }
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
         Column(
@@ -231,7 +234,7 @@ fun PlayerGrid(
                     val view = measurable.measure(constraints)
                     val size = IntOffset(view.width, view.height)
                     layout(view.width, view.height) {
-                        view.placeRelative(infoCenter.round() - size/2f)
+                        view.placeRelative(infoCenter.round() - size / 2f)
                     }
                 }
                 .background(MaterialTheme.colorScheme.background, CircleShape),

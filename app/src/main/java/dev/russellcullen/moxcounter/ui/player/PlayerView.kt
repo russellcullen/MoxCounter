@@ -18,10 +18,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.getUniqueColor
-import kotlin.math.roundToInt
 
 enum class Rotation {
     LEFT, RIGHT, TOP, BOTTOM;
@@ -124,16 +125,49 @@ data class PlayerTile(
     val life: Int,
 )
 
+sealed class LayoutItem {
+    object Info: LayoutItem()
+    data class SinglePlayer(val flipped: Boolean): LayoutItem()
+    object DoublePlayer: LayoutItem()
+}
+
+fun getLayout(
+    num: Int,
+    endcapLayout: Boolean,
+): List<LayoutItem> {
+    // Use endcap layout for even number of players when enabled, and always for 2 players.
+    val shouldEndcap = (endcapLayout && num % 2 == 0) || num == 2
+    var remaining = num
+    val layout = mutableListOf<LayoutItem>()
+    if (shouldEndcap) {
+        layout.add(LayoutItem.SinglePlayer(flipped = true))
+        remaining--
+    }
+    val pairs = remaining/2
+    repeat(pairs) {
+        layout.add(LayoutItem.DoublePlayer)
+        remaining -= 2
+    }
+    if (remaining == 1) {
+        layout.add(LayoutItem.SinglePlayer(flipped = false))
+    }
+
+    // Insert info row in the center of layout
+    layout.add((layout.size + 1) / 2, LayoutItem.Info)
+
+    return layout
+}
+
 @Preview
 @Composable
 fun PlayerGrid(
     modifier: Modifier = Modifier,
     initNum: Int = 4,
     initLife: Int = 40,
+    endcapLayout: Boolean = false,
 ) {
     var num by remember { mutableStateOf(initNum) }
     var players by remember(num) { mutableStateOf(List(num) { PlayerTile(it, initLife) }) }
-    val playerUpdater: (PlayerTile) -> Unit = { players = players.update(it) }
     var infoExpanded by remember { mutableStateOf(true) }
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
@@ -142,65 +176,62 @@ fun PlayerGrid(
                 .fillMaxSize()
                 .padding(4.dp),
         ) {
-            val bottom = players.last()
-            val others = players.dropLast(1)
-            val first = others.firstOrNull()?.takeIf { others.size % 2 == 1 }
-            if (first != null) {
-                PlayerView(
-                    modifier = Modifier.weight(1f),
-                    rotation = Rotation.TOP,
-                    player = first,
-                    onPlayerChange = playerUpdater,
-                )
+            val layout = getLayout(num, endcapLayout)
+            var idx = 0
+            layout.forEach { item ->
+               when (item) {
+                   is LayoutItem.SinglePlayer -> {
+                       PlayerView(
+                           modifier = Modifier.weight(1f),
+                           rotation = if (item.flipped) Rotation.TOP else Rotation.BOTTOM,
+                           player = players[idx++],
+                           onPlayerChange = { players = players.update(it) },
+                       )
+                   }
+                   is LayoutItem.DoublePlayer -> {
+                       Row(Modifier.weight(2f)) {
+                           PlayerView(
+                               modifier = Modifier.weight(1f),
+                               rotation = Rotation.LEFT,
+                               player = players[idx++],
+                               onPlayerChange = { players = players.update(it) },
+                           )
+                           PlayerView(
+                               modifier = Modifier.weight(1f),
+                               rotation = Rotation.RIGHT,
+                               player = players[idx++],
+                               onPlayerChange = { players = players.update(it) },
+                           )
+                       }
+                   }
+                   is LayoutItem.Info -> {
+                       AnimatedVisibility(
+                           visible = infoExpanded,
+                           modifier = Modifier.onGloballyPositioned { coords ->
+                               val center = coords.boundsInRoot().center
+                               if (center != Offset.Zero) {
+                                   infoCenter = center
+                               }
+                           },
+                       ) {
+                           InfoRow(
+                               onTotalPlayersSelected = { num = it },
+                               onRowClose = { infoExpanded = false },
+                               onGameReset = { players = players.map { it.copy(life = initLife) } },
+                           )
+                       }
+                   }
+               }
             }
-            val remaining = if (first != null) others.drop(1) else others
-            remaining.chunked(2).forEach { (left, right) ->
-                Row(Modifier.weight(2f)) {
-                    PlayerView(
-                        modifier = Modifier.weight(1f),
-                        rotation = Rotation.LEFT,
-                        player = left,
-                        onPlayerChange = playerUpdater,
-                    )
-                    PlayerView(
-                        modifier = Modifier.weight(1f),
-                        rotation = Rotation.RIGHT,
-                        player = right,
-                        onPlayerChange = playerUpdater,
-                    )
-                }
-            }
-            AnimatedVisibility(
-                visible = infoExpanded,
-                modifier = Modifier.onGloballyPositioned {
-                    val center = it.boundsInRoot().center
-                    if (center.x > 1f && center.y > 1f) {
-                        infoCenter = it.boundsInRoot().center
-                    }
-                },
-            ) {
-                InfoRow(
-                    onTotalPlayersSelected = { num = it },
-                    onRowClose = { infoExpanded = false },
-                    onGameReset = { players = players.map { it.copy(life = initLife) } },
-                )
-            }
-            PlayerView(
-                modifier = Modifier.weight(1f),
-                player = bottom,
-                onPlayerChange = playerUpdater,
-            )
         }
         AnimatedVisibility(
             visible = !infoExpanded,
             modifier = Modifier
                 .layout { measurable, constraints ->
                     val view = measurable.measure(constraints)
+                    val size = IntOffset(view.width, view.height)
                     layout(view.width, view.height) {
-                        view.placeRelative(
-                            x = infoCenter.x.roundToInt() - view.width / 2,
-                            y = infoCenter.y.roundToInt() - view.height / 2,
-                        )
+                        view.placeRelative(infoCenter.round() - size/2f)
                     }
                 }
                 .background(MaterialTheme.colorScheme.background, CircleShape),

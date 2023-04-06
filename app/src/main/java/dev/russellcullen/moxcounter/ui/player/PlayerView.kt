@@ -118,8 +118,6 @@ fun Counter(
     }
 }
 
-const val PLAYERS_MIN = 2
-const val PLAYERS_MAX = 6
 data class PlayerTile(
     val id: Int,
     val life: Int,
@@ -132,12 +130,11 @@ sealed class LayoutItem {
 }
 
 fun getLayout(
-    num: Int,
-    endcapLayout: Boolean,
+    layout: Layout
 ): List<LayoutItem> {
     // Use endcap layout for even number of players when enabled, and always for 2 players.
-    val shouldEndcap = (endcapLayout && num % 2 == 0) || num == 2
-    var remaining = num
+    val shouldEndcap = (layout.endcapLayout && layout.numPlayers % 2 == 0) || layout.numPlayers == 2
+    var remaining = layout.numPlayers
     val layout = mutableListOf<LayoutItem>()
     if (shouldEndcap) {
         layout.add(LayoutItem.SinglePlayer(flipped = true))
@@ -164,13 +161,21 @@ fun PlayerGrid(
     modifier: Modifier = Modifier,
     initNum: Int = 4,
     initLife: Int = 40,
-    endcapLayout: Boolean = false,
 ) {
-    var num by remember { mutableStateOf(initNum) }
-    var players by remember(num) { mutableStateOf(List(num) { PlayerTile(it, initLife) }) }
+    var layout by remember { mutableStateOf(Layout(initNum, false)) }
+    var players by remember(layout) {
+        mutableStateOf(List(layout.numPlayers) { PlayerTile(it, initLife) })
+    }
+    var showLayoutDialog by remember { mutableStateOf(false) }
     var infoExpanded by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         infoExpanded = false
+    }
+    if (showLayoutDialog) {
+        ChooseLayoutDialog(
+            onDismssRequest = { showLayoutDialog = false },
+            onLayoutSelect = { layout = it }
+        )
     }
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
@@ -179,9 +184,9 @@ fun PlayerGrid(
                 .fillMaxSize()
                 .padding(4.dp),
         ) {
-            val layout = getLayout(num, endcapLayout)
+            val layoutList = getLayout(layout)
             var idx = 0
-            layout.forEach { item ->
+            layoutList.forEach { item ->
                when (item) {
                    is LayoutItem.SinglePlayer -> {
                        PlayerView(
@@ -218,9 +223,9 @@ fun PlayerGrid(
                            },
                        ) {
                            InfoRow(
-                               onTotalPlayersSelected = { num = it },
                                onRowClose = { infoExpanded = false },
                                onGameReset = { players = players.map { it.copy(life = initLife) } },
+                               onLayoutChange = { showLayoutDialog = true },
                            )
                        }
                    }
@@ -268,9 +273,9 @@ fun PlayerGrid(
 @Composable
 fun InfoRow(
     modifier: Modifier = Modifier,
-    onTotalPlayersSelected: (Int) -> Unit,
     onRowClose: () -> Unit,
     onGameReset: () -> Unit,
+    onLayoutChange: () -> Unit,
 ) {
     Box(
         modifier
@@ -285,10 +290,8 @@ fun InfoRow(
             TextButton(onClick = onGameReset) {
                 Text(text = "R")
             }
-            (PLAYERS_MIN..PLAYERS_MAX).forEach { num ->
-                TextButton(onClick = { onTotalPlayersSelected(num) }) {
-                    Text(text = num.toString())
-                }
+            TextButton(onClick = onLayoutChange) {
+                Text(text = "N")
             }
             TextButton(onClick = onRowClose) {
                 Text(text = "X")

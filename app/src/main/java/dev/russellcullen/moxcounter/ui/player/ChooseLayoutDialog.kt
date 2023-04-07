@@ -12,25 +12,20 @@ const val PLAYERS_MAX = 6
 
 private val options = (PLAYERS_MIN..PLAYERS_MAX).flatMap { num ->
     if (num > 2 && num % 2 == 0) {
-        // Supply addition options for endcap layouts
+        // Supply additional options for endcap layouts
         listOf(
-            Layout(numPlayers = num, endcapLayout = false),
-            Layout(numPlayers = num, endcapLayout = true),
+            PlayerLayout(numPlayers = num, endcapLayout = false),
+            PlayerLayout(numPlayers = num, endcapLayout = true),
         )
     } else {
-        listOf(Layout(numPlayers = num))
+        listOf(PlayerLayout(numPlayers = num))
     }
 }
-
-data class Layout(
-    val numPlayers: Int,
-    val endcapLayout: Boolean = false,
-)
 
 @Composable
 fun ChooseLayoutDialog(
     onDismssRequest: () -> Unit,
-    onLayoutSelect: (Layout) -> Unit,
+    onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
     Dialog(onDismissRequest = onDismssRequest) {
         Surface {

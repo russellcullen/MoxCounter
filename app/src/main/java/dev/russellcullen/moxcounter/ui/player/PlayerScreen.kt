@@ -32,9 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.russellcullen.moxcounter.ui.theme.MyApplicationTheme
 
 @Composable
 fun PlayerScreen(modifier: Modifier = Modifier) {
@@ -68,15 +66,5 @@ internal fun PlayerScreen(
         items.forEach {
             Text("Saved item: $it")
         }
-    }
-}
-
-// Previews
-
-@Preview(showBackground = true)
-@Composable
-private fun DefaultPreview() {
-    MyApplicationTheme {
-        PlayerGrid()
     }
 }

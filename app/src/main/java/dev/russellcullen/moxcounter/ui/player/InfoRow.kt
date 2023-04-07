@@ -26,14 +26,18 @@ fun InfoRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onGameReset) {
-                Text(text = "R")
+            IconButton(onClick = onGameReset) {
+                Icon(painterResource(id = R.drawable.refresh), contentDescription = null)
             }
-            TextButton(onClick = onLayoutChange) {
-                Text(text = "N")
+            IconButton(onClick = onLayoutChange) {
+                Icon(painterResource(id = R.drawable.layout), contentDescription = null)
             }
-            TextButton(onClick = onRowClose) {
-                Text(text = "X")
+            IconButton(onClick = onRowClose) {
+                Icon(
+                    painterResource(id = R.drawable.close),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
             }
         }
     }

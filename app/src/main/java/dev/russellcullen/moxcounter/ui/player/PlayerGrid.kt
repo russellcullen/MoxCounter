@@ -37,6 +37,7 @@ fun PlayerGrid(
         mutableStateOf(List(layout.numPlayers) { PlayerTile(it, initLife) })
     }
     var showLayoutDialog by remember { mutableStateOf(false) }
+    var showResetDialog by remember { mutableStateOf(false) }
     var infoExpanded by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         infoExpanded = false
@@ -45,6 +46,12 @@ fun PlayerGrid(
         ChooseLayoutDialog(
             onDismssRequest = { showLayoutDialog = false },
             onLayoutSelect = { layout = it }
+        )
+    }
+    if (showResetDialog) {
+        ResetGameDialog(
+            onDismssRequest = { showResetDialog = false },
+            onGameReset = { life -> players = players.map { it.copy(life = life) } },
         )
     }
     Box(modifier) {
@@ -93,9 +100,7 @@ fun PlayerGrid(
                         ) {
                             InfoRow(
                                 onRowClose = { infoExpanded = false },
-                                onGameReset = {
-                                    players = players.map { it.copy(life = initLife) }
-                                },
+                                onGameReset = { showResetDialog = true },
                                 onLayoutChange = { showLayoutDialog = true },
                             )
                         }

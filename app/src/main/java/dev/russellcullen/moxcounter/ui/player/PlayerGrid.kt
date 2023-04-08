@@ -33,8 +33,9 @@ fun PlayerGrid(
     initLife: Int = 40,
 ) {
     var layout by remember { mutableStateOf(PlayerLayout(initNum, false)) }
-    var players by remember(layout) {
-        mutableStateOf(List(layout.numPlayers) { PlayerTile(it, initLife) })
+    var life by remember { mutableStateOf(initLife) }
+    var players by remember(layout, life) {
+        mutableStateOf(List(layout.numPlayers) { PlayerTile(it, life) })
     }
     var showLayoutDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -51,7 +52,7 @@ fun PlayerGrid(
     if (showResetDialog) {
         ResetGameDialog(
             onDismssRequest = { showResetDialog = false },
-            onGameReset = { life -> players = players.map { it.copy(life = life) } },
+            onGameReset = { life = it },
         )
     }
     Box(modifier) {

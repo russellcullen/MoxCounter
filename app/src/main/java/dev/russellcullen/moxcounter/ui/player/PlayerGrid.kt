@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 
 @Stable
-class GridState(
-    defaultPlayers: Int = 4,
-    defaultLife: Int = 40,
+internal class GridState(
+    defaultPlayers: Int,
+    defaultLife: Int,
+    infoRowExpanded: Boolean,
 ) {
-    var life by mutableStateOf(defaultLife)
-        private set
+    private var life = defaultLife
 
     var tileLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
         private set
@@ -35,7 +35,7 @@ class GridState(
     var dialog by mutableStateOf(null as GridDialog?)
         private set
 
-    var infoRowExpanded by mutableStateOf(true)
+    var infoRowExpanded by mutableStateOf(infoRowExpanded)
         private set
 
     fun updatePlayer(playerTile: PlayerTile) {
@@ -69,35 +69,34 @@ class GridState(
     }
 }
 
-enum class GridDialog {
+internal enum class GridDialog {
     CHANGE_LAYOUT, RESET_GAME, ROLL_DICE
 }
 
-sealed class LayoutItem {
+internal sealed class LayoutItem {
     object Info: LayoutItem()
     data class SinglePlayer(val flipped: Boolean): LayoutItem()
     object DoublePlayer: LayoutItem()
 }
 
 @Composable
-fun rememberGridState(
+internal fun rememberGridState(
     initNum: Int = 4,
     initLife: Int = 40,
+    infoRowExpanded: Boolean = true,
 ): GridState = remember(initNum, initLife) {
     GridState(
         defaultLife = initLife,
         defaultPlayers = initNum,
+        infoRowExpanded = infoRowExpanded,
     )
 }
 
 @Composable
-fun PlayerGrid(
+internal fun PlayerGrid(
     modifier: Modifier = Modifier,
     state: GridState = rememberGridState()
 ) {
-    LaunchedEffect(Unit) {
-        state.hideInfoRow()
-    }
     state.dialog?.let { dialog ->
         GridDialogSwitcher(
             dialog = dialog,
@@ -225,9 +224,9 @@ private fun PlayerLayout.toLayoutItems(): List<LayoutItem> {
     return layout
 }
 
-fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }
+private fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }
 
-fun Modifier.positionAt(offset: Offset) = layout { measurable, constraints ->
+private fun Modifier.positionAt(offset: Offset) = layout { measurable, constraints ->
     val view = measurable.measure(constraints)
     val size = IntOffset(view.width, view.height)
     layout(view.width, view.height) {

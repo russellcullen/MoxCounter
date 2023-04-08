@@ -24,14 +24,14 @@ private val options = (PLAYERS_MIN..PLAYERS_MAX).flatMap { num ->
 
 @Composable
 fun ChooseLayoutDialog(
-    onDismssRequest: () -> Unit,
+    onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismssRequest) {
+    Dialog(onDismissRequest = onDismissRequest) {
         Surface {
             Column {
                 options.forEach { layout ->
-                    TextButton(onClick = { onLayoutSelect(layout); onDismssRequest() }) {
+                    TextButton(onClick = { onLayoutSelect(layout); onDismissRequest() }) {
                         Text(
                             text = "Players: ${layout.numPlayers}  ${
                                 "with end".takeIf { layout.endcapLayout }.orEmpty()

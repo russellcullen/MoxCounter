@@ -15,6 +15,7 @@ fun InfoRow(
     onRowClose: () -> Unit,
     onGameReset: () -> Unit,
     onLayoutChange: () -> Unit,
+    onDiceClick: () -> Unit,
 ) {
     Box(
         modifier
@@ -26,15 +27,18 @@ fun InfoRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onGameReset) {
-                Icon(painterResource(id = R.drawable.refresh), contentDescription = null)
-            }
             IconButton(onClick = onLayoutChange) {
-                Icon(painterResource(id = R.drawable.layout), contentDescription = null)
+                Icon(painterResource(R.drawable.layout), contentDescription = null)
+            }
+            IconButton(onClick = onGameReset) {
+                Icon(painterResource(R.drawable.refresh), contentDescription = null)
+            }
+            IconButton(onClick = onDiceClick) {
+                Icon(painter = painterResource(R.drawable.dice), contentDescription = null)
             }
             IconButton(onClick = onRowClose) {
                 Icon(
-                    painterResource(id = R.drawable.close),
+                    painterResource(R.drawable.close),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error
                 )

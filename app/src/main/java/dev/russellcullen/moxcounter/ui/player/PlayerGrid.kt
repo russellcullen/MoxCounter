@@ -39,21 +39,25 @@ fun PlayerGrid(
     }
     var showLayoutDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showDiceDialog by remember { mutableStateOf(false) }
     var infoExpanded by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         infoExpanded = false
     }
     if (showLayoutDialog) {
         ChooseLayoutDialog(
-            onDismssRequest = { showLayoutDialog = false },
+            onDismissRequest = { showLayoutDialog = false },
             onLayoutSelect = { layout = it }
         )
     }
     if (showResetDialog) {
         ResetGameDialog(
-            onDismssRequest = { showResetDialog = false },
+            onDismissRequest = { showResetDialog = false },
             onGameReset = { life = it },
         )
+    }
+    if (showDiceDialog) {
+        RollDiceDialog { showDiceDialog = false }
     }
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
@@ -103,6 +107,7 @@ fun PlayerGrid(
                                 onRowClose = { infoExpanded = false },
                                 onGameReset = { showResetDialog = true },
                                 onLayoutChange = { showLayoutDialog = true },
+                                onDiceClick = { showDiceDialog = true },
                             )
                         }
                     }

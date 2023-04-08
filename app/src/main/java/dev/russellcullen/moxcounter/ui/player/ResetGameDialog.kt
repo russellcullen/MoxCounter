@@ -11,14 +11,14 @@ private val defaultLifeOptions = listOf(20, 30, 40, 60)
 
 @Composable
 fun ResetGameDialog(
-    onDismssRequest: () -> Unit,
+    onDismissRequest: () -> Unit,
     onGameReset: (Int) -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismssRequest) {
+    Dialog(onDismissRequest = onDismissRequest) {
         Surface {
             Column {
                 defaultLifeOptions.forEach { life ->
-                    TextButton(onClick = { onGameReset(life); onDismssRequest() }) {
+                    TextButton(onClick = { onGameReset(life); onDismissRequest() }) {
                         Text(text = life.toString())
                     }
                 }

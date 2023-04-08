@@ -14,50 +14,97 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 
-private sealed class LayoutItem {
+@Stable
+class GridState(
+    defaultPlayers: Int = 4,
+    defaultLife: Int = 40,
+) {
+    var life by mutableStateOf(defaultLife)
+        private set
+
+    var tileLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
+        private set
+
+    var players by mutableStateOf(List(tileLayout.numPlayers) { PlayerTile(it, life) })
+        private set
+
+    var dialog by mutableStateOf(null as GridDialog?)
+        private set
+
+    var infoRowExpanded by mutableStateOf(true)
+        private set
+
+    fun updatePlayer(playerTile: PlayerTile) {
+        players = players.update(playerTile)
+    }
+
+    fun reset(life: Int) {
+        this.life = life
+        players = List(tileLayout.numPlayers) { PlayerTile(it, life) }
+    }
+
+    fun changeLayout(layout: PlayerLayout) {
+        tileLayout = layout
+        reset(life)
+    }
+
+    fun showInfoRow() {
+        infoRowExpanded = true
+    }
+
+    fun hideInfoRow() {
+        infoRowExpanded = false
+    }
+
+    fun openDialog(dialog: GridDialog) {
+        this.dialog = dialog
+    }
+
+    fun closeDialog() {
+        dialog = null
+    }
+}
+
+enum class GridDialog {
+    CHANGE_LAYOUT, RESET_GAME, ROLL_DICE
+}
+
+sealed class LayoutItem {
     object Info: LayoutItem()
     data class SinglePlayer(val flipped: Boolean): LayoutItem()
     object DoublePlayer: LayoutItem()
 }
 
-@Preview
+@Composable
+fun rememberGridState(
+    initNum: Int = 4,
+    initLife: Int = 40,
+): GridState = remember(initNum, initLife) {
+    GridState(
+        defaultLife = initLife,
+        defaultPlayers = initNum,
+    )
+}
+
 @Composable
 fun PlayerGrid(
     modifier: Modifier = Modifier,
-    initNum: Int = 4,
-    initLife: Int = 40,
+    state: GridState = rememberGridState()
 ) {
-    var layout by remember { mutableStateOf(PlayerLayout(initNum, false)) }
-    var life by remember { mutableStateOf(initLife) }
-    var players by remember(layout, life) {
-        mutableStateOf(List(layout.numPlayers) { PlayerTile(it, life) })
-    }
-    var showLayoutDialog by remember { mutableStateOf(false) }
-    var showResetDialog by remember { mutableStateOf(false) }
-    var showDiceDialog by remember { mutableStateOf(false) }
-    var infoExpanded by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        infoExpanded = false
+        state.hideInfoRow()
     }
-    if (showLayoutDialog) {
-        ChooseLayoutDialog(
-            onDismissRequest = { showLayoutDialog = false },
-            onLayoutSelect = { layout = it }
+    state.dialog?.let { dialog ->
+        GridDialogSwitcher(
+            dialog = dialog,
+            onDialogDismiss = { state.closeDialog() },
+            onLayoutChange = { state.changeLayout(it) },
+            onGameReset = { state.reset(it) }
         )
-    }
-    if (showResetDialog) {
-        ResetGameDialog(
-            onDismissRequest = { showResetDialog = false },
-            onGameReset = { life = it },
-        )
-    }
-    if (showDiceDialog) {
-        RollDiceDialog { showDiceDialog = false }
     }
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
@@ -67,14 +114,14 @@ fun PlayerGrid(
                 .padding(4.dp),
         ) {
             var idx = 0
-            layout.toLayoutItems().forEach { item ->
+            state.tileLayout.toLayoutItems().forEach { item ->
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
                         PlayerView(
                             modifier = Modifier.weight(1f),
                             rotation = if (item.flipped) Rotation.TOP else Rotation.BOTTOM,
-                            player = players[idx++],
-                            onPlayerChange = { players = players.update(it) },
+                            player = state.players[idx++],
+                            onPlayerChange = { state.updatePlayer(it) },
                         )
                     }
                     is LayoutItem.DoublePlayer -> {
@@ -82,20 +129,20 @@ fun PlayerGrid(
                             PlayerView(
                                 modifier = Modifier.weight(1f),
                                 rotation = Rotation.LEFT,
-                                player = players[idx++],
-                                onPlayerChange = { players = players.update(it) },
+                                player = state.players[idx++],
+                                onPlayerChange = { state.updatePlayer(it) },
                             )
                             PlayerView(
                                 modifier = Modifier.weight(1f),
                                 rotation = Rotation.RIGHT,
-                                player = players[idx++],
-                                onPlayerChange = { players = players.update(it) },
+                                player = state.players[idx++],
+                                onPlayerChange = { state.updatePlayer(it) },
                             )
                         }
                     }
                     is LayoutItem.Info -> {
                         AnimatedVisibility(
-                            visible = infoExpanded,
+                            visible = state.infoRowExpanded,
                             modifier = Modifier.onGloballyPositioned { coords ->
                                 val center = coords.boundsInRoot().center
                                 if (center != Offset.Zero) {
@@ -104,10 +151,10 @@ fun PlayerGrid(
                             },
                         ) {
                             InfoRow(
-                                onRowClose = { infoExpanded = false },
-                                onGameReset = { showResetDialog = true },
-                                onLayoutChange = { showLayoutDialog = true },
-                                onDiceClick = { showDiceDialog = true },
+                                onRowClose = { state.hideInfoRow() },
+                                onGameReset = { state.openDialog(GridDialog.RESET_GAME) },
+                                onLayoutChange = { state.openDialog(GridDialog.CHANGE_LAYOUT) },
+                                onDiceClick = { state.openDialog(GridDialog.ROLL_DICE) },
                             )
                         }
                     }
@@ -115,7 +162,7 @@ fun PlayerGrid(
             }
         }
         AnimatedVisibility(
-            visible = !infoExpanded,
+            visible = !state.infoRowExpanded,
             modifier = Modifier
                 .positionAt(infoCenter)
                 .background(MaterialTheme.colorScheme.background, CircleShape),
@@ -131,9 +178,27 @@ fun PlayerGrid(
                 animationSpec = spring()
             ),
         ) {
-            InfoButton(onClick = { infoExpanded = true })
+            InfoButton(onClick = { state.showInfoRow() })
         }
     }
+}
+
+@Composable
+private fun GridDialogSwitcher(
+    dialog: GridDialog,
+    onDialogDismiss: () -> Unit,
+    onGameReset: (Int) -> Unit,
+    onLayoutChange: (PlayerLayout) -> Unit,
+) = when (dialog) {
+    GridDialog.ROLL_DICE ->  RollDiceDialog(onDialogDismiss)
+    GridDialog.CHANGE_LAYOUT -> ChooseLayoutDialog(
+        onDismissRequest = onDialogDismiss,
+        onLayoutSelect = onLayoutChange,
+    )
+    GridDialog.RESET_GAME -> ResetGameDialog(
+        onDismissRequest = onDialogDismiss,
+        onGameReset = onGameReset,
+    )
 }
 
 private fun PlayerLayout.toLayoutItems(): List<LayoutItem> {

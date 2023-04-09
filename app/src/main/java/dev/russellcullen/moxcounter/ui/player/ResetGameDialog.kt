@@ -1,10 +1,11 @@
 package dev.russellcullen.moxcounter.ui.player
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
 private val defaultLifeOptions = listOf(20, 30, 40, 60)
@@ -15,14 +16,50 @@ fun ResetGameDialog(
     onGameReset: (Int) -> Unit,
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
-        Surface {
-            Column {
-                defaultLifeOptions.forEach { life ->
-                    TextButton(onClick = { onGameReset(life); onDismissRequest() }) {
-                        Text(text = life.toString())
+        ElevatedCard {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(text = "Reset Game", style = MaterialTheme.typography.displaySmall)
+                Text(text = "Starting life total:", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                defaultLifeOptions.chunked(2).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        rowItems.forEach { life ->
+                            InitialLifeButton(
+                                initialLife = life,
+                                onClick = { onGameReset(life); onDismissRequest() },
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InitialLifeButton(
+    initialLife: Int,
+    onClick: () -> Unit,
+) {
+    OutlinedCard(
+        modifier = Modifier.size(96.dp),
+        onClick = onClick,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Text(
+                modifier = Modifier.align(Alignment.Center),
+                text = initialLife.toString(),
+                style = MaterialTheme.typography.displayMedium,
+            )
         }
     }
 }

@@ -45,7 +45,7 @@ fun ChooseLayoutDialog(
 }
 
 @Composable
-fun PlayerCountSelection(
+private fun PlayerCountSelection(
     onDismissRequest: () -> Unit,
     onCountSelected: (Int) -> Unit,
 ) {
@@ -57,11 +57,12 @@ fun PlayerCountSelection(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(text = "Players", style = MaterialTheme.typography.displaySmall)
-                Text(text = "How many players?", style = MaterialTheme.typography.bodyLarge)
+                Text(text = "Number of players:", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 (PLAYERS_MIN..PLAYERS_MAX).chunked(2).forEach { rowItems ->
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         rowItems.forEach { num ->
@@ -79,7 +80,7 @@ fun PlayerCountSelection(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlayerCountButton(
+private fun PlayerCountButton(
     numPlayers: Int,
     onClick: () -> Unit,
 ) {
@@ -98,7 +99,7 @@ fun PlayerCountButton(
 }
 
 @Composable
-fun AlternateLayoutSelection(
+private fun AlternateLayoutSelection(
     numPlayers: Int,
     onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
@@ -115,7 +116,7 @@ fun AlternateLayoutSelection(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(text = "Layout", style = MaterialTheme.typography.displaySmall)
-                Text(text = "Which layout?", style = MaterialTheme.typography.bodyLarge)
+                Text(text = "Select a layout:", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -70,12 +71,13 @@ private fun DicePickerDialog(
                 }
                 Spacer(Modifier.height(16.dp))
                 Button(
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = { onRollResult(Random.nextInt(1, selectedDie + 1)) },
                     enabled = diceOptions.contains(selectedDie)
                 ) {
                     Text(
                         text = "Roll",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleLarge,
                     )
                 }
             }
@@ -91,10 +93,12 @@ private fun DieRadioButton(
 ) {
     val bgColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
     Box(
-        modifier = Modifier.selectable(
-            selected = selected,
-            onClick = onDieSelect,
-        ).size(72.dp)
+        modifier = Modifier.clip(RoundedCornerShape(8.dp))
+            .selectable(
+                selected = selected,
+                onClick = onDieSelect,
+            )
+            .size(72.dp)
             .border(4.dp, bgColor, RoundedCornerShape(8.dp)),
     ) {
         Text(

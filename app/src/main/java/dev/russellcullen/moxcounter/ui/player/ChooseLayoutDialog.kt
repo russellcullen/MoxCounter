@@ -1,45 +1,142 @@
 package dev.russellcullen.moxcounter.ui.player
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import dev.russellcullen.moxcounter.R
 
 const val PLAYERS_MIN = 2
 const val PLAYERS_MAX = 6
-
-private val options = (PLAYERS_MIN..PLAYERS_MAX).flatMap { num ->
-    if (num > 2 && num % 2 == 0) {
-        // Supply additional options for endcap layouts
-        listOf(
-            PlayerLayout(numPlayers = num, endcapLayout = false),
-            PlayerLayout(numPlayers = num, endcapLayout = true),
-        )
-    } else {
-        listOf(PlayerLayout(numPlayers = num))
-    }
-}
 
 @Composable
 fun ChooseLayoutDialog(
     onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
+    var playersSelected by remember { mutableStateOf(0) }
+    if (playersSelected.hasAlternateLayout()) {
+        AlternateLayoutSelection(
+            numPlayers = playersSelected,
+            onDismissRequest = onDismissRequest,
+            onLayoutSelect = { layout ->
+                onLayoutSelect(layout)
+                onDismissRequest()
+            },
+        )
+    } else {
+        PlayerCountSelection(
+            onDismissRequest = onDismissRequest,
+            onCountSelected = { num ->
+                if (num.hasAlternateLayout()) {
+                    playersSelected = num
+                } else {
+                    onLayoutSelect(PlayerLayout(num, false))
+                    onDismissRequest()
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun PlayerCountSelection(
+    onDismissRequest: () -> Unit,
+    onCountSelected: (Int) -> Unit,
+) {
     Dialog(onDismissRequest = onDismissRequest) {
-        Surface {
-            Column {
-                options.forEach { layout ->
-                    TextButton(onClick = { onLayoutSelect(layout); onDismissRequest() }) {
-                        Text(
-                            text = "Players: ${layout.numPlayers}  ${
-                                "with end".takeIf { layout.endcapLayout }.orEmpty()
-                            }"
+        ElevatedCard {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(text = "Players", style = MaterialTheme.typography.displaySmall)
+                Text(text = "How many players?", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                (PLAYERS_MIN..PLAYERS_MAX).chunked(2).forEach { rowItems ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        rowItems.forEach { num ->
+                            PlayerCountButton(
+                                numPlayers = num,
+                                onClick = { onCountSelected(num) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlayerCountButton(
+    numPlayers: Int,
+    onClick: () -> Unit,
+) {
+    OutlinedCard(
+        modifier = Modifier.size(80.dp),
+        onClick = onClick,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Text(
+                modifier = Modifier.align(Alignment.Center),
+                text = numPlayers.toString(),
+                style = MaterialTheme.typography.displayMedium,
+            )
+        }
+    }
+}
+
+@Composable
+fun AlternateLayoutSelection(
+    numPlayers: Int,
+    onDismissRequest: () -> Unit,
+    onLayoutSelect: (PlayerLayout) -> Unit,
+) {
+    val options = listOf(
+        PlayerLayout(numPlayers = numPlayers, endcapLayout = false),
+        PlayerLayout(numPlayers = numPlayers, endcapLayout = true),
+    ).takeIf { numPlayers.hasAlternateLayout() }.orEmpty()
+    Dialog(onDismissRequest = onDismissRequest) {
+        ElevatedCard {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(text = "Layout", style = MaterialTheme.typography.displaySmall)
+                Text(text = "Which layout?", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    options.forEach { layout ->
+                        Icon(
+                            modifier = Modifier.clickable { onLayoutSelect(layout) },
+                            painter = painterResource(layout.toDrawable()),
+                            contentDescription = null,
                         )
                     }
                 }
             }
         }
     }
+}
+
+private fun Int.hasAlternateLayout(): Boolean = this > 2 && this % 2 == 0
+
+private fun PlayerLayout.toDrawable() = when (numPlayers) {
+    4 -> if (endcapLayout) R.drawable.layout_4_endcap else R.drawable.layout_4
+    6 -> if (endcapLayout) R.drawable.layout_6_endcap else R.drawable.layout_6
+    else -> R.drawable.layout
 }

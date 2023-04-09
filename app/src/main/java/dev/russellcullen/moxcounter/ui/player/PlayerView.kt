@@ -7,27 +7,27 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.unit.dp
-import dev.russellcullen.moxcounter.ui.theme.getUniqueColor
 
 data class PlayerTile(
     val id: Int,
     val life: Int,
+    val color: Color,
 )
 
 @Composable
 fun PlayerView(
     modifier: Modifier = Modifier,
-    initialColor: Color = getUniqueColor(),
     rotation: Rotation = Rotation.BOTTOM,
     player: PlayerTile,
     onPlayerChange: (PlayerTile) -> Unit,
 ) {
-    val color by remember { mutableStateOf(initialColor) }
     Surface(
         modifier = modifier.padding(4.dp),
-        color = color,
+        color = player.color,
         shape = RoundedCornerShape(12.dp)
     ) {
         CounterButtonOverlay(
@@ -43,7 +43,9 @@ fun PlayerView(
                     .align(Alignment.Center)
                     .rotate(rotation.rotation),
                 text = player.life.toString(),
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.displayLarge.copy(
+                    shadow = Shadow(offset = Offset(1f, 3f), blurRadius = 6f),
+                ),
             )
         }
     }

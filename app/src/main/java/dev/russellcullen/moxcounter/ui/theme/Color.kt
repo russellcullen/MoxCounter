@@ -26,27 +26,14 @@ val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
-val Pink = Color(0xFFEA3556)
-val Amber = Color(0xFFA83920)
-val Orange = Color(0xFFFF9900)
-val Mint = Color(0xFFA0D4A4)
-val Olive = Color(0xFF7B9359)
-val Teal = Color(0xFF0E8388)
-val SeaBlue = Color(0xFF3C84AB)
+val Magenta = Color(0xFFE71D42)
+val Orange = Color(0xFFC74605)
+val Tangerine = Color(0xFFE9940C)
+val Green = Color(0xFF21823D)
+val SeaBlue = Color(0xFF2877A4)
 val Indigo = Color(0xFF37306B)
-val Violet = Color(0xFF66347F)
+val Purple = Color(0xFFAA4BA5)
 
 val PlayerColors = setOf(
-    Pink, Amber, Orange, Mint, Olive, Teal, SeaBlue, Indigo, Violet
+    Magenta, Orange, Tangerine, Green, SeaBlue, Indigo, Purple,
 )
-
-private val unpicked = PlayerColors.toMutableSet()
-
-internal fun getUniqueColor(): Color {
-    val color = unpicked.random()
-    unpicked.remove(color)
-    if (unpicked.isEmpty()) {
-        unpicked.addAll(PlayerColors)
-    }
-    return color
-}

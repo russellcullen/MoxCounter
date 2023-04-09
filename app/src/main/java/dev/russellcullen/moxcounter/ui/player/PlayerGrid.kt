@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 
 @Stable
 internal class GridState(
@@ -29,7 +30,7 @@ internal class GridState(
     var tileLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
         private set
 
-    var players by mutableStateOf(List(tileLayout.numPlayers) { PlayerTile(it, life) })
+    var players by mutableStateOf(generatePlayers())
         private set
 
     var dialog by mutableStateOf(null as GridDialog?)
@@ -44,12 +45,12 @@ internal class GridState(
 
     fun reset(life: Int) {
         this.life = life
-        players = List(tileLayout.numPlayers) { PlayerTile(it, life) }
+        players = players.map { it.copy(life = life) }
     }
 
     fun changeLayout(layout: PlayerLayout) {
         tileLayout = layout
-        reset(life)
+        players = generatePlayers()
     }
 
     fun showInfoRow() {
@@ -66,6 +67,14 @@ internal class GridState(
 
     fun closeDialog() {
         dialog = null
+    }
+
+    private fun generatePlayers(): List<PlayerTile> {
+        return PlayerColors.shuffled()
+            .take(tileLayout.numPlayers)
+            .mapIndexed { idx, color ->
+                PlayerTile(idx, life, color)
+            }
     }
 }
 

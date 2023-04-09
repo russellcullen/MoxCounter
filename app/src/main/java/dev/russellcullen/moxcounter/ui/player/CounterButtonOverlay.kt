@@ -3,6 +3,7 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,7 +20,7 @@ fun CounterButtonOverlay(
     onNegativeClicked: () -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        val tint = Color.Black.copy(alpha = 0.25f)
+        val tint = LocalContentColor.current.copy(alpha = 0.8f)
         val sizeModifier = Modifier
             .fillMaxHeight(if (rotation.isVertical) 1f else 0.5f)
             .fillMaxWidth(if (rotation.isVertical) 0.5f else 1f)

@@ -45,7 +45,12 @@ internal class GridState(
 
     fun reset(life: Int) {
         this.life = life
-        players = players.map { it.copy(life = life) }
+        players = players.map {
+            it.copy(
+                life = life,
+                counters = it.counters.map { 0 },
+            )
+        }
     }
 
     fun changeLayout(layout: PlayerLayout) {

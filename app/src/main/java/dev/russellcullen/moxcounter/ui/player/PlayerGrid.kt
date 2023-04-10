@@ -48,7 +48,7 @@ internal class GridState(
         players = players.map {
             it.copy(
                 life = life,
-                counters = it.counters.map { 0 },
+                counters = emptyList(),
             )
         }
     }

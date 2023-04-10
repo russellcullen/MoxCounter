@@ -16,6 +16,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
@@ -60,8 +62,10 @@ fun PlayerView(
             ) {
                 Text(
                     text = count.toString(),
+                    fontSize = 48.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 48.sp,
                         shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
                     ),
                 )

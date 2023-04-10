@@ -2,7 +2,10 @@ package dev.russellcullen.moxcounter.ui.player
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,8 +110,8 @@ fun PlayerView(
                         onPlayerChange(player.copy(
                             counters = player.counters + Counter(0, iconRes)
                         ))
-                        showIconSelector = false
-                    }
+                    },
+                    onDismissRequest = { showIconSelector = false }
                 )
             }
         }
@@ -119,8 +122,19 @@ fun PlayerView(
 private fun IconSelector(
     currentCounters: List<Counter>,
     onIconSelected: (Int) -> Unit,
+    onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.5f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismissRequest
+            )
+    )
     ElevatedCard(modifier = modifier) {
         val items = COUNTER_LIST.filter { icon ->
             currentCounters.any { it.icon == icon }.not()
@@ -135,7 +149,7 @@ private fun IconSelector(
             items.forEach { rowItems ->
                 Row {
                     rowItems.forEach { iconRes ->
-                        IconButton(onClick = { onIconSelected(iconRes) }) {
+                        IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
                             Icon(
                                 painterResource(iconRes),
                                 contentDescription = null

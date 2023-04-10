@@ -83,6 +83,7 @@ internal class GridState(
     }
 }
 
+@Immutable
 internal enum class GridDialog {
     CHANGE_LAYOUT, RESET_GAME, ROLL_DICE
 }

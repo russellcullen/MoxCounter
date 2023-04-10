@@ -1,5 +1,8 @@
 package dev.russellcullen.moxcounter.ui.player
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 enum class Rotation {
     LEFT, RIGHT, TOP, BOTTOM;
 

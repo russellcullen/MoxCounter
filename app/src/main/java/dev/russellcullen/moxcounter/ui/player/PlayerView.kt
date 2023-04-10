@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 
+@Immutable
 data class PlayerTile(
     val id: Int,
     val life: Int,

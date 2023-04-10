@@ -26,10 +26,15 @@ data class PlayerTile(
     val id: Int,
     val life: Int,
     val color: Color,
-    val counters: List<Int> = emptyList(),
-)
+    val counters: List<Counter> = emptyList(),
+) {
+    internal val combinedCounters = listOf(Counter(life, R.drawable.heart)) + counters
+}
 
-private const val COUNTER_MAX_SIZE = 6
+data class Counter(
+    val count: Int,
+    @DrawableRes val icon: Int,
+)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -39,14 +44,15 @@ fun PlayerView(
     player: PlayerTile,
     onPlayerChange: (PlayerTile) -> Unit,
 ) {
-    val combinedList = listOf(player.life) + player.counters
+    val combinedList = player.combinedCounters
     var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
-    val count = combinedList[combinedIdx]
+    var showIconSelector by remember(player) { mutableStateOf(false) }
     Surface(
         modifier = modifier.padding(4.dp),
         color = player.color,
         shape = RoundedCornerShape(12.dp)
     ) {
+        val count = combinedList[combinedIdx].count
         CounterButtonOverlay(
             rotation = rotation,
             onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count+1)) },
@@ -74,8 +80,8 @@ fun PlayerView(
                         .clip(CircleShape)
                         .combinedClickable(
                             onLongClick = {
-                                if (player.counters.size < COUNTER_MAX_SIZE) {
-                                    onPlayerChange(player.copy(counters = player.counters + 0))
+                                if (player.counters.size < COUNTER_LIST_SIZE) {
+                                    showIconSelector = true
                                 }
                             },
                             onClick = {
@@ -87,25 +93,71 @@ fun PlayerView(
                 ) {
                     Icon(
                         modifier = Modifier.padding(12.dp),
-                        painter = painterResource(combinedIdx.iconForIndex()),
+                        painter = painterResource(combinedList[combinedIdx].icon),
                         contentDescription = null,
                     )
+                }
+            }
+            if (showIconSelector) {
+                IconSelector(
+                    modifier = Modifier.rotate(rotation.rotation),
+                    currentCounters = combinedList,
+                    onIconSelected = { iconRes ->
+                        onPlayerChange(player.copy(
+                            counters = player.counters + Counter(0, iconRes)
+                        ))
+                        showIconSelector = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IconSelector(
+    currentCounters: List<Counter>,
+    onIconSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ElevatedCard(modifier = modifier) {
+        val items = COUNTER_LIST.filter { icon ->
+            currentCounters.any { it.icon == icon }.not()
+        }.run {
+            val itemsPerRow = if (size > 3) (size + 1) / 2 else size
+            chunked(itemsPerRow)
+        }
+        Column(
+            modifier = Modifier.padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            items.forEach { rowItems ->
+                Row {
+                    rowItems.forEach { iconRes ->
+                        IconButton(onClick = { onIconSelected(iconRes) }) {
+                            Icon(
+                                painterResource(iconRes),
+                                contentDescription = null
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-@DrawableRes
-private fun Int.iconForIndex() = when (this) {
-    0 -> R.drawable.heart
-    1 -> R.drawable.skull
-    2 -> R.drawable.fire
-    3 -> R.drawable.bolt
-    4 -> R.drawable.tree
-    5 -> R.drawable.sun
-    6 -> R.drawable.drop
-    else -> R.drawable.gem
+private const val COUNTER_LIST_SIZE = 6
+private val COUNTER_LIST = List(COUNTER_LIST_SIZE) {
+    when (it) {
+        0 -> R.drawable.skull
+        1 -> R.drawable.fire
+        2 -> R.drawable.bolt
+        3 -> R.drawable.tree
+        4 -> R.drawable.sun
+        5 -> R.drawable.drop
+        else -> R.drawable.gem
+    }
 }
 
 private fun PlayerTile.updateCombined(selectedIndex: Int, count: Int): PlayerTile {
@@ -113,8 +165,8 @@ private fun PlayerTile.updateCombined(selectedIndex: Int, count: Int): PlayerTil
         copy(life = count)
     } else {
         copy(
-            counters = counters.mapIndexed { idx, num ->
-                if (idx == selectedIndex - 1) count else num
+            counters = counters.mapIndexed { idx, counter ->
+                if (idx == selectedIndex - 1) counter.copy(count = count) else counter
             }
         )
     }

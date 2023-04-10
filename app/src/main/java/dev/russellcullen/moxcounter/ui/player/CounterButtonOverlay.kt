@@ -13,6 +13,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 
+private const val FILL_RATIO = 0.40f
+
 @Composable
 fun CounterButtonOverlay(
     rotation: Rotation = Rotation.BOTTOM,
@@ -22,8 +24,8 @@ fun CounterButtonOverlay(
     Box(modifier = Modifier.fillMaxSize()) {
         val tint = LocalContentColor.current.copy(alpha = 0.8f)
         val sizeModifier = Modifier
-            .fillMaxHeight(if (rotation.isVertical) 1f else 0.5f)
-            .fillMaxWidth(if (rotation.isVertical) 0.5f else 1f)
+            .fillMaxHeight(if (rotation.isVertical) 1f else FILL_RATIO)
+            .fillMaxWidth(if (rotation.isVertical) FILL_RATIO else 1f)
 
         Box(modifier = sizeModifier
             .align(Alignment.TopStart)

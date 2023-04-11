@@ -5,13 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,33 +61,27 @@ private fun DicePickerDialog(
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
-                modifier = Modifier
-                    .padding(24.dp)
-                    .selectableGroup(),
+                modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(text = "Roll Dice", style = MaterialTheme.typography.displaySmall)
                 Text(text = "Choose a die:", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
-                diceOptions.chunked(3).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        rowItems.forEach { sides ->
-                            DieRadioButton(
-                                sides = sides,
-                                selected = selectedDie == sides,
-                                onDieSelect = { selectedDie = sides },
-                            )
-                        }
-                    }
+                Grid(
+                    modifier = Modifier.selectableGroup(),
+                    items = diceOptions,
+                    rowLength = 3,
+                ) { sides ->
+                    DieRadioButton(
+                        sides = sides,
+                        selected = selectedDie == sides,
+                        onDieSelect = { selectedDie = sides },
+                    )
                 }
                 Spacer(Modifier.height(16.dp))
                 Button(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.widthIn(min = 160.dp),
                     onClick = { onRollResult(Random.nextInt(1, selectedDie + 1)) },
                     enabled = diceOptions.contains(selectedDie),
                 ) {

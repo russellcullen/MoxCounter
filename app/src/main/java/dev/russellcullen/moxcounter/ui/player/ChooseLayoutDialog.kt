@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -76,19 +78,15 @@ private fun PlayerCountSelection(
                 Text(text = "Players", style = MaterialTheme.typography.displaySmall)
                 Text(text = "Number of players:", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
-                (PLAYERS_MIN..PLAYERS_MAX).chunked(2).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        rowItems.forEach { num ->
-                            PlayerCountButton(
-                                numPlayers = num,
-                                onClick = { onCountSelected(num) },
-                            )
-                        }
-                    }
+                Grid(
+                    items = (PLAYERS_MIN..PLAYERS_MAX).toList(),
+                    rowLength = 2,
+                    gridSpacing = 16.dp,
+                ) { num ->
+                    PlayerCountButton(
+                        numPlayers = num,
+                        onClick = { onCountSelected(num) },
+                    )
                 }
             }
         }
@@ -140,7 +138,9 @@ private fun AlternateLayoutSelection(
                 ) {
                     options.forEach { layout ->
                         Icon(
-                            modifier = Modifier.clickable { onLayoutSelect(layout) },
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onLayoutSelect(layout) },
                             painter = painterResource(layout.toDrawable()),
                             contentDescription = null,
                         )

@@ -8,7 +8,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -153,25 +152,17 @@ private fun IconSelector(
     ElevatedCard(modifier = modifier) {
         val items = COUNTER_LIST.filter { icon ->
             currentCounters.any { it.icon == icon }.not()
-        }.run {
-            val itemsPerRow = if (size > 3) (size + 1) / 2 else size
-            chunked(itemsPerRow)
         }
-        Column(
+        Grid(
             modifier = Modifier.padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            items.forEach { rowItems ->
-                Row {
-                    rowItems.forEach { iconRes ->
-                        IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
-                            Icon(
-                                painterResource(iconRes),
-                                contentDescription = null,
-                            )
-                        }
-                    }
-                }
+            items = items,
+            rowLength = if (items.size > 3) (items.size + 1) / 2 else items.size,
+        ) { iconRes ->
+            IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
+                Icon(
+                    painterResource(iconRes),
+                    contentDescription = null,
+                )
             }
         }
     }

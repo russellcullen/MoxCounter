@@ -3,7 +3,6 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -36,20 +35,16 @@ fun ResetGameDialog(
             ) {
                 Text(text = "Reset Game", style = MaterialTheme.typography.displaySmall)
                 Text(text = "Starting life total:", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(8.dp))
-                defaultLifeOptions.chunked(2).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        rowItems.forEach { life ->
-                            InitialLifeButton(
-                                initialLife = life,
-                                onClick = { onGameReset(life); onDismissRequest() },
-                            )
-                        }
-                    }
+                Spacer(Modifier.height(16.dp))
+                Grid(
+                    items = defaultLifeOptions,
+                    rowLength = 2,
+                    gridSpacing = 16.dp,
+                ) { life ->
+                    InitialLifeButton(
+                        initialLife = life,
+                        onClick = { onGameReset(life); onDismissRequest() },
+                    )
                 }
             }
         }

@@ -64,7 +64,7 @@ private fun DicePickerDialog(
                             DieRadioButton(
                                 sides = sides,
                                 selected = selectedDie == sides,
-                                onDieSelect = { selectedDie = sides},
+                                onDieSelect = { selectedDie = sides },
                             )
                         }
                     }
@@ -73,7 +73,7 @@ private fun DicePickerDialog(
                 Button(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { onRollResult(Random.nextInt(1, selectedDie + 1)) },
-                    enabled = diceOptions.contains(selectedDie)
+                    enabled = diceOptions.contains(selectedDie),
                 ) {
                     Text(
                         text = "Roll",
@@ -140,7 +140,7 @@ private fun Int.toDieIcon(): Int = when (this) {
     6 -> R.drawable.d6
     8 -> R.drawable.d8
     10 -> R.drawable.d10
-    12-> R.drawable.d12
+    12 -> R.drawable.d12
     20 -> R.drawable.d20
     else -> R.drawable.gem
 }

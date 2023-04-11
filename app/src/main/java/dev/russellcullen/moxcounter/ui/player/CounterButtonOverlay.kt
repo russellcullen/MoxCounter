@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
@@ -27,9 +26,10 @@ fun CounterButtonOverlay(
             .fillMaxHeight(if (rotation.isVertical) 1f else FILL_RATIO)
             .fillMaxWidth(if (rotation.isVertical) FILL_RATIO else 1f)
 
-        Box(modifier = sizeModifier
-            .align(Alignment.TopStart)
-            .clickable { if (rotation.isFlipped) onPositiveClicked() else onNegativeClicked() }
+        Box(
+            modifier = sizeModifier
+                .align(Alignment.TopStart)
+                .clickable { if (rotation.isFlipped) onPositiveClicked() else onNegativeClicked() },
         ) {
             Icon(
                 modifier = Modifier
@@ -41,9 +41,10 @@ fun CounterButtonOverlay(
                 tint = tint,
             )
         }
-        Box(modifier = sizeModifier
-            .align(Alignment.BottomEnd)
-            .clickable { if (rotation.isFlipped) onNegativeClicked() else onPositiveClicked() }
+        Box(
+            modifier = sizeModifier
+                .align(Alignment.BottomEnd)
+                .clickable { if (rotation.isFlipped) onNegativeClicked() else onPositiveClicked() },
         ) {
             Icon(
                 modifier = Modifier

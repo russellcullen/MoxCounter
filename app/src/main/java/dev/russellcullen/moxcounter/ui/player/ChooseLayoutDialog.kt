@@ -39,7 +39,7 @@ fun ChooseLayoutDialog(
                     onLayoutSelect(PlayerLayout(num, false))
                     onDismissRequest()
                 }
-            }
+            },
         )
     }
 }
@@ -68,7 +68,7 @@ private fun PlayerCountSelection(
                         rowItems.forEach { num ->
                             PlayerCountButton(
                                 numPlayers = num,
-                                onClick = { onCountSelected(num) }
+                                onClick = { onCountSelected(num) },
                             )
                         }
                     }
@@ -119,7 +119,7 @@ private fun AlternateLayoutSelection(
                 Text(text = "Select a layout:", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     options.forEach { layout ->
                         Icon(

@@ -17,6 +17,7 @@ coroutines = "1.6.4"
 hilt = "2.45"
 junit = "4.13.2"
 kotlin = "1.8.10"
+kotlinter = "3.14.0"
 ksp = "1.8.10-1.0.9"
 
 [libraries]
@@ -53,5 +54,6 @@ android-application = { id = "com.android.application", version.ref = "androidGr
 android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
+kotlinter = { id = "org.jmailen.kotlinter", version.ref = "kotlinter" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp"}
 hilt-gradle = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

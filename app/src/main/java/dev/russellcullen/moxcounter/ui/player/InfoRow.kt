@@ -20,7 +20,7 @@ fun InfoRow(
     Box(
         modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(48.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -40,7 +40,7 @@ fun InfoRow(
                 Icon(
                     painterResource(R.drawable.close),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
+                    tint = MaterialTheme.colorScheme.error,
                 )
             }
         }
@@ -55,7 +55,7 @@ fun InfoButton(
         onClick = onClick,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.background,
-        )
+        ),
     ) {
         Icon(
             painter = painterResource(id = R.drawable.gem),

@@ -89,9 +89,9 @@ internal enum class GridDialog {
 }
 
 internal sealed class LayoutItem {
-    object Info: LayoutItem()
-    data class SinglePlayer(val flipped: Boolean): LayoutItem()
-    object DoublePlayer: LayoutItem()
+    object Info : LayoutItem()
+    data class SinglePlayer(val flipped: Boolean) : LayoutItem()
+    object DoublePlayer : LayoutItem()
 }
 
 @Composable
@@ -110,14 +110,14 @@ internal fun rememberGridState(
 @Composable
 internal fun PlayerGrid(
     modifier: Modifier = Modifier,
-    state: GridState = rememberGridState()
+    state: GridState = rememberGridState(),
 ) {
     state.dialog?.let { dialog ->
         GridDialogSwitcher(
             dialog = dialog,
             onDialogDismiss = { state.closeDialog() },
             onLayoutChange = { state.changeLayout(it) },
-            onGameReset = { state.reset(it) }
+            onGameReset = { state.reset(it) },
         )
     }
     Box(modifier) {
@@ -180,16 +180,16 @@ internal fun PlayerGrid(
             modifier = Modifier
                 .positionAt(infoCenter)
                 .background(MaterialTheme.colorScheme.background, CircleShape),
-            enter  = fadeIn() + expandIn(
+            enter = fadeIn() + expandIn(
                 expandFrom = Alignment.Center,
                 animationSpec = spring(
                     stiffness = Spring.StiffnessMediumLow,
-                    dampingRatio = Spring.DampingRatioMediumBouncy
-                )
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                ),
             ),
             exit = fadeOut() + shrinkOut(
                 shrinkTowards = Alignment.Center,
-                animationSpec = spring()
+                animationSpec = spring(),
             ),
         ) {
             InfoButton(onClick = { state.showInfoRow() })
@@ -204,7 +204,7 @@ private fun GridDialogSwitcher(
     onGameReset: (Int) -> Unit,
     onLayoutChange: (PlayerLayout) -> Unit,
 ) = when (dialog) {
-    GridDialog.ROLL_DICE ->  RollDiceDialog(onDialogDismiss)
+    GridDialog.ROLL_DICE -> RollDiceDialog(onDialogDismiss)
     GridDialog.CHANGE_LAYOUT -> ChooseLayoutDialog(
         onDismissRequest = onDialogDismiss,
         onLayoutSelect = onLayoutChange,
@@ -224,7 +224,7 @@ private fun PlayerLayout.toLayoutItems(): List<LayoutItem> {
         layout.add(LayoutItem.SinglePlayer(flipped = true))
         remaining--
     }
-    val pairs = remaining/2
+    val pairs = remaining / 2
     repeat(pairs) {
         layout.add(LayoutItem.DoublePlayer)
         remaining -= 2

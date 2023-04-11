@@ -54,21 +54,21 @@ fun PlayerView(
     Surface(
         modifier = modifier.padding(4.dp),
         color = player.color,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
     ) {
         val count = combinedList[combinedIdx].count
         CounterButtonOverlay(
             rotation = rotation,
-            onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count+1)) },
-            onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count-1)) },
+            onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
+            onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
         )
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = Modifier.rotate(rotation.rotation),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = count.toString(),
@@ -91,8 +91,7 @@ fun PlayerView(
                             onClick = {
                                 combinedIdx = (combinedIdx + 1) % combinedList.size
                             },
-                        )
-                    ,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -107,11 +106,13 @@ fun PlayerView(
                     modifier = Modifier.rotate(rotation.rotation),
                     currentCounters = combinedList,
                     onIconSelected = { iconRes ->
-                        onPlayerChange(player.copy(
-                            counters = player.counters + Counter(0, iconRes)
-                        ))
+                        onPlayerChange(
+                            player.copy(
+                                counters = player.counters + Counter(0, iconRes),
+                            ),
+                        )
                     },
-                    onDismissRequest = { showIconSelector = false }
+                    onDismissRequest = { showIconSelector = false },
                 )
             }
         }
@@ -132,8 +133,8 @@ private fun IconSelector(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onDismissRequest
-            )
+                onClick = onDismissRequest,
+            ),
     )
     ElevatedCard(modifier = modifier) {
         val items = COUNTER_LIST.filter { icon ->
@@ -152,7 +153,7 @@ private fun IconSelector(
                         IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
                             Icon(
                                 painterResource(iconRes),
-                                contentDescription = null
+                                contentDescription = null,
                             )
                         }
                     }
@@ -182,7 +183,7 @@ private fun PlayerTile.updateCombined(selectedIndex: Int, count: Int): PlayerTil
         copy(
             counters = counters.mapIndexed { idx, counter ->
                 if (idx == selectedIndex - 1) counter.copy(count = count) else counter
-            }
+            },
         )
     }
 }

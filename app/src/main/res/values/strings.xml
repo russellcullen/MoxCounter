@@ -16,4 +16,13 @@
 
 <resources>
     <string name="app_name">MoxCounter</string>
+    <string name="players_title">Players</string>
+    <string name="players_subtitle">Number of players:</string>
+    <string name="layout_title">Layout</string>
+    <string name="layout_subtitle">Select a layout:</string>
+    <string name="dice_title">Roll Dice</string>
+    <string name="dice_subtitle">Choose a die:</string>
+    <string name="reset_title">Reset Game</string>
+    <string name="reset_subtitle">Starting life total:</string>
+    <string name="roll_cta">Roll</string>
 </resources>

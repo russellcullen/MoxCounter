@@ -26,9 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
+import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 
 const val PLAYERS_MIN = 2
 const val PLAYERS_MAX = 6
@@ -71,17 +74,17 @@ private fun PlayerCountSelection(
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(CONTENT_PADDING),
+                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = "Players", style = MaterialTheme.typography.displaySmall)
-                Text(text = "Number of players:", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(8.dp))
+                Text(text = stringResource(R.string.players_title), style = MaterialTheme.typography.displaySmall)
+                Text(text = stringResource(R.string.players_subtitle), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(ITEM_SPACING))
                 Grid(
                     items = (PLAYERS_MIN..PLAYERS_MAX).toList(),
                     rowLength = 2,
-                    gridSpacing = 16.dp,
+                    gridSpacing = ITEM_SPACING * 2,
                 ) { num ->
                     PlayerCountButton(
                         numPlayers = num,
@@ -100,7 +103,7 @@ private fun PlayerCountButton(
     onClick: () -> Unit,
 ) {
     OutlinedCard(
-        modifier = Modifier.size(80.dp),
+        modifier = Modifier.size(GRID_UNIT * 10),
         onClick = onClick,
     ) {
         Box(Modifier.fillMaxSize()) {
@@ -126,20 +129,20 @@ private fun AlternateLayoutSelection(
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(CONTENT_PADDING),
+                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = "Layout", style = MaterialTheme.typography.displaySmall)
-                Text(text = "Select a layout:", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(8.dp))
+                Text(text = stringResource(R.string.layout_title), style = MaterialTheme.typography.displaySmall)
+                Text(text = stringResource(R.string.layout_subtitle), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(GRID_UNIT))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING),
                 ) {
                     options.forEach { layout ->
                         Icon(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(GRID_UNIT))
                                 .clickable { onLayoutSelect(layout) },
                             painter = painterResource(layout.toDrawable()),
                             contentDescription = null,

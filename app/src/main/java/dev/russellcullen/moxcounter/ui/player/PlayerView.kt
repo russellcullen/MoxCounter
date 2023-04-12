@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
 @Immutable
 data class PlayerTile(
@@ -65,9 +66,9 @@ fun PlayerView(
     var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
     Surface(
-        modifier = modifier.padding(4.dp),
+        modifier = modifier.padding(GRID_UNIT/2),
         color = player.color,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(GRID_UNIT * 1.5f),
     ) {
         val count = combinedList[combinedIdx].count
         CounterButtonOverlay(
@@ -108,7 +109,7 @@ fun PlayerView(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        modifier = Modifier.padding(6.dp),
+                        modifier = Modifier.padding(GRID_UNIT * 3/4f),
                         painter = painterResource(combinedList[combinedIdx].icon),
                         contentDescription = null,
                     )

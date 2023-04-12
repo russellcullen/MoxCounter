@@ -29,8 +29,8 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 
 @Stable
@@ -139,7 +139,7 @@ internal fun GameBoard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(4.dp),
+                .padding(GRID_UNIT/2),
         ) {
             var idx = 0
             state.tileLayout.toLayoutItems().forEach { item ->

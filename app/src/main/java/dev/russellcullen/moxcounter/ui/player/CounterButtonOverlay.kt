@@ -13,8 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 
 private const val FILL_RATIO = 0.40f
 
@@ -39,7 +39,7 @@ fun CounterButtonOverlay(
                 modifier = Modifier
                     .align(if (rotation.isVertical) Alignment.CenterStart else Alignment.TopCenter)
                     .rotate(rotation.rotation)
-                    .padding(16.dp),
+                    .padding(CONTENT_PADDING),
                 painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
                 contentDescription = null,
                 tint = tint,
@@ -54,7 +54,7 @@ fun CounterButtonOverlay(
                 modifier = Modifier
                     .align(if (rotation.isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
                     .rotate(rotation.rotation)
-                    .padding(16.dp),
+                    .padding(CONTENT_PADDING),
                 painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
                 contentDescription = null,
                 tint = tint,

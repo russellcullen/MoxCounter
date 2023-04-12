@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 
 @Composable
 fun <T> Grid(
@@ -16,7 +16,7 @@ fun <T> Grid(
     rowLength: Int,
     modifier: Modifier = Modifier,
     rowAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
-    gridSpacing: Dp = 8.dp,
+    gridSpacing: Dp = ITEM_SPACING,
     rowArrangement: Arrangement.Horizontal = Arrangement.spacedBy(gridSpacing),
     columnArrangement: Arrangement.Vertical = Arrangement.spacedBy(gridSpacing),
     itemContent: @Composable RowScope.(T) -> Unit,

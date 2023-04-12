@@ -30,10 +30,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
+import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 import kotlin.random.Random
 
 private val diceOptions = listOf(2, 4, 6, 8, 10, 12, 20)
@@ -61,13 +65,13 @@ private fun DicePickerDialog(
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(CONTENT_PADDING),
+                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = "Roll Dice", style = MaterialTheme.typography.displaySmall)
-                Text(text = "Choose a die:", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(8.dp))
+                Text(text = stringResource(R.string.dice_title), style = MaterialTheme.typography.displaySmall)
+                Text(text = stringResource(R.string.dice_subtitle), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(ITEM_SPACING))
                 Grid(
                     modifier = Modifier.selectableGroup(),
                     items = diceOptions,
@@ -79,14 +83,14 @@ private fun DicePickerDialog(
                         onDieSelect = { selectedDie = sides },
                     )
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(ITEM_SPACING * 2))
                 Button(
-                    modifier = Modifier.widthIn(min = 160.dp),
+                    modifier = Modifier.widthIn(min = GRID_UNIT * 20),
                     onClick = { onRollResult(Random.nextInt(1, selectedDie + 1)) },
                     enabled = diceOptions.contains(selectedDie),
                 ) {
                     Text(
-                        text = "Roll",
+                        text = stringResource(R.string.roll_cta),
                         style = MaterialTheme.typography.titleLarge,
                     )
                 }
@@ -108,8 +112,8 @@ private fun DieRadioButton(
                 selected = selected,
                 onClick = onDieSelect,
             )
-            .size(72.dp)
-            .border(4.dp, bgColor, RoundedCornerShape(8.dp)),
+            .size(GRID_UNIT * 9)
+            .border(GRID_UNIT / 2, bgColor, RoundedCornerShape(GRID_UNIT)),
     ) {
         Text(
             modifier = Modifier.align(Alignment.Center),
@@ -117,7 +121,7 @@ private fun DieRadioButton(
             style = MaterialTheme.typography.displaySmall,
         )
         Icon(
-            modifier = Modifier.align(Alignment.Center).alpha(0.25f).padding(8.dp),
+            modifier = Modifier.align(Alignment.Center).alpha(0.25f).padding(GRID_UNIT),
             painter = painterResource(sides.toDieIcon()),
             contentDescription = null,
         )
@@ -131,10 +135,10 @@ private fun ResultDialog(
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard(
-            modifier = Modifier.defaultMinSize(96.dp, 96.dp),
+            modifier = Modifier.defaultMinSize(GRID_UNIT * 12, GRID_UNIT * 12),
         ) {
             Text(
-                modifier = Modifier.padding(16.dp).align(Alignment.CenterHorizontally),
+                modifier = Modifier.padding(CONTENT_PADDING).align(Alignment.CenterHorizontally),
                 text = result.toString(),
                 style = MaterialTheme.typography.displayLarge,
                 textAlign = TextAlign.Center,

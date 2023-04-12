@@ -16,8 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
+import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
+import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 
 private val defaultLifeOptions = listOf(20, 30, 40, 60)
 
@@ -29,17 +33,17 @@ fun ResetGameDialog(
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(CONTENT_PADDING),
+                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = "Reset Game", style = MaterialTheme.typography.displaySmall)
-                Text(text = "Starting life total:", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(16.dp))
+                Text(text = stringResource(R.string.reset_title), style = MaterialTheme.typography.displaySmall)
+                Text(text = stringResource(R.string.reset_subtitle), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(ITEM_SPACING * 2))
                 Grid(
                     items = defaultLifeOptions,
                     rowLength = 2,
-                    gridSpacing = 16.dp,
+                    gridSpacing = ITEM_SPACING * 2,
                 ) { life ->
                     InitialLifeButton(
                         initialLife = life,
@@ -58,7 +62,7 @@ private fun InitialLifeButton(
     onClick: () -> Unit,
 ) {
     OutlinedCard(
-        modifier = Modifier.size(96.dp),
+        modifier = Modifier.size(GRID_UNIT * 12),
         onClick = onClick,
     ) {
         Box(Modifier.fillMaxSize()) {

@@ -22,13 +22,13 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun PlayerScreen(modifier: Modifier = Modifier) {
-    val gridState = rememberGridState(infoRowExpanded = true)
-    PlayerGrid(
+    val gameState = rememberGameState(infoRowExpanded = true)
+    GameBoard(
         modifier = modifier,
-        state = gridState,
+        state = gameState,
     )
     // Immediately hide info row to give a quick "peek" effect
     LaunchedEffect(Unit) {
-        gridState.hideInfoRow()
+        gameState.hideInfoRow()
     }
 }

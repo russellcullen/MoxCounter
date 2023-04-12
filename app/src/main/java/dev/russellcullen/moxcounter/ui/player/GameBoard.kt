@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.round
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 
 @Stable
-internal class GridState(
+internal class GameState(
     defaultPlayers: Int,
     defaultLife: Int,
     infoRowExpanded: Boolean,
@@ -47,7 +47,7 @@ internal class GridState(
     var players by mutableStateOf(generatePlayers())
         private set
 
-    var dialog by mutableStateOf(null as GridDialog?)
+    var dialog by mutableStateOf(null as GameDialog?)
         private set
 
     var infoRowExpanded by mutableStateOf(infoRowExpanded)
@@ -80,7 +80,7 @@ internal class GridState(
         infoRowExpanded = false
     }
 
-    fun openDialog(dialog: GridDialog) {
+    fun openDialog(dialog: GameDialog) {
         this.dialog = dialog
     }
 
@@ -98,7 +98,7 @@ internal class GridState(
 }
 
 @Immutable
-internal enum class GridDialog {
+internal enum class GameDialog {
     CHANGE_LAYOUT, RESET_GAME, ROLL_DICE
 }
 
@@ -109,12 +109,12 @@ internal sealed class LayoutItem {
 }
 
 @Composable
-internal fun rememberGridState(
+internal fun rememberGameState(
     initNum: Int = 4,
     initLife: Int = 40,
     infoRowExpanded: Boolean = true,
-): GridState = remember(initNum, initLife) {
-    GridState(
+): GameState = remember(initNum, initLife, infoRowExpanded) {
+    GameState(
         defaultLife = initLife,
         defaultPlayers = initNum,
         infoRowExpanded = infoRowExpanded,
@@ -122,12 +122,12 @@ internal fun rememberGridState(
 }
 
 @Composable
-internal fun PlayerGrid(
+internal fun GameBoard(
     modifier: Modifier = Modifier,
-    state: GridState = rememberGridState(),
+    state: GameState = rememberGameState(),
 ) {
     state.dialog?.let { dialog ->
-        GridDialogSwitcher(
+        GameDialogSwitcher(
             dialog = dialog,
             onDialogDismiss = { state.closeDialog() },
             onLayoutChange = { state.changeLayout(it) },
@@ -180,9 +180,9 @@ internal fun PlayerGrid(
                         ) {
                             InfoRow(
                                 onRowClose = { state.hideInfoRow() },
-                                onGameReset = { state.openDialog(GridDialog.RESET_GAME) },
-                                onLayoutChange = { state.openDialog(GridDialog.CHANGE_LAYOUT) },
-                                onDiceClick = { state.openDialog(GridDialog.ROLL_DICE) },
+                                onGameReset = { state.openDialog(GameDialog.RESET_GAME) },
+                                onLayoutChange = { state.openDialog(GameDialog.CHANGE_LAYOUT) },
+                                onDiceClick = { state.openDialog(GameDialog.ROLL_DICE) },
                             )
                         }
                     }
@@ -212,18 +212,18 @@ internal fun PlayerGrid(
 }
 
 @Composable
-private fun GridDialogSwitcher(
-    dialog: GridDialog,
+private fun GameDialogSwitcher(
+    dialog: GameDialog,
     onDialogDismiss: () -> Unit,
     onGameReset: (Int) -> Unit,
     onLayoutChange: (PlayerLayout) -> Unit,
 ) = when (dialog) {
-    GridDialog.ROLL_DICE -> RollDiceDialog(onDialogDismiss)
-    GridDialog.CHANGE_LAYOUT -> ChooseLayoutDialog(
+    GameDialog.ROLL_DICE -> RollDiceDialog(onDialogDismiss)
+    GameDialog.CHANGE_LAYOUT -> ChooseLayoutDialog(
         onDismissRequest = onDialogDismiss,
         onLayoutSelect = onLayoutChange,
     )
-    GridDialog.RESET_GAME -> ResetGameDialog(
+    GameDialog.RESET_GAME -> ResetGameDialog(
         onDismissRequest = onDialogDismiss,
         onGameReset = onGameReset,
     )

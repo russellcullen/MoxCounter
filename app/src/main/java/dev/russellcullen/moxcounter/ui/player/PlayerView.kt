@@ -66,7 +66,7 @@ fun PlayerView(
     var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
     Surface(
-        modifier = modifier.padding(GRID_UNIT/2),
+        modifier = modifier.padding(GRID_UNIT / 2),
         color = player.color,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
     ) {
@@ -109,7 +109,7 @@ fun PlayerView(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        modifier = Modifier.padding(GRID_UNIT * 3/4f),
+                        modifier = Modifier.padding(GRID_UNIT * 3 / 4f),
                         painter = painterResource(combinedList[combinedIdx].icon),
                         contentDescription = null,
                     )

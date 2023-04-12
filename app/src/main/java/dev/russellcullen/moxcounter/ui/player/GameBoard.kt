@@ -139,7 +139,7 @@ internal fun GameBoard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(GRID_UNIT/2),
+                .padding(GRID_UNIT / 2),
         ) {
             var idx = 0
             state.tileLayout.toLayoutItems().forEach { item ->

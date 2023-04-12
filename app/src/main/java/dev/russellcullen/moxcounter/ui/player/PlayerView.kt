@@ -108,7 +108,7 @@ fun PlayerView(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(6.dp),
                         painter = painterResource(combinedList[combinedIdx].icon),
                         contentDescription = null,
                     )

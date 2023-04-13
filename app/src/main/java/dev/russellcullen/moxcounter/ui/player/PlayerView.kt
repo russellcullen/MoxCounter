@@ -95,6 +95,8 @@ fun PlayerView(
             rotation = rotation,
             onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
             onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
+            onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
+            onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, count - 5)) },
         )
         Box(
             modifier = Modifier.fillMaxSize(),

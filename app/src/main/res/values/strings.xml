@@ -26,4 +26,15 @@
     <string name="reset_subtitle">Starting life total:</string>
     <string name="roll_cta">Roll</string>
     <string name="icon_selector_dismiss_label">dismiss icon selection</string>
+    <string name="layout_selection_label">layout selection</string>
+    <string name="show_info_label">show settings</string>
+    <string name="hide_info_label">hide settings</string>
+    <string name="roll_dice_label">roll dice</string>
+    <string name="reset_game_label">reset game</string>
+    <string name="change_layout_label">change players</string>
+    <string name="select_die_label">select die</string>
+    <string name="counter_positive_label">increase count</string>
+    <string name="counter_negative_label">decrease count</string>
+    <string name="icon_selection_label">add icon</string>
+    <string name="counter_icon_label">cycle visible counters</string>
 </resources>

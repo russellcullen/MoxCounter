@@ -124,7 +124,7 @@ private fun DieRadioButton(
         Icon(
             modifier = Modifier.align(Alignment.Center).alpha(0.25f).padding(GRID_UNIT),
             painter = painterResource(sides.toDieIcon()),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.select_die_label),
         )
     }
 }

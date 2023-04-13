@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 
@@ -37,18 +38,21 @@ fun InfoRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onLayoutChange) {
-                Icon(painterResource(R.drawable.layout), contentDescription = "change players")
+                Icon(painterResource(R.drawable.layout), contentDescription = stringResource(R.string.change_layout_label))
             }
             IconButton(onClick = onGameReset) {
-                Icon(painterResource(R.drawable.refresh), contentDescription = "reset game")
+                Icon(painterResource(R.drawable.refresh), contentDescription = stringResource(R.string.reset_game_label))
             }
             IconButton(onClick = onDiceClick) {
-                Icon(painter = painterResource(R.drawable.dice), contentDescription = "roll dice")
+                Icon(
+                    painter = painterResource(R.drawable.dice),
+                    contentDescription = stringResource(R.string.roll_dice_label),
+                )
             }
             IconButton(onClick = onRowClose) {
                 Icon(
                     painterResource(R.drawable.close),
-                    contentDescription = "collapse options",
+                    contentDescription = stringResource(R.string.hide_info_label),
                     tint = MaterialTheme.colorScheme.error,
                 )
             }
@@ -68,7 +72,7 @@ fun InfoButton(
     ) {
         Icon(
             painter = painterResource(id = R.drawable.gem),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.show_info_label),
         )
     }
 }

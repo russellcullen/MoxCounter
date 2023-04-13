@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import kotlinx.coroutines.coroutineScope
@@ -37,6 +38,9 @@ fun CounterButtonOverlay(
     onPositivePulse: () -> Unit = {},
     onNegativePulse: () -> Unit = {},
 ) {
+    val positiveString: @Composable (Boolean) -> String = { isPositive ->
+        if (isPositive) stringResource(R.string.counter_positive_label) else stringResource(R.string.counter_negative_label)
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         val tint = LocalContentColor.current.copy(alpha = 0.8f)
         val sizeModifier = Modifier
@@ -55,7 +59,7 @@ fun CounterButtonOverlay(
                     .rotate(rotation.rotation)
                     .padding(CONTENT_PADDING),
                 painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
-                contentDescription = null,
+                contentDescription = positiveString(rotation.isFlipped),
                 tint = tint,
             )
         }
@@ -71,7 +75,7 @@ fun CounterButtonOverlay(
                     .rotate(rotation.rotation)
                     .padding(CONTENT_PADDING),
                 painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
-                contentDescription = null,
+                contentDescription = positiveString(!rotation.isFlipped),
                 tint = tint,
             )
         }

@@ -64,7 +64,7 @@ internal fun IconSelector(
             IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
                 Icon(
                     painterResource(iconRes),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.icon_selection_label),
                 )
             }
         }

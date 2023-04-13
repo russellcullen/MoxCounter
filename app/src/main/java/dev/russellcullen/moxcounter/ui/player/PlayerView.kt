@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -124,7 +125,7 @@ fun PlayerView(
                     Icon(
                         modifier = Modifier.padding(GRID_UNIT * 3 / 4f),
                         painter = painterResource(combinedList[combinedIdx].icon),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.counter_icon_label),
                     )
                 }
             }

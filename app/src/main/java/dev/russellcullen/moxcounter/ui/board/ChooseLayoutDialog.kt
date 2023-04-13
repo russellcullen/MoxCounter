@@ -146,7 +146,7 @@ private fun AlternateLayoutSelection(
                                 .clip(RoundedCornerShape(GRID_UNIT))
                                 .clickable { onLayoutSelect(layout) },
                             painter = painterResource(layout.toDrawable()),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.layout_selection_label),
                         )
                     }
                 }

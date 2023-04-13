@@ -14,12 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.common.Grid
 
-private const val COUNTER_LIST_SIZE = 6
-private val COUNTER_LIST = List(COUNTER_LIST_SIZE) {
+private const val ICON_LIST_SIZE = 6
+private val ICON_LIST = List(ICON_LIST_SIZE) {
     when (it) {
         0 -> R.drawable.skull
         1 -> R.drawable.fire
@@ -33,13 +35,14 @@ private val COUNTER_LIST = List(COUNTER_LIST_SIZE) {
 
 @Composable
 internal fun IconSelector(
-    currentCounters: List<Counter>,
+    currentIcons: List<Int>,
     onIconSelected: (Int) -> Unit,
     onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconOptions: List<Int> = ICON_LIST,
 ) {
-    val items = COUNTER_LIST.filter { icon ->
-        currentCounters.any { it.icon == icon }.not()
+    val items = iconOptions.filter { icon ->
+        currentIcons.any { it == icon }.not()
     }
     if (items.isEmpty()) return
     Box(
@@ -49,19 +52,20 @@ internal fun IconSelector(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onDismissRequest
+                onClick = onDismissRequest,
             )
+            .semantics { testTag = "dismiss" },
     )
     ElevatedCard(modifier = modifier) {
         Grid(
             modifier = Modifier.padding(8.dp),
             items = items,
-            rowLength = if (items.size > 3) (items.size + 1) / 2 else items.size
+            rowLength = if (items.size > 3) (items.size + 1) / 2 else items.size,
         ) { iconRes ->
             IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
                 Icon(
                     painterResource(iconRes),
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
         }

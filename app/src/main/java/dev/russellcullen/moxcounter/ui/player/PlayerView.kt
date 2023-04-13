@@ -131,7 +131,7 @@ fun PlayerView(
             if (showIconSelector) {
                 IconSelector(
                     modifier = Modifier.rotate(rotation.rotation),
-                    currentCounters = combinedList,
+                    currentIcons = combinedList.map { it.icon },
                     onIconSelected = { iconRes ->
                         onPlayerChange(
                             player.copy(

@@ -24,17 +24,18 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.russellcullen.moxcounter.R
-import dev.russellcullen.moxcounter.ui.GameScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI tests for [GameScreen].
+ * UI tests for [IconSelector].
  */
 @RunWith(AndroidJUnit4::class)
 class IconSelectorTest {
@@ -55,9 +56,9 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule
-            .onNode(dismissNodeMatcher)
-            .assertDoesNotExist()
+        composeTestRule.onRoot()
+            .onChildren()
+            .assertCountEquals(0)
     }
 
     @Test
@@ -71,9 +72,9 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule
-            .onNode(dismissNodeMatcher)
-            .assertDoesNotExist()
+        composeTestRule.onRoot()
+            .onChildren()
+            .assertCountEquals(0)
     }
 
     @Test

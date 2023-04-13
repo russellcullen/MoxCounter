@@ -48,7 +48,7 @@ class IconSelectorTest {
         }
 
         iconSelectorRobot(composeTestRule) {
-            assertSelectorVisibility(false)
+            assertIsDisplayed(false)
         }
     }
 
@@ -64,7 +64,7 @@ class IconSelectorTest {
         }
 
         iconSelectorRobot(composeTestRule) {
-            assertSelectorVisibility(false)
+            assertIsDisplayed(false)
         }
     }
 
@@ -80,7 +80,7 @@ class IconSelectorTest {
         }
 
         iconSelectorRobot(composeTestRule) {
-            assertSelectorVisibility(true)
+            assertIsDisplayed(true)
             assertSelectorCount(testOptions.size)
         }
     }
@@ -98,7 +98,7 @@ class IconSelectorTest {
         }
 
         iconSelectorRobot(composeTestRule) {
-            assertSelectorVisibility(true)
+            assertIsDisplayed(true)
             assertSelectorCount(numRemaining)
         }
     }
@@ -116,7 +116,7 @@ class IconSelectorTest {
         }
 
         iconSelectorRobot(composeTestRule) {
-            assertSelectorVisibility(true)
+            assertIsDisplayed(true)
             tapOnBackground()
         }
 
@@ -138,7 +138,7 @@ class IconSelectorTest {
         }
 
         iconSelectorRobot(composeTestRule) {
-            assertSelectorVisibility(true)
+            assertIsDisplayed(true)
             tapIcon(index = 0)
         }
 

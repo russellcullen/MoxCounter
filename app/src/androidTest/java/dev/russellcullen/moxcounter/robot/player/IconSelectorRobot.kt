@@ -38,7 +38,7 @@ internal class IconSelectorRobot(
             .assertCountEquals(count)
     }
 
-    fun assertSelectorVisibility(isVisible: Boolean) {
-        assert(onRoot().onChildren().fetchSemanticsNodes().isNotEmpty() == isVisible)
+    fun assertIsDisplayed(isDisplayed: Boolean) {
+        assert(onRoot().onChildren().fetchSemanticsNodes().isNotEmpty() == isDisplayed)
     }
 }

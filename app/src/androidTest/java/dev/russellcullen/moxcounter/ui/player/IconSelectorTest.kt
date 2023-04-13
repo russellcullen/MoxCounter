@@ -18,12 +18,13 @@ package dev.russellcullen.moxcounter.ui.player
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.russellcullen.moxcounter.R
@@ -55,7 +56,7 @@ class IconSelectorTest {
         }
 
         composeTestRule
-            .onNodeWithTag("dismiss")
+            .onNode(dismissNodeMatcher)
             .assertDoesNotExist()
     }
 
@@ -71,7 +72,7 @@ class IconSelectorTest {
         }
 
         composeTestRule
-            .onNodeWithTag("dismiss")
+            .onNode(dismissNodeMatcher)
             .assertDoesNotExist()
     }
 
@@ -121,7 +122,7 @@ class IconSelectorTest {
         }
 
         composeTestRule
-            .onNodeWithTag("dismiss")
+            .onNode(dismissNodeMatcher)
             .performClick()
 
         assert(dismissedCount == 1)
@@ -149,4 +150,8 @@ class IconSelectorTest {
         assert(dismissedCount == 1)
         assert(selected == testOptions.first())
     }
+}
+
+private val dismissNodeMatcher = SemanticsMatcher("matches onClickLabel") {
+    it.config.getOrNull(SemanticsActions.OnClick)?.label == "dismiss icon selection"
 }

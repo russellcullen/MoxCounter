@@ -37,18 +37,18 @@ fun InfoRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onLayoutChange) {
-                Icon(painterResource(R.drawable.layout), contentDescription = null)
+                Icon(painterResource(R.drawable.layout), contentDescription = "change players")
             }
             IconButton(onClick = onGameReset) {
-                Icon(painterResource(R.drawable.refresh), contentDescription = null)
+                Icon(painterResource(R.drawable.refresh), contentDescription = "reset game")
             }
             IconButton(onClick = onDiceClick) {
-                Icon(painter = painterResource(R.drawable.dice), contentDescription = null)
+                Icon(painter = painterResource(R.drawable.dice), contentDescription = "roll dice")
             }
             IconButton(onClick = onRowClose) {
                 Icon(
                     painterResource(R.drawable.close),
-                    contentDescription = null,
+                    contentDescription = "collapse options",
                     tint = MaterialTheme.colorScheme.error,
                 )
             }

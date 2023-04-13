@@ -17,19 +17,10 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onChildren
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.robot.player.iconSelectorRobot
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,9 +47,9 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule.onRoot()
-            .onChildren()
-            .assertCountEquals(0)
+        iconSelectorRobot(composeTestRule) {
+            assertSelectorVisibility(false)
+        }
     }
 
     @Test
@@ -72,9 +63,9 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule.onRoot()
-            .onChildren()
-            .assertCountEquals(0)
+        iconSelectorRobot(composeTestRule) {
+            assertSelectorVisibility(false)
+        }
     }
 
     @Test
@@ -88,9 +79,10 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule
-            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
-            .assertCountEquals(testOptions.size)
+        iconSelectorRobot(composeTestRule) {
+            assertSelectorVisibility(true)
+            assertSelectorCount(testOptions.size)
+        }
     }
 
     @Test
@@ -105,9 +97,10 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule
-            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
-            .assertCountEquals(numRemaining)
+        iconSelectorRobot(composeTestRule) {
+            assertSelectorVisibility(true)
+            assertSelectorCount(numRemaining)
+        }
     }
 
     @Test
@@ -122,9 +115,10 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule
-            .onNode(dismissNodeMatcher)
-            .performClick()
+        iconSelectorRobot(composeTestRule) {
+            assertSelectorVisibility(true)
+            tapOnBackground()
+        }
 
         assert(dismissedCount == 1)
         assert(selected == 0)
@@ -143,16 +137,12 @@ class IconSelectorTest {
             )
         }
 
-        composeTestRule
-            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
-            .onFirst()
-            .performClick()
+        iconSelectorRobot(composeTestRule) {
+            assertSelectorVisibility(true)
+            tapIcon(index = 0)
+        }
 
         assert(dismissedCount == 1)
         assert(selected == testOptions.first())
     }
-}
-
-private val dismissNodeMatcher = SemanticsMatcher("matches onClickLabel") {
-    it.config.getOrNull(SemanticsActions.OnClick)?.label == "dismiss icon selection"
 }

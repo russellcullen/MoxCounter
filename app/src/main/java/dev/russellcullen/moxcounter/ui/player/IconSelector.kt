@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.common.Grid
@@ -51,7 +52,7 @@ internal fun IconSelector(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onDismissRequest,
-                onClickLabel = "dismiss icon selection",
+                onClickLabel = stringResource(R.string.icon_selector_dismiss_label),
             ),
     )
     ElevatedCard(modifier = modifier) {

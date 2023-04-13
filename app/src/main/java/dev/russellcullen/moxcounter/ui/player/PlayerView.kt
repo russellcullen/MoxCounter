@@ -2,19 +2,14 @@ package dev.russellcullen.moxcounter.ui.player
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,10 +29,8 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
-import dev.russellcullen.moxcounter.ui.common.Grid
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
 @Immutable
@@ -120,9 +113,7 @@ fun PlayerView(
                         .clip(CircleShape)
                         .combinedClickable(
                             onLongClick = {
-                                if (player.counters.size < COUNTER_LIST_SIZE) {
-                                    showIconSelector = true
-                                }
+                                showIconSelector = true
                             },
                             onClick = {
                                 combinedIdx = (combinedIdx + 1) % combinedList.size
@@ -152,55 +143,6 @@ fun PlayerView(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun IconSelector(
-    currentCounters: List<Counter>,
-    onIconSelected: (Int) -> Unit,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onDismissRequest,
-            ),
-    )
-    ElevatedCard(modifier = modifier) {
-        val items = COUNTER_LIST.filter { icon ->
-            currentCounters.any { it.icon == icon }.not()
-        }
-        Grid(
-            modifier = Modifier.padding(8.dp),
-            items = items,
-            rowLength = if (items.size > 3) (items.size + 1) / 2 else items.size,
-        ) { iconRes ->
-            IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
-                Icon(
-                    painterResource(iconRes),
-                    contentDescription = null,
-                )
-            }
-        }
-    }
-}
-
-private const val COUNTER_LIST_SIZE = 6
-private val COUNTER_LIST = List(COUNTER_LIST_SIZE) {
-    when (it) {
-        0 -> R.drawable.skull
-        1 -> R.drawable.fire
-        2 -> R.drawable.bolt
-        3 -> R.drawable.tree
-        4 -> R.drawable.sun
-        5 -> R.drawable.drop
-        else -> R.drawable.gem
     }
 }
 

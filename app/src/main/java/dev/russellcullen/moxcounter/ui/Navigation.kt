@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import dev.russellcullen.moxcounter.ui.player.PlayerScreen
 
 @Composable
 fun MainNavigation() {
@@ -29,7 +28,7 @@ fun MainNavigation() {
 
     NavHost(navController = navController, startDestination = "main") {
         composable("main") {
-            PlayerScreen(modifier = Modifier)
+            GameScreen(modifier = Modifier)
         }
     }
 }

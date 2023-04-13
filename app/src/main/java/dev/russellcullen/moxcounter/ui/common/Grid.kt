@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.player
+package dev.russellcullen.moxcounter.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

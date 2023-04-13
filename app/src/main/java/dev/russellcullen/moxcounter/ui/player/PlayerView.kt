@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.common.Grid
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
 @Immutable
@@ -53,6 +54,25 @@ data class Counter(
     val count: Int,
     @DrawableRes val icon: Int,
 )
+
+@Immutable
+enum class Rotation {
+    LEFT, RIGHT, TOP, BOTTOM;
+
+    val isVertical: Boolean
+        get() = this == TOP || this == BOTTOM
+
+    val isFlipped: Boolean
+        get() = this == TOP || this == RIGHT
+
+    val rotation: Float
+        get() = when (this) {
+            BOTTOM -> 0f
+            LEFT -> 90f
+            TOP -> 180f
+            RIGHT -> 270f
+        }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

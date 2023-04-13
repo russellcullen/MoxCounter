@@ -19,13 +19,14 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.russellcullen.moxcounter.ui.GameScreen
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI tests for [PlayerScreen].
+ * UI tests for [GameScreen].
  */
 @RunWith(AndroidJUnit4::class)
 class PlayerScreenTest {
@@ -36,7 +37,7 @@ class PlayerScreenTest {
     @Before
     fun setup() {
         composeTestRule.setContent {
-            PlayerScreen()
+            GameScreen()
         }
     }
 

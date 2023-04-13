@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.player
+package dev.russellcullen.moxcounter.ui.board
 
 /**
  * Represents a board layout of players.

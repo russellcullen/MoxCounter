@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.player
+package dev.russellcullen.moxcounter.ui.board
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -30,6 +30,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
+import dev.russellcullen.moxcounter.ui.player.PlayerTile
+import dev.russellcullen.moxcounter.ui.player.PlayerView
+import dev.russellcullen.moxcounter.ui.player.Rotation
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 

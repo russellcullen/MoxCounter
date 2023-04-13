@@ -14,14 +14,16 @@
  * limitations under the License.
  */
 
-package dev.russellcullen.moxcounter.ui.player
+package dev.russellcullen.moxcounter.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import dev.russellcullen.moxcounter.ui.board.GameBoard
+import dev.russellcullen.moxcounter.ui.board.rememberGameState
 
 @Composable
-fun PlayerScreen(modifier: Modifier = Modifier) {
+fun GameScreen(modifier: Modifier = Modifier) {
     val gameState = rememberGameState(infoRowExpanded = true)
     GameBoard(
         modifier = modifier,

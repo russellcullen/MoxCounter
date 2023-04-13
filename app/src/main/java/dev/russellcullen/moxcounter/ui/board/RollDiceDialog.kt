@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.player
+package dev.russellcullen.moxcounter.ui.board
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import dev.russellcullen.moxcounter.R
+import dev.russellcullen.moxcounter.ui.common.Grid
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING

@@ -15,7 +15,7 @@
   -->
 
 <resources>
-    <string name="app_name">MoxCounter</string>
+    <string name="app_name">Mox Counter</string>
     <string name="players_title">Players</string>
     <string name="players_subtitle">Number of players:</string>
     <string name="layout_title">Layout</string>

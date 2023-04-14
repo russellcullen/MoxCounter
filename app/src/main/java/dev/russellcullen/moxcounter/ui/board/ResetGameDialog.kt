@@ -30,6 +30,7 @@ private val defaultLifeOptions = listOf(20, 30, 40, 60)
 fun ResetGameDialog(
     onDismissRequest: () -> Unit,
     onGameReset: (Int) -> Unit,
+    lifeOptions: List<Int> = defaultLifeOptions,
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
@@ -42,7 +43,7 @@ fun ResetGameDialog(
                 Text(text = stringResource(R.string.reset_subtitle), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(ITEM_SPACING * 2))
                 Grid(
-                    items = defaultLifeOptions,
+                    items = lifeOptions,
                     rowLength = 2,
                     gridSpacing = ITEM_SPACING * 2,
                 ) { life ->

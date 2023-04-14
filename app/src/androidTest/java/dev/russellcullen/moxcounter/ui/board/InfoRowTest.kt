@@ -9,7 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI tests for [InfoRowTest].
+ * UI tests for [InfoRow].
  */
 @RunWith(AndroidJUnit4::class)
 class InfoRowTest {

@@ -13,7 +13,7 @@ internal open class BaseRobot(
     protected fun string(@StringRes resId: Int) =
         composeTestRule.activity.getString(resId)
 
-    fun assertIsDisplayed(isDisplayed: Boolean) {
+    open fun assertIsDisplayed(isDisplayed: Boolean) {
         assert(onRoot().onChildren().fetchSemanticsNodes().isNotEmpty() == isDisplayed)
     }
 }

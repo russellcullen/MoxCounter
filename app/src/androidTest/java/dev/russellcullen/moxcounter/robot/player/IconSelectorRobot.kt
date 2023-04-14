@@ -1,13 +1,12 @@
 package dev.russellcullen.moxcounter.robot.player
 
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.robot.BaseRobot
 import dev.russellcullen.moxcounter.utils.hasOnClickLabel
-import dev.russellcullen.moxcounter.utils.hasRole
 
 internal fun iconSelectorRobot(
     composeTestRule: AndroidComposeTestRule<*, *>,
@@ -19,17 +18,17 @@ internal class IconSelectorRobot(
 ) : BaseRobot(composeTestRule) {
 
     private val dismissBackground by lazy { onNode(hasOnClickLabel(string(R.string.icon_selector_dismiss_label))) }
-    private val allButtons by lazy { onAllNodes(hasRole(Role.Button)) }
+    private val iconButtons by lazy { onAllNodesWithContentDescription(string(R.string.icon_selection_label)) }
 
     fun tapOnBackground() {
         dismissBackground.performClick()
     }
 
     fun tapIcon(index: Int) {
-        allButtons[index].performClick()
+        iconButtons[index].performClick()
     }
 
     fun assertSelectorCount(count: Int) {
-        allButtons.assertCountEquals(count)
+        iconButtons.assertCountEquals(count)
     }
 }

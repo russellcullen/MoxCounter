@@ -68,7 +68,6 @@ enum class Rotation {
         }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PlayerView(
     modifier: Modifier = Modifier,
@@ -96,39 +95,17 @@ fun PlayerView(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            Column(
+            CenterContent(
                 modifier = Modifier.rotate(rotation.rotation),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = count.toString(),
-                    fontSize = 48.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                    ),
-                )
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .combinedClickable(
-                            onLongClick = {
-                                showIconSelector = true
-                            },
-                            onClick = {
-                                combinedIdx = (combinedIdx + 1) % combinedList.size
-                            },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        modifier = Modifier.padding(GRID_UNIT * 3 / 4f),
-                        painter = painterResource(combinedList[combinedIdx].icon),
-                        contentDescription = stringResource(R.string.counter_icon_label),
-                    )
-                }
-            }
+                text = count.toString(),
+                iconRes = combinedList[combinedIdx].icon,
+                onIconLongClick = {
+                    showIconSelector = true
+                },
+                onIconClick = {
+                    combinedIdx = (combinedIdx + 1) % combinedList.size
+                },
+            )
             if (showIconSelector) {
                 IconSelector(
                     modifier = Modifier.rotate(rotation.rotation),
@@ -143,6 +120,46 @@ fun PlayerView(
                     onDismissRequest = { showIconSelector = false },
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CenterContent(
+    text: String,
+    @DrawableRes iconRes: Int,
+    onIconClick: () -> Unit,
+    onIconLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = text,
+            fontSize = 48.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.displayLarge.copy(
+                shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+            ),
+        )
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .combinedClickable(
+                    onLongClick = onIconLongClick,
+                    onClick = onIconClick,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                modifier = Modifier.padding(GRID_UNIT * 3 / 4f),
+                painter = painterResource(iconRes),
+                contentDescription = stringResource(R.string.counter_icon_label),
+            )
         }
     }
 }

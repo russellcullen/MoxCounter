@@ -3,8 +3,10 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -15,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,9 +33,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
+import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
+import kotlinx.coroutines.delay
 
 @Immutable
 data class PlayerTile(
@@ -78,6 +84,11 @@ fun PlayerView(
     val combinedList = player.combinedCounters
     var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
+    var lastLife by remember { mutableStateOf(player.life) }
+    LaunchedEffect(player.life) {
+        delay(2500)
+        lastLife = player.life
+    }
     Surface(
         modifier = modifier.padding(GRID_UNIT / 2),
         color = player.color,
@@ -95,17 +106,37 @@ fun PlayerView(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            CenterContent(
-                modifier = Modifier.rotate(rotation.rotation),
-                text = count.toString(),
-                iconRes = combinedList[combinedIdx].icon,
-                onIconLongClick = {
-                    showIconSelector = true
-                },
-                onIconClick = {
-                    combinedIdx = (combinedIdx + 1) % combinedList.size
-                },
-            )
+            Row(
+                Modifier.rotate(rotation.rotation),
+                horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val diff = player.life - lastLife
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = diff.formatAsDiff().takeIf { diff < 0 }.orEmpty(),
+                    textAlign = TextAlign.End,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontSize = 16.sp,
+                )
+                CenterContent(
+                    text = count.toString(),
+                    iconRes = combinedList[combinedIdx].icon,
+                    onIconLongClick = {
+                        showIconSelector = true
+                    },
+                    onIconClick = {
+                        combinedIdx = (combinedIdx + 1) % combinedList.size
+                    },
+                )
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = diff.formatAsDiff().takeIf { diff > 0 }.orEmpty(),
+                    textAlign = TextAlign.Start,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontSize = 16.sp,
+                )
+            }
             if (showIconSelector) {
                 IconSelector(
                     modifier = Modifier.rotate(rotation.rotation),
@@ -174,4 +205,10 @@ private fun PlayerTile.updateCombined(selectedIndex: Int, count: Int): PlayerTil
             },
         )
     }
+}
+
+private fun Int.formatAsDiff(): String? = when {
+    this == 0 -> null
+    this > 0 -> "+$this"
+    else -> this.toString()
 }

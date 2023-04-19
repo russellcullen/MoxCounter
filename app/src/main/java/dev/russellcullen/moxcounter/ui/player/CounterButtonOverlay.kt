@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -23,12 +24,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import dev.russellcullen.moxcounter.R
-import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
+import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val FILL_RATIO = 0.40f
+private val ICON_SIZE = GRID_UNIT * 2
 
 @Composable
 fun CounterButtonOverlay(
@@ -57,7 +60,8 @@ fun CounterButtonOverlay(
                 modifier = Modifier
                     .align(if (rotation.isVertical) Alignment.CenterStart else Alignment.TopCenter)
                     .rotate(rotation.rotation)
-                    .padding(CONTENT_PADDING),
+                    .padding(ITEM_SPACING * 2)
+                    .size(ICON_SIZE),
                 painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
                 contentDescription = positiveString(rotation.isFlipped),
                 tint = tint,
@@ -73,7 +77,8 @@ fun CounterButtonOverlay(
                 modifier = Modifier
                     .align(if (rotation.isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
                     .rotate(rotation.rotation)
-                    .padding(CONTENT_PADDING),
+                    .padding(ITEM_SPACING * 2)
+                    .size(ICON_SIZE),
                 painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
                 contentDescription = positiveString(!rotation.isFlipped),
                 tint = tint,

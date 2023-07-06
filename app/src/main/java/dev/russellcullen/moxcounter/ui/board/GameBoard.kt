@@ -137,6 +137,41 @@ internal fun GameBoard(
             onGameReset = { state.reset(it) },
         )
     }
+    LayoutGrid(
+        modifier = modifier,
+        layout = state.tileLayout,
+        items = state.players,
+        infoRowExpanded = state.infoRowExpanded,
+        infoButton = {
+            InfoButton(onClick = { state.showInfoRow() })
+        },
+        infoRow = {
+            InfoRow(
+                onRowClose = { state.hideInfoRow() },
+                onGameReset = { state.openDialog(GameDialog.RESET_GAME) },
+                onLayoutChange = { state.openDialog(GameDialog.CHANGE_LAYOUT) },
+                onDiceClick = { state.openDialog(GameDialog.ROLL_DICE) },
+            )
+        },
+    ) { player, rotation ->
+        PlayerView(
+            rotation = rotation,
+            player = player,
+            onPlayerChange = { state.updatePlayer(it) },
+        )
+    }
+}
+
+@Composable
+private fun <T> LayoutGrid(
+    layout: PlayerLayout,
+    items: List<T>,
+    modifier: Modifier = Modifier,
+    infoRow: @Composable () -> Unit = {},
+    infoButton: @Composable () -> Unit = {},
+    infoRowExpanded: Boolean = false,
+    itemContent: @Composable (T, Rotation) -> Unit,
+) {
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
         Column(
@@ -145,35 +180,29 @@ internal fun GameBoard(
                 .padding(GRID_UNIT / 2),
         ) {
             var idx = 0
-            state.tileLayout.toLayoutItems().forEach { item ->
+            layout.toLayoutItems().forEach { item ->
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
-                        PlayerView(
-                            modifier = Modifier.weight(1f),
-                            rotation = if (item.flipped) Rotation.TOP else Rotation.BOTTOM,
-                            player = state.players[idx++],
-                            onPlayerChange = { state.updatePlayer(it) },
-                        )
+                        Box(modifier = Modifier.weight(1f)) {
+                            itemContent(
+                                items[idx++],
+                                if (item.flipped) Rotation.TOP else Rotation.BOTTOM,
+                            )
+                        }
                     }
                     is LayoutItem.DoublePlayer -> {
                         Row(Modifier.weight(2f)) {
-                            PlayerView(
-                                modifier = Modifier.weight(1f),
-                                rotation = Rotation.LEFT,
-                                player = state.players[idx++],
-                                onPlayerChange = { state.updatePlayer(it) },
-                            )
-                            PlayerView(
-                                modifier = Modifier.weight(1f),
-                                rotation = Rotation.RIGHT,
-                                player = state.players[idx++],
-                                onPlayerChange = { state.updatePlayer(it) },
-                            )
+                            Box(modifier = Modifier.weight(1f)) {
+                                itemContent(items[idx++], Rotation.LEFT)
+                            }
+                            Box(modifier = Modifier.weight(1f)) {
+                                itemContent(items[idx++], Rotation.RIGHT)
+                            }
                         }
                     }
                     is LayoutItem.Info -> {
                         AnimatedVisibility(
-                            visible = state.infoRowExpanded,
+                            visible = infoRowExpanded,
                             modifier = Modifier.onGloballyPositioned { coords ->
                                 val center = coords.boundsInRoot().center
                                 if (center != Offset.Zero) {
@@ -181,19 +210,14 @@ internal fun GameBoard(
                                 }
                             },
                         ) {
-                            InfoRow(
-                                onRowClose = { state.hideInfoRow() },
-                                onGameReset = { state.openDialog(GameDialog.RESET_GAME) },
-                                onLayoutChange = { state.openDialog(GameDialog.CHANGE_LAYOUT) },
-                                onDiceClick = { state.openDialog(GameDialog.ROLL_DICE) },
-                            )
+                            infoRow()
                         }
                     }
                 }
             }
         }
         AnimatedVisibility(
-            visible = !state.infoRowExpanded,
+            visible = !infoRowExpanded,
             modifier = Modifier
                 .positionAt(infoCenter)
                 .background(MaterialTheme.colorScheme.background, CircleShape),
@@ -209,7 +233,7 @@ internal fun GameBoard(
                 animationSpec = spring(),
             ),
         ) {
-            InfoButton(onClick = { state.showInfoRow() })
+            infoButton()
         }
     }
 }

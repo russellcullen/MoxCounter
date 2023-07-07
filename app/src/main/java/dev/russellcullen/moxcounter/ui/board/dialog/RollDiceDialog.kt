@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.board
+package dev.russellcullen.moxcounter.ui.board.dialog
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border

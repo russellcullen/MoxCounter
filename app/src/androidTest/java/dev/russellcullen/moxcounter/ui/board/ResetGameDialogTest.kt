@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.russellcullen.moxcounter.robot.board.resetGameDialogRobot
+import dev.russellcullen.moxcounter.ui.board.dialog.ResetGameDialog
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

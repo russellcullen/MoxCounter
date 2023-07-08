@@ -40,6 +40,7 @@ internal class GameState(
             it.copy(
                 life = life,
                 counters = emptyList(),
+                heroDamageMap = emptyMap(),
             )
         }
     }
@@ -77,8 +78,13 @@ internal class GameState(
 }
 
 @Immutable
-internal enum class GameDialog {
-    CHANGE_LAYOUT, RESET_GAME, ROLL_DICE
+internal sealed class GameDialog {
+    object ChangeLayout : GameDialog()
+    object ResetGame : GameDialog()
+    object RollDice : GameDialog()
+    data class HeroDamage(
+        val playerIdx: Int,
+    ) : GameDialog()
 }
 
 internal sealed class LayoutItem {

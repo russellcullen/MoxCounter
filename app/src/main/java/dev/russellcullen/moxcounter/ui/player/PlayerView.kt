@@ -46,6 +46,7 @@ data class PlayerTile(
     val life: Int,
     val color: Color,
     val counters: List<Counter> = emptyList(),
+    val heroDamageMap: Map<Int, Int> = emptyMap(),
 ) {
     internal val combinedCounters = listOf(Counter(life, R.drawable.heart)) + counters
 }
@@ -80,6 +81,7 @@ fun PlayerView(
     rotation: Rotation = Rotation.BOTTOM,
     player: PlayerTile,
     onPlayerChange: (PlayerTile) -> Unit,
+    onLongPress: () -> Unit = {},
 ) {
     val combinedList = player.combinedCounters
     var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
@@ -119,8 +121,9 @@ fun PlayerView(
                     style = MaterialTheme.typography.headlineSmall,
                     fontSize = 16.sp,
                 )
+                val life = count - if (combinedIdx == 0) player.heroDamageMap.values.sum() else 0
                 CenterContent(
-                    text = count.toString(),
+                    text = life.toString(),
                     iconRes = combinedList[combinedIdx].icon,
                     onIconLongClick = {
                         showIconSelector = true
@@ -128,6 +131,7 @@ fun PlayerView(
                     onIconClick = {
                         combinedIdx = (combinedIdx + 1) % combinedList.size
                     },
+                    onTextLongClick = onLongPress,
                 )
                 Text(
                     modifier = Modifier.weight(1f),
@@ -162,6 +166,7 @@ private fun CenterContent(
     @DrawableRes iconRes: Int,
     onIconClick: () -> Unit,
     onIconLongClick: () -> Unit,
+    onTextLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -176,6 +181,12 @@ private fun CenterContent(
             style = MaterialTheme.typography.displayLarge.copy(
                 shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
             ),
+            modifier = Modifier
+                .clip(RoundedCornerShape(GRID_UNIT))
+                .combinedClickable(
+                    onLongClick = onTextLongClick,
+                    onClick = {},
+                ).padding(horizontal = GRID_UNIT),
         )
         Box(
             modifier = Modifier

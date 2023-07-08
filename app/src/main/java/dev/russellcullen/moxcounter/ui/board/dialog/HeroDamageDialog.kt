@@ -1,7 +1,9 @@
 package dev.russellcullen.moxcounter.ui.board.dialog
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ElevatedCard
@@ -12,9 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import dev.russellcullen.moxcounter.ui.board.LayoutGrid
 import dev.russellcullen.moxcounter.ui.board.PlayerLayout
 import dev.russellcullen.moxcounter.ui.player.CounterButtonOverlay
@@ -31,10 +33,13 @@ fun HeroDamageDialog(
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        ElevatedCard(modifier = Modifier.padding(24.dp)) {
-            LayoutGrid(layout = layout, items = players) { tile, rotation ->
+        ElevatedCard(modifier = Modifier.fillMaxWidth(0.9f)) {
+            LayoutGrid(
+                modifier = Modifier.aspectRatio(0.5f),
+                layout = layout,
+                items = players,
+            ) { tile, rotation ->
                 val dmg = currentPlayer.heroDamageMap[tile.id] ?: 0
                 Surface(
                     color = tile.color,
@@ -66,7 +71,9 @@ fun HeroDamageDialog(
                     ) {
                         Text(
                             text = dmg.toString(),
-                            style = MaterialTheme.typography.displayLarge,
+                            style = MaterialTheme.typography.displayMedium.copy(
+                                shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                            ),
                             modifier = Modifier.rotate(rotation.rotation),
                         )
                     }

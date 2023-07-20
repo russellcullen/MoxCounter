@@ -49,7 +49,7 @@ internal fun <T> LayoutGrid(
                 .padding(GRID_UNIT / 2),
         ) {
             var idx = 0
-            layout.toLayoutItems().forEach { item ->
+            layout.toLayoutItems().iterator().forEach { item ->
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
                         Box(modifier = Modifier.weight(1f)) {

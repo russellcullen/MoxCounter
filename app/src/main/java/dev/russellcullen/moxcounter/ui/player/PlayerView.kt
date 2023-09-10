@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -79,6 +80,7 @@ enum class Rotation {
 fun PlayerView(
     modifier: Modifier = Modifier,
     rotation: Rotation = Rotation.BOTTOM,
+    highlight: Boolean = false,
     player: PlayerTile,
     onPlayerChange: (PlayerTile) -> Unit,
     onLongPress: () -> Unit = {},
@@ -91,9 +93,17 @@ fun PlayerView(
         delay(2500)
         lastLife = player.life
     }
+    val bgColor = if (highlight) {
+        MaterialTheme.colorScheme
+            .inverseSurface
+            .copy(alpha = 0.5f)
+            .compositeOver(player.color)
+    } else {
+        player.color
+    }
     Surface(
         modifier = modifier.padding(GRID_UNIT / 2),
-        color = player.color,
+        color = bgColor,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
     ) {
         val count = combinedList[combinedIdx].count

@@ -1,5 +1,6 @@
 package dev.russellcullen.moxcounter.ui.board
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun InfoRow(
     modifier: Modifier = Modifier,
@@ -26,6 +28,7 @@ fun InfoRow(
     onGameReset: () -> Unit,
     onLayoutChange: () -> Unit,
     onDiceClick: () -> Unit,
+    onDiceLongClick: () -> Unit = {},
 ) {
     Box(
         modifier

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.MutatorMutex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
@@ -37,6 +38,7 @@ internal class GameState(
     var infoRowExpanded by mutableStateOf(infoRowExpanded)
         private set
 
+    private val animationMutex = MutatorMutex()
     private val animatedIndex = Animatable(-1, Int.VectorConverter)
     private val _index by animatedIndex.asState()
     val highlightedIdx
@@ -85,9 +87,9 @@ internal class GameState(
         ),
         numCycles: Int = 5,
         endDelay: Long = 3000,
-    ) = with(animatedIndex) {
+    ) = animationMutex.mutateWith(animatedIndex) {
         val target = (players.size * numCycles) + Random.nextInt(players.size)
-        snapTo(-1)
+        snapTo(Random.nextInt(players.size))
         animateTo(target, animationSpec)
         delay(endDelay)
         snapTo(-1)

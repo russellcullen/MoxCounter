@@ -20,8 +20,14 @@ internal fun GameBoard(
         GameDialogSwitcher(
             dialog = dialog,
             onDialogDismiss = { state.closeDialog() },
-            onLayoutChange = { state.changeLayout(it) },
-            onGameReset = { state.reset(it) },
+            onLayoutChange = {
+                state.changeLayout(it)
+                scope.launch { state.animatePlayerHighlight() }
+            },
+            onGameReset = {
+                state.reset(it)
+                scope.launch { state.animatePlayerHighlight() }
+            },
             gameState = state,
         )
     }
@@ -39,7 +45,6 @@ internal fun GameBoard(
                 onGameReset = { state.openDialog(GameDialog.ResetGame) },
                 onLayoutChange = { state.openDialog(GameDialog.ChangeLayout) },
                 onDiceClick = { state.openDialog(GameDialog.RollDice) },
-                onDiceLongClick = { scope.launch { state.animatePlayerHighlight() } },
             )
         },
     ) { player, rotation ->

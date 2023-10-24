@@ -1,32 +1,21 @@
 package dev.russellcullen.moxcounter.ui.board
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import dev.russellcullen.moxcounter.ui.board.dialog.ChooseLayoutDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.HeroDamageDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.ResetGameDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.RollDiceDialog
 import dev.russellcullen.moxcounter.ui.player.PlayerView
-import kotlinx.coroutines.delay
-import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun GameBoard(
     modifier: Modifier = Modifier,
     state: GameState = rememberGameState(),
 ) {
-    var highlightedIdx by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(highlightedIdx) {
-        if (highlightedIdx != -1) {
-            delay(2500)
-            highlightedIdx = -1
-        }
-    }
+    val scope = rememberCoroutineScope()
     state.dialog?.let { dialog ->
         GameDialogSwitcher(
             dialog = dialog,
@@ -50,14 +39,14 @@ internal fun GameBoard(
                 onGameReset = { state.openDialog(GameDialog.ResetGame) },
                 onLayoutChange = { state.openDialog(GameDialog.ChangeLayout) },
                 onDiceClick = { state.openDialog(GameDialog.RollDice) },
-                onDiceLongClick = { highlightedIdx = Random.nextInt(state.players.size) },
+                onDiceLongClick = { scope.launch { state.animatePlayerHighlight() } },
             )
         },
     ) { player, rotation ->
         PlayerView(
             rotation = rotation,
             player = player,
-            highlight = state.players.indexOf(player) == highlightedIdx,
+            highlight = state.players.indexOf(player) == state.highlightedIdx,
             onPlayerChange = { state.updatePlayer(it) },
             onLongPress = {
                 val idx = state.players.indexOf(player)

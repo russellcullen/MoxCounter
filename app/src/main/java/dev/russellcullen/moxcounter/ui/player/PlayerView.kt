@@ -124,10 +124,11 @@ fun PlayerView(
         val count = combinedList[combinedIdx].count
         CounterButtonOverlay(
             rotation = rotation,
+            showNegative = player.life > 0,
             onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
             onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
             onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
-            onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, count - 5)) },
+            onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, (count - 5).coerceAtLeast(0))) },
         )
         Box(
             modifier = Modifier.fillMaxSize(),

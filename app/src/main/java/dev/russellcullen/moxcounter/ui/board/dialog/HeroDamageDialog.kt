@@ -64,6 +64,7 @@ fun HeroDamageDialog(
                     ) {
                         CounterButtonOverlay(
                             rotation = rotation,
+                            showNegative = (currentPlayer.heroDamageMap[tile.id] ?: 0) > 0,
                             onPositiveClicked = {
                                 onPlayerUpdate(
                                     currentPlayer.assignDamageFrom(

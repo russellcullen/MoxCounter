@@ -36,6 +36,7 @@ private val ICON_SIZE = GRID_UNIT * 2
 @Composable
 fun CounterButtonOverlay(
     rotation: Rotation = Rotation.BOTTOM,
+    showNegative: Boolean = true,
     onPositiveClicked: () -> Unit = {},
     onNegativeClicked: () -> Unit = {},
     onPositivePulse: () -> Unit = {},
@@ -50,39 +51,43 @@ fun CounterButtonOverlay(
             .fillMaxHeight(if (rotation.isVertical) 1f else FILL_RATIO)
             .fillMaxWidth(if (rotation.isVertical) FILL_RATIO else 1f)
 
-        Box(
-            modifier = sizeModifier
-                .align(Alignment.TopStart)
-                .pulseOnHold { if (rotation.isFlipped) onPositivePulse() else onNegativePulse() }
-                .clickable { if (rotation.isFlipped) onPositiveClicked() else onNegativeClicked() },
-        ) {
-            Icon(
-                modifier = Modifier
-                    .align(if (rotation.isVertical) Alignment.CenterStart else Alignment.TopCenter)
-                    .rotate(rotation.rotation)
-                    .padding(ITEM_SPACING * 2)
-                    .size(ICON_SIZE),
-                painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
-                contentDescription = positiveString(rotation.isFlipped),
-                tint = tint,
-            )
+        if (rotation.isFlipped || showNegative) {
+            Box(
+                modifier = sizeModifier
+                    .align(Alignment.TopStart)
+                    .pulseOnHold { if (rotation.isFlipped) onPositivePulse() else onNegativePulse() }
+                    .clickable { if (rotation.isFlipped) onPositiveClicked() else onNegativeClicked() },
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .align(if (rotation.isVertical) Alignment.CenterStart else Alignment.TopCenter)
+                        .rotate(rotation.rotation)
+                        .padding(ITEM_SPACING * 2)
+                        .size(ICON_SIZE),
+                    painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
+                    contentDescription = positiveString(rotation.isFlipped),
+                    tint = tint,
+                )
+            }
         }
-        Box(
-            modifier = sizeModifier
-                .align(Alignment.BottomEnd)
-                .pulseOnHold { if (rotation.isFlipped) onNegativePulse() else onPositivePulse() }
-                .clickable { if (rotation.isFlipped) onNegativeClicked() else onPositiveClicked() },
-        ) {
-            Icon(
-                modifier = Modifier
-                    .align(if (rotation.isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
-                    .rotate(rotation.rotation)
-                    .padding(ITEM_SPACING * 2)
-                    .size(ICON_SIZE),
-                painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
-                contentDescription = positiveString(!rotation.isFlipped),
-                tint = tint,
-            )
+        if (!rotation.isFlipped || showNegative) {
+            Box(
+                modifier = sizeModifier
+                    .align(Alignment.BottomEnd)
+                    .pulseOnHold { if (rotation.isFlipped) onNegativePulse() else onPositivePulse() }
+                    .clickable { if (rotation.isFlipped) onNegativeClicked() else onPositiveClicked() },
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .align(if (rotation.isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
+                        .rotate(rotation.rotation)
+                        .padding(ITEM_SPACING * 2)
+                        .size(ICON_SIZE),
+                    painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
+                    contentDescription = positiveString(!rotation.isFlipped),
+                    tint = tint,
+                )
+            }
         }
     }
 }

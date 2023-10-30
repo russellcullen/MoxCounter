@@ -1,6 +1,7 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,23 +90,37 @@ fun PlayerView(
     var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
     var lastLife by remember { mutableStateOf(player.life) }
+    val isDead = player.life <= 0
     LaunchedEffect(player.life) {
         delay(2500)
         lastLife = player.life
     }
-    val bgColor = if (highlight) {
-        MaterialTheme.colorScheme
-            .inverseSurface
-            .copy(alpha = 0.5f)
-            .compositeOver(player.color)
-    } else {
-        player.color
+    val bgColor = when {
+        isDead -> Color.Transparent
+        highlight -> {
+            MaterialTheme.colorScheme
+                .inverseSurface
+                .copy(alpha = 0.5f)
+                .compositeOver(player.color)
+        }
+        else -> player.color
     }
     Surface(
         modifier = modifier.padding(GRID_UNIT / 2),
         color = bgColor,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
+        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
     ) {
+        if (isDead) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Icon(
+                    modifier = Modifier.fillMaxSize().rotate(rotation.rotation),
+                    tint = Color.White.copy(alpha = 0.1f),
+                    painter = painterResource(R.drawable.skull),
+                    contentDescription = null,
+                )
+            }
+        }
         val count = combinedList[combinedIdx].count
         CounterButtonOverlay(
             rotation = rotation,

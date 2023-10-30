@@ -89,7 +89,7 @@ fun CounterButtonOverlay(
 
 private fun Modifier.pulseOnHold(
     holdDelay: Long = 1000,
-    pulseDelay: Long = 500,
+    pulseDelay: Long = 300,
     onPulse: () -> Unit,
 ) = composed {
     val currentOnPulse by rememberUpdatedState(onPulse)

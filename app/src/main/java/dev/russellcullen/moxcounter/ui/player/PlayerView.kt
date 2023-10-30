@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -87,14 +88,19 @@ fun PlayerView(
     onLongPress: () -> Unit = {},
 ) {
     val combinedList = player.combinedCounters
-    var combinedIdx by remember(combinedList.size) { mutableStateOf(combinedList.lastIndex) }
+    var combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
-    var lastLife by remember { mutableStateOf(player.life) }
-    val isDead = player.life <= 0
+    var lastLife by remember { mutableIntStateOf(player.life) }
+    val diff = player.life - lastLife
     LaunchedEffect(player.life) {
         delay(2500)
         lastLife = player.life
     }
+
+    val count = combinedList[combinedIdx].count
+    val life = count - if (combinedIdx == 0) player.heroDamageMap.values.sum() else 0
+    val isDead = life <= 0
+
     val bgColor = when {
         isDead -> Color.Transparent
         highlight -> {
@@ -121,10 +127,9 @@ fun PlayerView(
                 )
             }
         }
-        val count = combinedList[combinedIdx].count
         CounterButtonOverlay(
             rotation = rotation,
-            showNegative = player.life > 0,
+            showNegative = life > 0,
             onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
             onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
             onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
@@ -139,7 +144,6 @@ fun PlayerView(
                 horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val diff = player.life - lastLife
                 Text(
                     modifier = Modifier.weight(1f),
                     text = diff.formatAsDiff().takeIf { diff < 0 }.orEmpty(),
@@ -147,7 +151,6 @@ fun PlayerView(
                     style = MaterialTheme.typography.headlineSmall,
                     fontSize = 16.sp,
                 )
-                val life = count - if (combinedIdx == 0) player.heroDamageMap.values.sum() else 0
                 CenterContent(
                     text = life.toString(),
                     iconRes = combinedList[combinedIdx].icon,

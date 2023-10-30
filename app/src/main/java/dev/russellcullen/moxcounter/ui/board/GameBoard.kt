@@ -81,7 +81,6 @@ private fun GameDialogSwitcher(
     is GameDialog.HeroDamage -> HeroDamageDialog(
         onDismissRequest = onDialogDismiss,
         currentPlayer = gameState.players[dialog.playerIdx],
-        layout = gameState.tileLayout,
         players = gameState.players,
         onPlayerUpdate = { gameState.updatePlayer(it) },
     )

@@ -96,7 +96,7 @@ private fun Modifier.pulseOnHold(
     holdDelay: Long = 1000,
     pulseDelay: Long = 300,
     onPulse: () -> Unit,
-) = composed {
+) = this.composed {
     val currentOnPulse by rememberUpdatedState(onPulse)
     pointerInput(Unit) {
         coroutineScope {

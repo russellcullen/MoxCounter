@@ -26,16 +26,16 @@ internal class GameState(
 ) {
     private var life = defaultLife
 
-    var tileLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
+    var tileLayout: PlayerLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
         private set
 
-    var players by mutableStateOf(generatePlayers())
+    var players: List<PlayerTile> by mutableStateOf(generatePlayers())
         private set
 
-    var dialog by mutableStateOf(null as GameDialog?)
+    var dialog: GameDialog? by mutableStateOf(null)
         private set
 
-    var infoRowExpanded by mutableStateOf(infoRowExpanded)
+    var infoRowExpanded: Boolean by mutableStateOf(infoRowExpanded)
         private set
 
     private val animationMutex = MutatorMutex()
@@ -108,18 +108,18 @@ internal class GameState(
 
 @Immutable
 internal sealed class GameDialog {
-    object ChangeLayout : GameDialog()
-    object ResetGame : GameDialog()
-    object RollDice : GameDialog()
+    data object ChangeLayout : GameDialog()
+    data object ResetGame : GameDialog()
+    data object RollDice : GameDialog()
     data class HeroDamage(
         val playerIdx: Int,
     ) : GameDialog()
 }
 
 internal sealed class LayoutItem {
-    object Info : LayoutItem()
+    data object Info : LayoutItem()
     data class SinglePlayer(val flipped: Boolean) : LayoutItem()
-    object DoublePlayer : LayoutItem()
+    data object DoublePlayer : LayoutItem()
 }
 
 @Composable

@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,7 +47,7 @@ private val diceOptions = listOf(2, 4, 6, 8, 10, 12, 20)
 fun RollDiceDialog(
     onDismissRequest: () -> Unit,
 ) {
-    var result by remember { mutableStateOf(0) }
+    var result by remember { mutableIntStateOf(0) }
     DicePickerDialog(
         onRollResult = { result = it },
         onDismissRequest = onDismissRequest,
@@ -62,7 +62,7 @@ private fun DicePickerDialog(
     onRollResult: (Int) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    var selectedDie by remember { mutableStateOf(0) }
+    var selectedDie by remember { mutableIntStateOf(0) }
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(

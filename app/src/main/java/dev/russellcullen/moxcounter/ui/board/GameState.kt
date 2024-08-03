@@ -29,7 +29,7 @@ internal class GameState(
     var tileLayout: PlayerLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
         private set
 
-    var players: List<PlayerTile> by mutableStateOf(generatePlayers())
+    var players: List<PlayerTile> by mutableStateOf(generatePlayers(tileLayout.numPlayers))
         private set
 
     var dialog: GameDialog? by mutableStateOf(null)
@@ -61,7 +61,7 @@ internal class GameState(
 
     fun changeLayout(layout: PlayerLayout) {
         tileLayout = layout
-        players = generatePlayers()
+        players = generatePlayers(layout.numPlayers)
     }
 
     fun showInfoRow() {
@@ -95,9 +95,9 @@ internal class GameState(
         snapTo(-1)
     }
 
-    private fun generatePlayers(): List<PlayerTile> {
+    private fun generatePlayers(numPlayers: Int): List<PlayerTile> {
         return PlayerColors.shuffled()
-            .take(tileLayout.numPlayers)
+            .take(numPlayers)
             .mapIndexed { idx, color ->
                 PlayerTile(idx, life, color)
             }

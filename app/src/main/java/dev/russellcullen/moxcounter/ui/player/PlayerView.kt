@@ -3,12 +3,14 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
@@ -98,8 +102,9 @@ fun PlayerView(
     }
 
     val count = combinedList[combinedIdx].count
-    val life = count - if (combinedIdx == 0) player.heroDamageMap.values.sum() else 0
-    val isDead = life <= 0
+    val totalHeroDamage = player.heroDamageMap.values.sum()
+    val isDead = (player.life - totalHeroDamage) <= 0
+    val value = count - if (combinedIdx == 0) totalHeroDamage else 0
 
     val bgColor = when {
         isDead -> Color.Transparent
@@ -129,7 +134,7 @@ fun PlayerView(
         }
         CounterButtonOverlay(
             rotation = rotation,
-            showNegative = life > 0,
+            showNegative = value > 0,
             onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
             onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
             onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
@@ -140,7 +145,7 @@ fun PlayerView(
             contentAlignment = Alignment.Center,
         ) {
             Row(
-                Modifier.rotate(rotation.rotation),
+                Modifier.fillMaxWidth().rotate(rotation.rotation).border(2.dp, Color.Black),
                 horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -150,9 +155,11 @@ fun PlayerView(
                     textAlign = TextAlign.End,
                     style = MaterialTheme.typography.headlineSmall,
                     fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Visible,
                 )
                 CenterContent(
-                    text = life.toString(),
+                    text = value.toString(),
                     iconRes = combinedList[combinedIdx].icon,
                     onIconLongClick = {
                         showIconSelector = true
@@ -168,6 +175,8 @@ fun PlayerView(
                     textAlign = TextAlign.Start,
                     style = MaterialTheme.typography.headlineSmall,
                     fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Visible,
                 )
             }
             if (showIconSelector) {
@@ -204,9 +213,11 @@ private fun CenterContent(
     ) {
         Text(
             text = text,
-            fontSize = 48.sp,
+            fontSize = if (text.length <= 2) 48.sp else 40.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Visible,
             style = MaterialTheme.typography.displayLarge.copy(
                 shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
             ),

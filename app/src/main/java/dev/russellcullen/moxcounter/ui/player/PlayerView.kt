@@ -3,7 +3,6 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
@@ -145,7 +143,7 @@ fun PlayerView(
             contentAlignment = Alignment.Center,
         ) {
             Row(
-                Modifier.fillMaxWidth().rotate(rotation.rotation).border(2.dp, Color.Black),
+                Modifier.fillMaxWidth().rotate(rotation.rotation),
                 horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

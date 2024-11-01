@@ -91,50 +91,48 @@ fun PlayerView(
         }
         else -> player.color
     }
-    Surface(
-        modifier = modifier.padding(GRID_UNIT / 2),
-        color = bgColor,
-        shape = RoundedCornerShape(GRID_UNIT * 1.5f),
-        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
+    Box(
+        modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    CounterButtonOverlay(
-                        showNegative = value > 0,
-                        onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
-                        onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
-                        onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
-                        onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, (count - 5).coerceAtLeast(0))) },
+        Row(modifier = Modifier.fillMaxSize()) {
+            Surface(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                color = bgColor,
+                shape = RoundedCornerShape(GRID_UNIT * 1.5f),
+                border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
+            ) {
+                CounterButtonOverlay(
+                    showNegative = value > 0,
+                    onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
+                    onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
+                    onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
+                    onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, (count - 5).coerceAtLeast(0))) },
+                )
+                LifeCounter(diff = diff, text = value.toString())
+            }
+        }
+        if (showIconSelector) {
+            IconSelector(
+                modifier = Modifier,
+                currentIcons = combinedList.map { it.icon },
+                onIconSelected = { iconRes ->
+                    onPlayerChange(
+                        player.copy(
+                            counters = player.counters + Counter(0, iconRes),
+                        ),
                     )
-                    LifeCounter(diff = diff, text = value.toString())
-                }
-            }
-            if (showIconSelector) {
-                IconSelector(
-                    modifier = Modifier,
-                    currentIcons = combinedList.map { it.icon },
-                    onIconSelected = { iconRes ->
-                        onPlayerChange(
-                            player.copy(
-                                counters = player.counters + Counter(0, iconRes),
-                            ),
-                        )
-                    },
-                    onDismissRequest = { showIconSelector = false },
-                )
-            }
-            if (isDead) {
-                Icon(
-                    modifier = Modifier.fillMaxSize(),
-                    tint = Color.White.copy(alpha = 0.1f),
-                    painter = painterResource(R.drawable.skull),
-                    contentDescription = null,
-                )
-            }
+                },
+                onDismissRequest = { showIconSelector = false },
+            )
+        }
+        if (isDead) {
+            Icon(
+                modifier = Modifier.fillMaxSize(),
+                tint = Color.White.copy(alpha = 0.1f),
+                painter = painterResource(R.drawable.skull),
+                contentDescription = null,
+            )
         }
     }
 }

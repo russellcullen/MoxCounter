@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
@@ -35,59 +34,51 @@ private val ICON_SIZE = GRID_UNIT * 3
 
 @Composable
 fun CounterButtonOverlay(
-    rotation: Rotation = Rotation.BOTTOM,
     showNegative: Boolean = true,
     onPositiveClicked: () -> Unit = {},
     onNegativeClicked: () -> Unit = {},
     onPositivePulse: () -> Unit = {},
     onNegativePulse: () -> Unit = {},
 ) {
-    val positiveString: @Composable (Boolean) -> String = { isPositive ->
-        if (isPositive) stringResource(R.string.counter_positive_label) else stringResource(R.string.counter_negative_label)
-    }
     Box(modifier = Modifier.fillMaxSize()) {
         val tint = LocalContentColor.current.copy(alpha = 0.8f)
         val sizeModifier = Modifier
-            .fillMaxHeight(if (rotation.isVertical) 1f else FILL_RATIO)
-            .fillMaxWidth(if (rotation.isVertical) FILL_RATIO else 1f)
+            .fillMaxHeight(1f)
+            .fillMaxWidth(FILL_RATIO)
 
-        if (rotation.isFlipped || showNegative) {
+        if (showNegative) {
             Box(
                 modifier = sizeModifier
                     .align(Alignment.TopStart)
-                    .pulseOnHold { if (rotation.isFlipped) onPositivePulse() else onNegativePulse() }
-                    .clickable { if (rotation.isFlipped) onPositiveClicked() else onNegativeClicked() },
+                    .pulseOnHold { onNegativePulse() }
+                    .clickable { onNegativeClicked() },
             ) {
                 Icon(
                     modifier = Modifier
-                        .align(if (rotation.isVertical) Alignment.CenterStart else Alignment.TopCenter)
-                        .rotate(rotation.rotation)
+                        .align(Alignment.CenterStart)
                         .padding(ITEM_SPACING * 2)
                         .size(ICON_SIZE),
-                    painter = painterResource(id = if (rotation.isFlipped) R.drawable.add else R.drawable.subtract),
-                    contentDescription = positiveString(rotation.isFlipped),
+                    painter = painterResource(R.drawable.subtract),
+                    contentDescription = stringResource(R.string.counter_negative_label),
                     tint = tint,
                 )
             }
         }
-        if (!rotation.isFlipped || showNegative) {
-            Box(
-                modifier = sizeModifier
-                    .align(Alignment.BottomEnd)
-                    .pulseOnHold { if (rotation.isFlipped) onNegativePulse() else onPositivePulse() }
-                    .clickable { if (rotation.isFlipped) onNegativeClicked() else onPositiveClicked() },
-            ) {
-                Icon(
-                    modifier = Modifier
-                        .align(if (rotation.isVertical) Alignment.CenterEnd else Alignment.BottomCenter)
-                        .rotate(rotation.rotation)
-                        .padding(ITEM_SPACING * 2)
-                        .size(ICON_SIZE),
-                    painter = painterResource(id = if (rotation.isFlipped) R.drawable.subtract else R.drawable.add),
-                    contentDescription = positiveString(!rotation.isFlipped),
-                    tint = tint,
-                )
-            }
+        Box(
+            modifier = sizeModifier
+                .align(Alignment.BottomEnd)
+                .pulseOnHold { onPositivePulse() }
+                .clickable { onPositiveClicked() },
+        ) {
+            Icon(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(ITEM_SPACING * 2)
+                    .size(ICON_SIZE),
+                painter = painterResource(id = R.drawable.add),
+                contentDescription = stringResource(R.string.counter_positive_label),
+                tint = tint,
+            )
         }
     }
 }

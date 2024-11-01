@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -61,29 +60,9 @@ data class Counter(
     @DrawableRes val icon: Int,
 )
 
-@Immutable
-enum class Rotation {
-    LEFT, RIGHT, TOP, BOTTOM;
-
-    val isVertical: Boolean
-        get() = this == TOP || this == BOTTOM
-
-    val isFlipped: Boolean
-        get() = this == TOP || this == RIGHT
-
-    val rotation: Float
-        get() = when (this) {
-            BOTTOM -> 0f
-            LEFT -> 90f
-            TOP -> 180f
-            RIGHT -> 270f
-        }
-}
-
 @Composable
 fun PlayerView(
     modifier: Modifier = Modifier,
-    rotation: Rotation = Rotation.BOTTOM,
     highlight: Boolean = false,
     player: PlayerTile,
     onPlayerChange: (PlayerTile) -> Unit,
@@ -123,7 +102,7 @@ fun PlayerView(
         if (isDead) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Icon(
-                    modifier = Modifier.fillMaxSize().rotate(rotation.rotation),
+                    modifier = Modifier.fillMaxSize(),
                     tint = Color.White.copy(alpha = 0.1f),
                     painter = painterResource(R.drawable.skull),
                     contentDescription = null,
@@ -131,7 +110,6 @@ fun PlayerView(
             }
         }
         CounterButtonOverlay(
-            rotation = rotation,
             showNegative = value > 0,
             onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
             onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
@@ -143,7 +121,7 @@ fun PlayerView(
             contentAlignment = Alignment.Center,
         ) {
             Row(
-                Modifier.fillMaxWidth().rotate(rotation.rotation),
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -179,7 +157,7 @@ fun PlayerView(
             }
             if (showIconSelector) {
                 IconSelector(
-                    modifier = Modifier.rotate(rotation.rotation),
+                    modifier = Modifier,
                     currentIcons = combinedList.map { it.icon },
                     onIconSelected = { iconRes ->
                         onPlayerChange(

@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
-import kotlinx.coroutines.delay
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 @Stable
 internal class GameState(
@@ -26,7 +26,7 @@ internal class GameState(
 ) {
     private var life = defaultLife
 
-    var tileLayout: PlayerLayout by mutableStateOf(PlayerLayout(defaultPlayers, false))
+    var tileLayout: PlayerLayout by mutableStateOf(PlayerLayout(defaultPlayers, true))
         private set
 
     var players: List<PlayerTile> by mutableStateOf(generatePlayers(tileLayout.numPlayers))

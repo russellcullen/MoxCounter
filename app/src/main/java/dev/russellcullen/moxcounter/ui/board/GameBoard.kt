@@ -47,9 +47,8 @@ internal fun GameBoard(
                 onDiceClick = { state.openDialog(GameDialog.RollDice) },
             )
         },
-    ) { player, rotation ->
+    ) { player ->
         PlayerView(
-            rotation = rotation,
             player = player,
             highlight = state.players.indexOf(player) == state.highlightedIdx,
             onPlayerChange = { state.updatePlayer(it) },

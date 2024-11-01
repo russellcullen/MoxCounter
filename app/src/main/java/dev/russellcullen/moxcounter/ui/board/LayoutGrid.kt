@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +29,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
-import dev.russellcullen.moxcounter.ui.player.Rotation
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
 @Composable
@@ -39,7 +39,7 @@ internal fun <T> LayoutGrid(
     infoRow: @Composable () -> Unit = {},
     infoButton: @Composable () -> Unit = {},
     infoRowExpanded: Boolean = false,
-    itemContent: @Composable (T, Rotation) -> Unit,
+    itemContent: @Composable (T) -> Unit,
 ) {
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
@@ -52,21 +52,21 @@ internal fun <T> LayoutGrid(
             layout.toLayoutItems().iterator().forEach { item ->
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
-                        Box(modifier = Modifier.weight(1f)) {
-                            itemContent(
-                                items[idx++],
-                                if (item.flipped) Rotation.TOP else Rotation.BOTTOM,
-                            )
+                        Box(modifier = Modifier
+                            .measuredRotate(if (item.flipped) Rotation.TOP else Rotation.BOTTOM)
+                            .weight(1f)
+                        ) {
+                            itemContent(items[idx++])
                         }
                     }
 
                     is LayoutItem.DoublePlayer -> {
                         Row(Modifier.weight(2f)) {
-                            Box(modifier = Modifier.weight(1f)) {
-                                itemContent(items[idx++], Rotation.LEFT)
+                            Box(modifier = Modifier.measuredRotate(Rotation.LEFT).weight(1f)) {
+                                itemContent(items[idx++])
                             }
-                            Box(modifier = Modifier.weight(1f)) {
-                                itemContent(items[idx++], Rotation.RIGHT)
+                            Box(modifier = Modifier.measuredRotate(Rotation.RIGHT).weight(1f)) {
+                                itemContent(items[idx++])
                             }
                         }
                     }
@@ -138,5 +138,43 @@ private fun Modifier.positionAt(offset: Offset) = layout { measurable, constrain
     val size = IntOffset(view.width, view.height)
     layout(view.width, view.height) {
         view.placeRelative(offset.round() - size / 2f)
+    }
+}
+
+@Immutable
+private enum class Rotation {
+    LEFT, RIGHT, TOP, BOTTOM;
+
+    val isColumn: Boolean
+        get() = this == LEFT || this == RIGHT
+
+    val rotation: Float
+        get() = when (this) {
+            BOTTOM -> 0f
+            LEFT -> 90f
+            TOP -> 180f
+            RIGHT -> 270f
+        }
+}
+
+private fun Modifier.measuredRotate(rotation: Rotation) = layout { measurable, constraints ->
+    val const = if (rotation.isColumn) {
+        constraints.copy(
+            minWidth = constraints.minHeight,
+            maxWidth = constraints.maxHeight,
+            minHeight = constraints.minWidth,
+            maxHeight = constraints.maxWidth,
+        )
+    } else {
+        constraints
+    }
+    val placeable = measurable.measure(const)
+    layout(const.maxWidth, const.maxHeight) {
+        val y = if (rotation.isColumn) {
+            placeable.width / 2 - placeable.height / 2
+        } else 0
+        placeable.placeWithLayer(0, y) {
+            rotationZ = rotation.rotation
+        }
     }
 }

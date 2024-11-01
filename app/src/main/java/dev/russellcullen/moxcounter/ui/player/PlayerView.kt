@@ -4,10 +4,14 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,12 +34,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
-import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 import kotlinx.coroutines.delay
 
 @Immutable
@@ -140,21 +144,33 @@ private fun LifeCounter(
     diff: Int,
     text: String,
 ) {
-    Row(
+    Column(
         Modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
+
+        Column(
             modifier = Modifier.weight(1f),
-            text = diff.formatAsDiff().takeIf { diff < 0 }.orEmpty(),
-            textAlign = TextAlign.End,
-            style = MaterialTheme.typography.headlineSmall,
-            fontSize = 16.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Visible,
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Text(
+                text = diff.formatAsDiff().orEmpty(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    lineHeightStyle = LineHeightStyle(
+                        LineHeightStyle.Alignment.Bottom,
+                        trim = LineHeightStyle.Trim.None,
+                    ),
+                ),
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+            )
+        }
         Text(
+            modifier = Modifier.wrapContentHeight(),
             text = text,
             fontSize = if (text.length <= 2) 48.sp else 40.sp,
             fontFamily = FontFamily.Monospace,
@@ -165,15 +181,7 @@ private fun LifeCounter(
                 shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
             ),
         )
-        Text(
-            modifier = Modifier.weight(1f),
-            text = diff.formatAsDiff().takeIf { diff > 0 }.orEmpty(),
-            textAlign = TextAlign.Start,
-            style = MaterialTheme.typography.headlineSmall,
-            fontSize = 16.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Visible,
-        )
+        Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
     }
 }
 

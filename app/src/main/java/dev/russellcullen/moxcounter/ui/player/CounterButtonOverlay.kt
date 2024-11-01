@@ -30,7 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val FILL_RATIO = 0.5f
-private val ICON_SIZE = GRID_UNIT * 3
+private val ICON_SIZE = GRID_UNIT * 2
 
 @Composable
 fun CounterButtonOverlay(

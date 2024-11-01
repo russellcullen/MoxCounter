@@ -53,7 +53,7 @@ internal fun <T> LayoutGrid(
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
                         Box(modifier = Modifier
-                            .measuredRotate(if (item.flipped) Rotation.TOP else Rotation.BOTTOM)
+                            .orient(if (item.flipped) PlayerOrientation.UP else PlayerOrientation.DOWN)
                             .weight(1f)
                         ) {
                             itemContent(items[idx++])
@@ -62,10 +62,10 @@ internal fun <T> LayoutGrid(
 
                     is LayoutItem.DoublePlayer -> {
                         Row(Modifier.weight(2f)) {
-                            Box(modifier = Modifier.measuredRotate(Rotation.LEFT).weight(1f)) {
+                            Box(modifier = Modifier.orient(PlayerOrientation.LEFT).weight(1f)) {
                                 itemContent(items[idx++])
                             }
-                            Box(modifier = Modifier.measuredRotate(Rotation.RIGHT).weight(1f)) {
+                            Box(modifier = Modifier.orient(PlayerOrientation.RIGHT).weight(1f)) {
                                 itemContent(items[idx++])
                             }
                         }
@@ -142,23 +142,23 @@ private fun Modifier.positionAt(offset: Offset) = layout { measurable, constrain
 }
 
 @Immutable
-private enum class Rotation {
-    LEFT, RIGHT, TOP, BOTTOM;
+private enum class PlayerOrientation {
+    LEFT, RIGHT, UP, DOWN;
 
-    val isColumn: Boolean
+    val isFacingSide: Boolean
         get() = this == LEFT || this == RIGHT
 
     val rotation: Float
         get() = when (this) {
-            BOTTOM -> 0f
+            DOWN -> 0f
             LEFT -> 90f
-            TOP -> 180f
+            UP -> 180f
             RIGHT -> 270f
         }
 }
 
-private fun Modifier.measuredRotate(rotation: Rotation) = layout { measurable, constraints ->
-    val const = if (rotation.isColumn) {
+private fun Modifier.orient(orientation: PlayerOrientation) = layout { measurable, constraints ->
+    val const = if (orientation.isFacingSide) {
         constraints.copy(
             minWidth = constraints.minHeight,
             maxWidth = constraints.maxHeight,
@@ -170,11 +170,11 @@ private fun Modifier.measuredRotate(rotation: Rotation) = layout { measurable, c
     }
     val placeable = measurable.measure(const)
     layout(const.maxWidth, const.maxHeight) {
-        val y = if (rotation.isColumn) {
+        val y = if (orientation.isFacingSide) {
             placeable.width / 2 - placeable.height / 2
         } else 0
         placeable.placeWithLayer(0, y) {
-            rotationZ = rotation.rotation
+            rotationZ = orientation.rotation
         }
     }
 }

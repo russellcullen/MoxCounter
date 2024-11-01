@@ -52,7 +52,7 @@ internal fun GameBoard(
             player = player,
             highlight = state.players.indexOf(player) == state.highlightedIdx,
             onPlayerChange = { state.updatePlayer(it) },
-            onLongPress = {
+            onAssignHeroDamage = {
                 val idx = state.players.indexOf(player)
                 state.openDialog(GameDialog.HeroDamage(idx))
             },

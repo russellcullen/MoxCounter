@@ -2,16 +2,12 @@ package dev.russellcullen.moxcounter.ui.player
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,13 +23,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +47,7 @@ data class PlayerTile(
     val heroDamageMap: Map<Int, Int> = emptyMap(),
 ) {
     internal val combinedCounters = listOf(Counter(life, R.drawable.heart)) + counters
+    internal val totalLife = life - heroDamageMap.values.sum()
 }
 
 data class Counter(
@@ -66,7 +61,7 @@ fun PlayerView(
     highlight: Boolean = false,
     player: PlayerTile,
     onPlayerChange: (PlayerTile) -> Unit,
-    onLongPress: () -> Unit = {},
+    onAssignHeroDamage: () -> Unit = {},
 ) {
     val combinedList = player.combinedCounters
     var combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
@@ -79,9 +74,8 @@ fun PlayerView(
     }
 
     val count = combinedList[combinedIdx].count
-    val totalHeroDamage = player.heroDamageMap.values.sum()
-    val isDead = (player.life - totalHeroDamage) <= 0
-    val value = count - if (combinedIdx == 0) totalHeroDamage else 0
+    val isDead = player.totalLife <= 0
+    val value = if (combinedIdx == 0) player.totalLife else count
 
     val bgColor = when {
         isDead -> Color.Transparent
@@ -99,61 +93,21 @@ fun PlayerView(
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
     ) {
-        if (isDead) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Icon(
-                    modifier = Modifier.fillMaxSize(),
-                    tint = Color.White.copy(alpha = 0.1f),
-                    painter = painterResource(R.drawable.skull),
-                    contentDescription = null,
-                )
-            }
-        }
-        CounterButtonOverlay(
-            showNegative = value > 0,
-            onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
-            onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
-            onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
-            onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, (count - 5).coerceAtLeast(0))) },
-        )
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = diff.formatAsDiff().takeIf { diff < 0 }.orEmpty(),
-                    textAlign = TextAlign.End,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontSize = 16.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Visible,
-                )
-                CenterContent(
-                    text = value.toString(),
-                    iconRes = combinedList[combinedIdx].icon,
-                    onIconLongClick = {
-                        showIconSelector = true
-                    },
-                    onIconClick = {
-                        combinedIdx = (combinedIdx + 1) % combinedList.size
-                    },
-                    onTextLongClick = onLongPress,
-                )
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = diff.formatAsDiff().takeIf { diff > 0 }.orEmpty(),
-                    textAlign = TextAlign.Start,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontSize = 16.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Visible,
-                )
+            Row(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    CounterButtonOverlay(
+                        showNegative = value > 0,
+                        onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
+                        onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
+                        onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
+                        onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, (count - 5).coerceAtLeast(0))) },
+                    )
+                    LifeCounter(diff = diff, text = value.toString())
+                }
             }
             if (showIconSelector) {
                 IconSelector(
@@ -169,24 +123,37 @@ fun PlayerView(
                     onDismissRequest = { showIconSelector = false },
                 )
             }
+            if (isDead) {
+                Icon(
+                    modifier = Modifier.fillMaxSize(),
+                    tint = Color.White.copy(alpha = 0.1f),
+                    painter = painterResource(R.drawable.skull),
+                    contentDescription = null,
+                )
+            }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CenterContent(
+private fun LifeCounter(
+    diff: Int,
     text: String,
-    @DrawableRes iconRes: Int,
-    onIconClick: () -> Unit,
-    onIconLongClick: () -> Unit,
-    onTextLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING * 2),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = diff.formatAsDiff().takeIf { diff < 0 }.orEmpty(),
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.headlineSmall,
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Visible,
+        )
         Text(
             text = text,
             fontSize = if (text.length <= 2) 48.sp else 40.sp,
@@ -197,28 +164,16 @@ private fun CenterContent(
             style = MaterialTheme.typography.displayLarge.copy(
                 shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
             ),
-            modifier = Modifier
-                .clip(RoundedCornerShape(GRID_UNIT))
-                .combinedClickable(
-                    onLongClick = onTextLongClick,
-                    onClick = {},
-                ).padding(horizontal = GRID_UNIT),
         )
-        Box(
-            modifier = Modifier
-                .clip(CircleShape)
-                .combinedClickable(
-                    onLongClick = onIconLongClick,
-                    onClick = onIconClick,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                modifier = Modifier.padding(GRID_UNIT * 3 / 4f),
-                painter = painterResource(iconRes),
-                contentDescription = stringResource(R.string.counter_icon_label),
-            )
-        }
+        Text(
+            modifier = Modifier.weight(1f),
+            text = diff.formatAsDiff().takeIf { diff > 0 }.orEmpty(),
+            textAlign = TextAlign.Start,
+            style = MaterialTheme.typography.headlineSmall,
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Visible,
+        )
     }
 }
 

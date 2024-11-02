@@ -50,6 +50,7 @@ internal fun GameBoard(
     ) { player ->
         PlayerView(
             player = player,
+            playersById = state.players.associateBy { it.id },
             highlight = state.players.indexOf(player) == state.highlightedIdx,
             onPlayerChange = { state.updatePlayer(it) },
             onAssignHeroDamage = {

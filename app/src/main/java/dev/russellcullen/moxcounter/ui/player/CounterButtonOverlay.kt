@@ -56,7 +56,7 @@ fun CounterButtonOverlay(
                 Icon(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .padding(ITEM_SPACING * 2)
+                        .padding(ITEM_SPACING)
                         .size(ICON_SIZE),
                     painter = painterResource(R.drawable.subtract),
                     contentDescription = stringResource(R.string.counter_negative_label),
@@ -73,7 +73,7 @@ fun CounterButtonOverlay(
             Icon(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(ITEM_SPACING * 2)
+                    .padding(ITEM_SPACING)
                     .size(ICON_SIZE),
                 painter = painterResource(id = R.drawable.add),
                 contentDescription = stringResource(R.string.counter_positive_label),

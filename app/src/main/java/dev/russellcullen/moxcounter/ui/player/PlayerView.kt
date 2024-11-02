@@ -101,12 +101,13 @@ fun PlayerView(
         Row(modifier = Modifier.fillMaxSize()) {
             HeroDamageView(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
+                totalPlayers = playersById.size,
                 heroDamageColorMap = player.heroDamageMap.mapKeys { (k) ->
                     playersById[k]?.color ?: Color.Transparent
                 },
                 onAssignHeroDamage = onAssignHeroDamage,
             )
-            Box(modifier = Modifier.weight(2.5f)) {
+            Box(modifier = Modifier.weight(2.1f)) {
                 CounterButtonOverlay(
                     showNegative = value > 0,
                     onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },

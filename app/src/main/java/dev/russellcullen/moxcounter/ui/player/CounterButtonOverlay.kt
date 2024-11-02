@@ -35,10 +35,9 @@ private val ICON_SIZE = GRID_UNIT * 2
 @Composable
 fun CounterButtonOverlay(
     showNegative: Boolean = true,
-    onPositiveClicked: () -> Unit = {},
-    onNegativeClicked: () -> Unit = {},
-    onPositivePulse: () -> Unit = {},
-    onNegativePulse: () -> Unit = {},
+    changeOnClick: Int = 1,
+    changeOnHold: Int = 5,
+    onValueChange: (diff: Int) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         val tint = LocalContentColor.current.copy(alpha = 0.8f)
@@ -50,8 +49,8 @@ fun CounterButtonOverlay(
             Box(
                 modifier = sizeModifier
                     .align(Alignment.TopStart)
-                    .pulseOnHold { onNegativePulse() }
-                    .clickable { onNegativeClicked() },
+                    .pulseOnHold { onValueChange(-changeOnHold) }
+                    .clickable { onValueChange(-changeOnClick) },
             ) {
                 Icon(
                     modifier = Modifier
@@ -67,8 +66,8 @@ fun CounterButtonOverlay(
         Box(
             modifier = sizeModifier
                 .align(Alignment.BottomEnd)
-                .pulseOnHold { onPositivePulse() }
-                .clickable { onPositiveClicked() },
+                .pulseOnHold { onValueChange(changeOnHold) }
+                .clickable { onValueChange(changeOnClick) },
         ) {
             Icon(
                 modifier = Modifier

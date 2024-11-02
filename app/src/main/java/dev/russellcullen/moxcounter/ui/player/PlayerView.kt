@@ -116,10 +116,10 @@ fun PlayerView(
             Box(modifier = Modifier.weight(2f)) {
                 CounterButtonOverlay(
                     showNegative = value > 0,
-                    onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
-                    onNegativeClicked = { onPlayerChange(player.updateCombined(combinedIdx, count - 1)) },
-                    onPositivePulse = { onPlayerChange(player.updateCombined(combinedIdx, count + 5)) },
-                    onNegativePulse = { onPlayerChange(player.updateCombined(combinedIdx, (count - 5).coerceAtLeast(0))) },
+                    onValueChange = { change ->
+                        val newCount = (count + change).coerceAtLeast(0)
+                        onPlayerChange(player.updateCombined(combinedIdx, newCount))
+                    },
                 )
                 LifeCounter(diff = diff, text = value.toString())
             }

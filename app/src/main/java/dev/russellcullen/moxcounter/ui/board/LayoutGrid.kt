@@ -52,9 +52,10 @@ internal fun <T> LayoutGrid(
             layout.toLayoutItems().iterator().forEach { item ->
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
-                        Box(modifier = Modifier
-                            .orient(if (item.flipped) PlayerOrientation.UP else PlayerOrientation.DOWN)
-                            .weight(1f)
+                        Box(
+                            modifier = Modifier
+                                .orient(if (item.flipped) PlayerOrientation.UP else PlayerOrientation.DOWN)
+                                .weight(1f),
                         ) {
                             itemContent(items[idx++])
                         }
@@ -172,7 +173,9 @@ private fun Modifier.orient(orientation: PlayerOrientation) = layout { measurabl
     layout(const.maxWidth, const.maxHeight) {
         val y = if (orientation.isFacingSide) {
             placeable.width / 2 - placeable.height / 2
-        } else 0
+        } else {
+            0
+        }
         placeable.placeWithLayer(0, y) {
             rotationZ = orientation.rotation
         }

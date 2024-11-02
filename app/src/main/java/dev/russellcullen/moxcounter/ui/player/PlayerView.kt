@@ -117,7 +117,7 @@ fun PlayerView(
                 )
                 LifeCounter(diff = diff, text = value.toString())
             }
-            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {  }
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) { }
         }
         if (showIconSelector) {
             IconSelector(
@@ -154,7 +154,6 @@ private fun LifeCounter(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
         Column(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,

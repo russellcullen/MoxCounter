@@ -49,7 +49,7 @@ fun HeroDamageView(
         Column(
             modifier = Modifier.fillMaxSize().padding(
                 vertical = GRID_UNIT / 2,
-                horizontal = GRID_UNIT / 2
+                horizontal = GRID_UNIT / 2,
             ),
             verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,13 +64,13 @@ fun HeroDamageView(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
-                maxItemsInEachRow = totalPlayers/2,
+                maxItemsInEachRow = totalPlayers / 2,
             ) {
                 heroDamageColorMap.filter { it.value > 0 }.forEach { (color, num) ->
                     Box(
                         modifier = Modifier
-                            .border(1.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(GRID_UNIT/2))
-                            .background(color, shape = RoundedCornerShape(GRID_UNIT/2))
+                            .border(1.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(GRID_UNIT / 2))
+                            .background(color, shape = RoundedCornerShape(GRID_UNIT / 2))
                             .size(22.dp),
                         contentAlignment = Alignment.Center,
                     ) {

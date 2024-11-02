@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
@@ -69,7 +70,7 @@ fun HeroDamageView(
                 heroDamageColorMap.filter { it.value > 0 }.forEach { (color, num) ->
                     Box(
                         modifier = Modifier
-                            .border(1.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(GRID_UNIT / 2))
+                            .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(GRID_UNIT / 2))
                             .background(color, shape = RoundedCornerShape(GRID_UNIT / 2))
                             .size(22.dp),
                         contentAlignment = Alignment.Center,
@@ -78,8 +79,10 @@ fun HeroDamageView(
                             text = num.toString(),
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Visible,
                             style = LocalTextStyle.current.copy(
-                                shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 2f),
+                                shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
                             ),
                         )
                     }

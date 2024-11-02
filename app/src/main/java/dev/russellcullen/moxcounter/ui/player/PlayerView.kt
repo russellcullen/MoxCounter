@@ -49,6 +49,7 @@ data class PlayerTile(
     val color: Color,
     val counters: List<Counter> = emptyList(),
     val heroDamageMap: Map<Int, Int> = emptyMap(),
+    val tax: Tax = Tax(),
 ) {
     internal val combinedCounters = listOf(Counter(life, R.drawable.heart)) + counters
     internal val totalLife = life - heroDamageMap.values.sum()
@@ -57,6 +58,11 @@ data class PlayerTile(
 data class Counter(
     val count: Int,
     @DrawableRes val icon: Int,
+)
+
+data class Tax(
+    val tax1: Int = 0,
+    val tax2: Int? = null,
 )
 
 @Composable
@@ -107,7 +113,7 @@ fun PlayerView(
                 },
                 onAssignHeroDamage = onAssignHeroDamage,
             )
-            Box(modifier = Modifier.weight(2.1f)) {
+            Box(modifier = Modifier.weight(2f)) {
                 CounterButtonOverlay(
                     showNegative = value > 0,
                     onPositiveClicked = { onPlayerChange(player.updateCombined(combinedIdx, count + 1)) },
@@ -117,7 +123,11 @@ fun PlayerView(
                 )
                 LifeCounter(diff = diff, text = value.toString())
             }
-            Column(modifier = Modifier.weight(1f).fillMaxHeight()) { }
+            TaxView(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                tax = player.tax,
+                onTaxOpen = {},
+            )
         }
         if (showIconSelector) {
             IconSelector(

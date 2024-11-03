@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
-import kotlin.random.Random
 import kotlinx.coroutines.delay
+import kotlin.random.Random
 
 @Stable
 internal class GameState(

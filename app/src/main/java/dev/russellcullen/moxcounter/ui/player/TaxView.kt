@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TaxView(
     modifier: Modifier = Modifier,
@@ -56,32 +59,44 @@ fun TaxView(
                 contentDescription = stringResource(R.string.tax_label),
                 tint = LocalContentColor.current,
             )
-            Box(
-                modifier = Modifier
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.onSurface,
-                        RoundedCornerShape(GRID_UNIT / 2),
-                    )
-                    .padding(horizontal = GRID_UNIT / 2)
-                    .height(32.dp)
-                    .widthIn(min = 32.dp),
-                contentAlignment = Alignment.Center,
+            FlowRow(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
+                verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
             ) {
-                Text(
-                    text = tax.toTaxString(),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    overflow = TextOverflow.Visible,
-                    maxLines = 1,
-                    style = LocalTextStyle.current.copy(
-                        shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
-                    ),
-                )
+                TaxTextBox(text = tax.tax1.toString())
+                tax.tax2?.let { t ->
+                    TaxTextBox(text = t.toString())
+                }
             }
         }
     }
 }
 
-private fun Tax.toTaxString(): String =
-    "$tax1" + " | $tax2".takeIf { tax2 != null }.orEmpty()
+@Composable
+private fun TaxTextBox(
+    text: String,
+) {
+    Box(
+        modifier = Modifier.border(
+            1.dp,
+            MaterialTheme.colorScheme.onSurface,
+            RoundedCornerShape(GRID_UNIT / 2),
+        )
+            .padding(horizontal = GRID_UNIT / 2)
+            .height(32.dp)
+            .widthIn(min = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            overflow = TextOverflow.Visible,
+            maxLines = 1,
+            style = LocalTextStyle.current.copy(
+                shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
+            ),
+        )
+    }
+}

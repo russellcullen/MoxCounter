@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
-import kotlinx.coroutines.delay
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 @Stable
 internal class GameState(
@@ -51,10 +51,10 @@ internal class GameState(
     fun reset(life: Int) {
         this.life = life
         players = players.map {
-            it.copy(
+            PlayerTile(
+                id = it.id,
                 life = life,
-                counters = emptyList(),
-                heroDamageMap = emptyMap(),
+                color = it.color,
             )
         }
     }

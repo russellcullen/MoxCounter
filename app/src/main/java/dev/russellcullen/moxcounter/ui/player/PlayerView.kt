@@ -126,7 +126,10 @@ fun PlayerView(
             TaxView(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 tax = player.tax,
-                onTaxOpen = {},
+                onTaxOpen = {
+                    val newTax = player.tax.copy(tax1 = player.tax.tax1 + 2)
+                    onPlayerChange(player.copy(tax = newTax))
+                },
             )
         }
         if (showIconSelector) {

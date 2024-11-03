@@ -8,19 +8,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,9 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
@@ -55,72 +51,43 @@ fun TaxEditor(
                     onClickLabel = stringResource(R.string.tax_editor_dismiss_label),
                 ),
         )
-        Surface(
-            modifier = Modifier.wrapContentSize(),
+        ElevatedCard(
+            modifier = Modifier.wrapContentSize()
+                .padding(GRID_UNIT / 2),
         ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .clickable { onDismissRequest() }
-                    .size(36.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = "X")
-            }
-            Column(
+            Row(
                 modifier = Modifier
                     .wrapContentSize()
-                    .padding(vertical = GRID_UNIT * 2, horizontal = GRID_UNIT * 2),
-                verticalArrangement = Arrangement.spacedBy(GRID_UNIT),
+                    .padding(vertical = GRID_UNIT, horizontal = GRID_UNIT),
+                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
+                TaxCounter(
                     modifier = Modifier,
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(
+                    count = tax.tax1,
+                    onCountChange = { onTaxChange(tax.copy(tax1 = it)) },
+                )
+                tax.tax2?.let { t ->
+                    TaxCounter(
                         modifier = Modifier,
-                        text = "Commander Tax",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Black,
+                        count = t,
+                        onCountChange = { onTaxChange(tax.copy(tax2 = it)) },
                     )
                 }
-                Row(
+                Box(
                     modifier = Modifier,
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(GRID_UNIT, Alignment.CenterHorizontally),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier,
-                        contentAlignment = Alignment.Center,
+                    FilledIconToggleButton(
+                        checked = tax.tax2 != null,
+                        onCheckedChange = { checked ->
+                            onTaxChange(tax.copy(tax2 = 0.takeIf { checked }))
+                        },
                     ) {
-                        FilledIconToggleButton(
-                            checked = tax.tax2 != null,
-                            onCheckedChange = { checked ->
-                                onTaxChange(tax.copy(tax2 = 0.takeIf { checked }))
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.pair),
-                                contentDescription = null,
-                            )
-                        }
-                    }
-                    FlowRow(
-                        modifier = Modifier,
-                        horizontalArrangement = Arrangement.spacedBy(GRID_UNIT),
-                    ) {
-                        TaxCounter(
-                            modifier = Modifier,
-                            count = tax.tax1,
-                            onCountChange = { onTaxChange(tax.copy(tax1 = it)) },
+                        Icon(
+                            painter = painterResource(R.drawable.pair),
+                            contentDescription = null,
                         )
-                        tax.tax2?.let { t ->
-                            TaxCounter(
-                                modifier = Modifier,
-                                count = t,
-                                onCountChange = { onTaxChange(tax.copy(tax2 = it)) },
-                            )
-                        }
                     }
                 }
             }
@@ -136,8 +103,7 @@ private fun TaxCounter(
 ) {
     Box(
         modifier = modifier
-            .widthIn(max = 80.dp)
-            .aspectRatio(1f)
+            .width(48.dp)
             .border(
                 2.dp,
                 MaterialTheme.colorScheme.onSurface,
@@ -145,12 +111,34 @@ private fun TaxCounter(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        CounterButtonOverlay(
-            showNegative = count > 0,
-            changeOnClick = 2,
-            changeOnHold = 2,
-            onValueChange = { diff -> onCountChange(count + diff) },
-        )
-        Text(text = count.toString())
+        Column(
+            modifier = Modifier.padding(GRID_UNIT / 2),
+            verticalArrangement = Arrangement.SpaceAround,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onCountChange(count + 2) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.add),
+                    contentDescription = null,
+                )
+            }
+            Text(text = count.toString())
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onCountChange((count - 2).coerceAtLeast(0)) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.subtract),
+                    contentDescription = null,
+                )
+            }
+        }
     }
 }

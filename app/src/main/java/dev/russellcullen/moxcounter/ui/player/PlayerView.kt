@@ -77,6 +77,7 @@ fun PlayerView(
     val combinedList = player.combinedCounters
     var combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
+    var showTaxEditor by remember { mutableStateOf(false) }
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
     LaunchedEffect(player.life) {
@@ -126,10 +127,7 @@ fun PlayerView(
             TaxView(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 tax = player.tax,
-                onTaxOpen = {
-                    val newTax = player.tax.copy(tax1 = player.tax.tax1 + 2)
-                    onPlayerChange(player.copy(tax = newTax))
-                },
+                onTaxOpen = { showTaxEditor = true },
             )
         }
         if (showIconSelector) {
@@ -144,6 +142,14 @@ fun PlayerView(
                     )
                 },
                 onDismissRequest = { showIconSelector = false },
+            )
+        }
+        if (showTaxEditor) {
+            TaxEditor(
+                modifier = Modifier.fillMaxSize(0.8f),
+                tax = player.tax,
+                onTaxChange = { onPlayerChange(player.copy(tax = it)) },
+                onDismissRequest = { showTaxEditor = false },
             )
         }
         if (isDead) {

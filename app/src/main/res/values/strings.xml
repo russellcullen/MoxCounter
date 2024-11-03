@@ -27,6 +27,7 @@
     <string name="roll_cta">Roll</string>
     <string name="commander_dmg_title">Assign Damage</string>
     <string name="icon_selector_dismiss_label">dismiss icon selection</string>
+    <string name="tax_editor_dismiss_label">dismiss tax editor</string>
     <string name="layout_selection_label">layout selection</string>
     <string name="show_info_label">show settings</string>
     <string name="hide_info_label">hide settings</string>

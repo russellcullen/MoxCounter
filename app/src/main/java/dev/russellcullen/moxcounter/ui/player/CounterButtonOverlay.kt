@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -20,17 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import dev.russellcullen.moxcounter.R
-import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
-import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private const val FILL_RATIO = 0.5f
-private val ICON_SIZE = GRID_UNIT * 2
 
 @Composable
 fun CounterButtonOverlay(
@@ -40,45 +28,22 @@ fun CounterButtonOverlay(
     onValueChange: (diff: Int) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        val tint = LocalContentColor.current.copy(alpha = 0.8f)
-        val sizeModifier = Modifier
-            .fillMaxHeight(1f)
-            .fillMaxWidth(FILL_RATIO)
-
         if (showNegative) {
             Box(
-                modifier = sizeModifier
-                    .align(Alignment.TopStart)
+                modifier = Modifier.fillMaxHeight()
+                    .fillMaxWidth(0.5f)
+                    .align(Alignment.CenterStart)
                     .pulseOnHold { onValueChange(-changeOnHold) }
                     .clickable { onValueChange(-changeOnClick) },
-            ) {
-                Icon(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(ITEM_SPACING)
-                        .size(ICON_SIZE),
-                    painter = painterResource(R.drawable.subtract),
-                    contentDescription = stringResource(R.string.counter_negative_label),
-                    tint = tint,
-                )
-            }
-        }
-        Box(
-            modifier = sizeModifier
-                .align(Alignment.BottomEnd)
-                .pulseOnHold { onValueChange(changeOnHold) }
-                .clickable { onValueChange(changeOnClick) },
-        ) {
-            Icon(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(ITEM_SPACING)
-                    .size(ICON_SIZE),
-                painter = painterResource(id = R.drawable.add),
-                contentDescription = stringResource(R.string.counter_positive_label),
-                tint = tint,
             )
         }
+        Box(
+            modifier = Modifier.fillMaxHeight()
+                .fillMaxWidth(0.5f)
+                .align(Alignment.CenterEnd)
+                .pulseOnHold { onValueChange(changeOnHold) }
+                .clickable { onValueChange(changeOnClick) },
+        )
     }
 }
 

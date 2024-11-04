@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -105,27 +104,30 @@ fun PlayerView(
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
     ) {
-        Row(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            CounterButtonOverlay(
+                showNegative = value > 0,
+                onValueChange = { change ->
+                    val newCount = (count + change).coerceAtLeast(0)
+                    onPlayerChange(player.updateCombined(combinedIdx, newCount))
+                },
+            )
+            LifeCounter(diff = diff, text = value.toString())
+        }
+        Row(
+            modifier = Modifier.fillMaxSize(),
+        ) {
             HeroDamageView(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f),
                 totalPlayers = playersById.size,
                 heroDamageColorMap = player.heroDamageMap.mapKeys { (k) ->
                     playersById[k]?.color ?: Color.Transparent
                 },
                 onAssignHeroDamage = onAssignHeroDamage,
             )
-            Box(modifier = Modifier.weight(2f)) {
-                CounterButtonOverlay(
-                    showNegative = value > 0,
-                    onValueChange = { change ->
-                        val newCount = (count + change).coerceAtLeast(0)
-                        onPlayerChange(player.updateCombined(combinedIdx, newCount))
-                    },
-                )
-                LifeCounter(diff = diff, text = value.toString())
-            }
+            Spacer(modifier = Modifier.weight(1.8f))
             TaxView(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f),
                 tax = player.tax,
                 onTaxOpen = { showTaxEditor = true },
             )
@@ -192,18 +194,26 @@ private fun LifeCounter(
                 overflow = TextOverflow.Visible,
             )
         }
-        Text(
-            modifier = Modifier.wrapContentHeight(),
-            text = text,
-            fontSize = if (text.length <= 2) 48.sp else 40.sp,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Visible,
-            style = MaterialTheme.typography.displayLarge.copy(
-                shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-            ),
-        )
+        Row(
+            modifier = Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(GRID_UNIT * 2),
+        ) {
+            Text(text = "—")
+            Text(
+                modifier = Modifier.wrapContentHeight(),
+                text = text,
+                fontSize = if (text.length <= 2) 48.sp else 40.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+                style = MaterialTheme.typography.displayLarge.copy(
+                    shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                ),
+            )
+            Text(text = "+")
+        }
         Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
     }
 }

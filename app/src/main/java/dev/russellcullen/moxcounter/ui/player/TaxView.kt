@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,7 +46,7 @@ fun TaxView(
             .clickable { onTaxOpen() },
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(
+            modifier = Modifier.padding(
                 vertical = GRID_UNIT / 2,
                 horizontal = GRID_UNIT / 2,
             ),
@@ -60,11 +60,13 @@ fun TaxView(
                 tint = LocalContentColor.current,
             )
             FlowRow(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
-                verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT / 2, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2, Alignment.CenterVertically),
             ) {
-                TaxTextBox(text = tax.tax1.toString())
+                if (tax.tax1 > 0 || tax.tax2 != null) {
+                    TaxTextBox(text = tax.tax1.toString())
+                }
                 tax.tax2?.let { t ->
                     TaxTextBox(text = t.toString())
                 }

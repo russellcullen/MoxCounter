@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,7 +47,7 @@ fun HeroDamageView(
             .clickable { onAssignHeroDamage() },
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(
+            modifier = Modifier.padding(
                 vertical = GRID_UNIT / 2,
                 horizontal = GRID_UNIT / 2,
             ),
@@ -62,7 +61,7 @@ fun HeroDamageView(
                 tint = LocalContentColor.current,
             )
             FlowRow(
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 maxItemsInEachRow = totalPlayers / 2,

@@ -156,7 +156,7 @@ fun PlayerView(
         }
         if (isDead) {
             Icon(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.padding(GRID_UNIT * 2).fillMaxSize(),
                 tint = Color.White.copy(alpha = 0.1f),
                 painter = painterResource(R.drawable.death),
                 contentDescription = null,

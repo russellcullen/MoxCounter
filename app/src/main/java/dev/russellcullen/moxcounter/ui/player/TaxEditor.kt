@@ -1,7 +1,6 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -9,16 +8,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
@@ -58,8 +59,8 @@ fun TaxEditor(
             Row(
                 modifier = Modifier
                     .wrapContentSize()
-                    .padding(vertical = GRID_UNIT, horizontal = GRID_UNIT),
-                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT),
+                    .padding(vertical = GRID_UNIT / 2, horizontal = GRID_UNIT),
+                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TaxCounter(
@@ -74,10 +75,19 @@ fun TaxEditor(
                         onCountChange = { onTaxChange(tax.copy(tax2 = it)) },
                     )
                 }
-                Box(
-                    modifier = Modifier,
-                    contentAlignment = Alignment.Center,
+                Column(
+                    modifier = Modifier.fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly,
                 ) {
+                    IconButton(
+                        onClick = onDismissRequest,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.close),
+                            contentDescription = stringResource(R.string.hide_info_label),
+                        )
+                    }
                     FilledIconToggleButton(
                         checked = tax.tax2 != null,
                         onCheckedChange = { checked ->
@@ -101,43 +111,50 @@ private fun TaxCounter(
     count: Int,
     onCountChange: (Int) -> Unit,
 ) {
-    Box(
+    OutlinedCard(
         modifier = modifier
-            .width(48.dp)
-            .border(
-                2.dp,
-                MaterialTheme.colorScheme.onSurface,
-                shape = RoundedCornerShape(GRID_UNIT),
-            ),
-        contentAlignment = Alignment.Center,
+            .width(64.dp)
+            .padding(vertical = GRID_UNIT, horizontal = GRID_UNIT / 2),
     ) {
-        Column(
-            modifier = Modifier.padding(GRID_UNIT / 2),
-            verticalArrangement = Arrangement.SpaceAround,
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier = Modifier.fillMaxHeight().fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onCountChange(count + 2) },
-                contentAlignment = Alignment.Center,
+            Text(
+                modifier = Modifier.align(Alignment.Center),
+                text = count.toString(),
+                fontSize = 24.sp,
+            )
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.add),
-                    contentDescription = null,
-                )
-            }
-            Text(text = count.toString())
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onCountChange((count - 2).coerceAtLeast(0)) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.subtract),
-                    contentDescription = null,
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clickable { onCountChange(count + 2) }
+                        .padding(GRID_UNIT),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.up),
+                        contentDescription = null,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clickable { onCountChange((count - 2).coerceAtLeast(0)) }
+                        .padding(GRID_UNIT),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.down),
+                        contentDescription = null,
+                    )
+                }
             }
         }
     }

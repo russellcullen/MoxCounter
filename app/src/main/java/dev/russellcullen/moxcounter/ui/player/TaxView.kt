@@ -55,7 +55,7 @@ fun TaxView(
         ) {
             Icon(
                 modifier = Modifier.padding(GRID_UNIT).size(28.dp),
-                painter = painterResource(R.drawable.alert),
+                painter = painterResource(R.drawable.block),
                 contentDescription = stringResource(R.string.tax_label),
                 tint = LocalContentColor.current,
             )

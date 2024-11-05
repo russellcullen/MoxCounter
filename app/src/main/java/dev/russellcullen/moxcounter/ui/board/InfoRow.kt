@@ -51,9 +51,8 @@ fun InfoRow(
             }
             IconButton(onClick = onRowClose) {
                 Icon(
-                    painterResource(R.drawable.close),
+                    painterResource(R.drawable.shrink),
                     contentDescription = stringResource(R.string.hide_info_label),
-                    tint = MaterialTheme.colorScheme.error,
                 )
             }
         }

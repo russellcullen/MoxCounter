@@ -38,7 +38,7 @@ fun InfoRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onLayoutChange) {
-                Icon(painterResource(R.drawable.layout), contentDescription = stringResource(R.string.change_layout_label))
+                Icon(painterResource(R.drawable.group), contentDescription = stringResource(R.string.change_layout_label))
             }
             IconButton(onClick = onGameReset) {
                 Icon(painterResource(R.drawable.refresh), contentDescription = stringResource(R.string.reset_game_label))

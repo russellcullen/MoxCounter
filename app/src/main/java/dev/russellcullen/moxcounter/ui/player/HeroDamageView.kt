@@ -56,7 +56,7 @@ fun HeroDamageView(
         ) {
             Icon(
                 modifier = Modifier.padding(GRID_UNIT).size(28.dp),
-                painter = painterResource(R.drawable.shield),
+                painter = painterResource(R.drawable.crown),
                 contentDescription = stringResource(R.string.commander_damage_label),
                 tint = LocalContentColor.current,
             )

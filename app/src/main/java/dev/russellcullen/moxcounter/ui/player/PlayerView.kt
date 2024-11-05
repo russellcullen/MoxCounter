@@ -158,7 +158,7 @@ fun PlayerView(
             Icon(
                 modifier = Modifier.fillMaxSize(),
                 tint = Color.White.copy(alpha = 0.1f),
-                painter = painterResource(R.drawable.skull),
+                painter = painterResource(R.drawable.death),
                 contentDescription = null,
             )
         }

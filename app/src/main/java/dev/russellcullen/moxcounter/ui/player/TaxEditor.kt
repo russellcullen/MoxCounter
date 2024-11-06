@@ -3,7 +3,6 @@ package dev.russellcullen.moxcounter.ui.player
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -60,9 +59,19 @@ fun TaxEditor(
                 modifier = Modifier
                     .wrapContentSize()
                     .padding(vertical = GRID_UNIT / 2, horizontal = GRID_UNIT),
-                horizontalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                FilledIconToggleButton(
+                    checked = tax.tax2 != null,
+                    onCheckedChange = { checked ->
+                        onTaxChange(tax.copy(tax2 = 0.takeIf { checked }))
+                    },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.pair),
+                        contentDescription = null,
+                    )
+                }
                 TaxCounter(
                     modifier = Modifier,
                     count = tax.tax1,
@@ -75,30 +84,14 @@ fun TaxEditor(
                         onCountChange = { onTaxChange(tax.copy(tax2 = it)) },
                     )
                 }
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceEvenly,
+                IconButton(
+                    modifier = Modifier.align(Alignment.Top),
+                    onClick = onDismissRequest,
                 ) {
-                    IconButton(
-                        onClick = onDismissRequest,
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.close),
-                            contentDescription = stringResource(R.string.hide_info_label),
-                        )
-                    }
-                    FilledIconToggleButton(
-                        checked = tax.tax2 != null,
-                        onCheckedChange = { checked ->
-                            onTaxChange(tax.copy(tax2 = 0.takeIf { checked }))
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.pair),
-                            contentDescription = null,
-                        )
-                    }
+                    Icon(
+                        painterResource(R.drawable.close),
+                        contentDescription = stringResource(R.string.hide_info_label),
+                    )
                 }
             }
         }
@@ -113,7 +106,7 @@ private fun TaxCounter(
 ) {
     OutlinedCard(
         modifier = modifier
-            .width(64.dp)
+            .width(56.dp)
             .padding(vertical = GRID_UNIT, horizontal = GRID_UNIT / 2),
     ) {
         Box(

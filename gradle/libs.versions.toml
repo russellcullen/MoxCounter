@@ -1,5 +1,5 @@
 [versions]
-accompanistSystemUiController = "0.37.2"
+accompanistSystemUiController = "0.36.0"
 androidGradlePlugin = "8.8.2"
 androidxCore = "1.15.0"
 androidxLifecycle = "2.8.7"

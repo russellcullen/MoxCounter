@@ -74,7 +74,7 @@ fun PlayerView(
     onAssignHeroDamage: () -> Unit = {},
 ) {
     val combinedList = player.combinedCounters
-    var combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
+    val combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
     var showTaxEditor by remember { mutableStateOf(false) }
     var lastLife by remember { mutableIntStateOf(player.life) }
@@ -99,7 +99,7 @@ fun PlayerView(
         else -> player.color
     }
     Surface(
-        modifier = Modifier.fillMaxSize().padding(GRID_UNIT / 2),
+        modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
         color = bgColor,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },

@@ -125,12 +125,12 @@ fun PlayerView(
                 },
                 onAssignHeroDamage = onAssignHeroDamage,
             )
-            Spacer(modifier = Modifier.weight(1.8f))
-            TaxView(
-                modifier = Modifier.weight(1f),
-                tax = player.tax,
-                onTaxOpen = { showTaxEditor = true },
-            )
+            Spacer(modifier = Modifier.weight(2.8f))
+//            TaxView(
+//                modifier = Modifier.weight(1f),
+//                tax = player.tax,
+//                onTaxOpen = { showTaxEditor = true },
+//            )
         }
         if (showIconSelector) {
             IconSelector(

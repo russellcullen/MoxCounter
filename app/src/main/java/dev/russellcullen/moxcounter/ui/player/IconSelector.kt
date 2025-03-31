@@ -19,18 +19,14 @@ import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.common.Grid
 
-private const val ICON_LIST_SIZE = 6
-private val ICON_LIST = List(ICON_LIST_SIZE) {
-    when (it) {
-        0 -> R.drawable.skull
-        1 -> R.drawable.fire
-        2 -> R.drawable.bolt
-        3 -> R.drawable.tree
-        4 -> R.drawable.sun
-        5 -> R.drawable.drop
-        else -> R.drawable.gem
-    }
-}
+private val ICON_LIST: List<Int> = listOf(
+    R.drawable.skull,
+    R.drawable.fire,
+    R.drawable.bolt,
+    R.drawable.tree,
+    R.drawable.sun,
+    R.drawable.drop,
+)
 
 @Composable
 internal fun IconSelector(

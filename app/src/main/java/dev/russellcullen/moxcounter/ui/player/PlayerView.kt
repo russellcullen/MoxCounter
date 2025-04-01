@@ -116,21 +116,17 @@ fun PlayerView(
         }
         Row(
             modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val width = 1/4f
             HeroDamageView(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(width),
                 totalPlayers = playersById.size,
                 heroDamageColorMap = player.heroDamageMap.mapKeys { (k) ->
                     playersById[k]?.color ?: Color.Transparent
                 },
                 onAssignHeroDamage = onAssignHeroDamage,
             )
-            Spacer(modifier = Modifier.weight(2.8f))
-//            TaxView(
-//                modifier = Modifier.weight(1f),
-//                tax = player.tax,
-//                onTaxOpen = { showTaxEditor = true },
-//            )
         }
         if (showIconSelector) {
             IconSelector(

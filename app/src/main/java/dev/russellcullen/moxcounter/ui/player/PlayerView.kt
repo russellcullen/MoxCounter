@@ -181,7 +181,7 @@ fun PlayerView(
         onCommanderTaxChange = { enableCommanderDamage = it },
     )
     Box(
-        modifier = Modifier.fillMaxSize().padding(GRID_UNIT),
+        modifier = Modifier.fillMaxSize().padding(GRID_UNIT / 2),
         contentAlignment = Alignment.BottomCenter,
     ) {
         IconButton(
@@ -206,11 +206,13 @@ private fun SettingsView(
         enter = fadeIn() + scaleIn(transformOrigin = enterExitOrigin),
         exit = fadeOut() + scaleOut(transformOrigin = enterExitOrigin),
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background, shape = RoundedCornerShape(GRID_UNIT * 1.5f)),
-            contentAlignment = Alignment.Center,
+                .background(MaterialTheme.colorScheme.background, shape = RoundedCornerShape(GRID_UNIT * 1.5f))
+                .padding(bottom = GRID_UNIT * 6),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceAround,
         ) {
             IconToggleButton(
                 checked = commanderTaxEnabled,
@@ -222,6 +224,19 @@ private fun SettingsView(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.crown),
+                    contentDescription = null,
+                )
+            }
+            IconToggleButton(
+                checked = false,
+                onCheckedChange = {},
+                colors = IconButtonDefaults.iconToggleButtonColors().copy(
+                    checkedContainerColor = mainColor,
+                    checkedContentColor = MaterialTheme.colorScheme.onBackground,
+                ),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.bolt),
                     contentDescription = null,
                 )
             }

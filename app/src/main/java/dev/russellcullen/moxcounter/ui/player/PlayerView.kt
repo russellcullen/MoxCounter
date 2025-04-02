@@ -131,7 +131,7 @@ fun PlayerView(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            val width = 1/4f
+            val width = 1 / 4f
             if (enableCommanderDamage) {
                 HeroDamageView(
                     modifier = Modifier.fillMaxWidth(width),
@@ -178,7 +178,7 @@ fun PlayerView(
         settingsVisible = showSettings,
         mainColor = player.color,
         commanderTaxEnabled = enableCommanderDamage,
-        onCommanderTaxChange = { enableCommanderDamage = it }
+        onCommanderTaxChange = { enableCommanderDamage = it },
     )
     Box(
         modifier = Modifier.fillMaxSize().padding(GRID_UNIT),

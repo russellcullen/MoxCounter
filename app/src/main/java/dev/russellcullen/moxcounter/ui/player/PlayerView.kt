@@ -1,7 +1,13 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +17,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -77,6 +88,8 @@ fun PlayerView(
     val combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
     var showIconSelector by remember(player) { mutableStateOf(false) }
     var showTaxEditor by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    var enableCommanderDamage by remember { mutableStateOf(false) }
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
     LaunchedEffect(player.life) {
@@ -119,14 +132,16 @@ fun PlayerView(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             val width = 1/4f
-            HeroDamageView(
-                modifier = Modifier.fillMaxWidth(width),
-                totalPlayers = playersById.size,
-                heroDamageColorMap = player.heroDamageMap.mapKeys { (k) ->
-                    playersById[k]?.color ?: Color.Transparent
-                },
-                onAssignHeroDamage = onAssignHeroDamage,
-            )
+            if (enableCommanderDamage) {
+                HeroDamageView(
+                    modifier = Modifier.fillMaxWidth(width),
+                    totalPlayers = playersById.size,
+                    heroDamageColorMap = player.heroDamageMap.mapKeys { (k) ->
+                        playersById[k]?.color ?: Color.Transparent
+                    },
+                    onAssignHeroDamage = onAssignHeroDamage,
+                )
+            }
         }
         if (showIconSelector) {
             IconSelector(
@@ -157,6 +172,59 @@ fun PlayerView(
                 painter = painterResource(R.drawable.death),
                 contentDescription = null,
             )
+        }
+    }
+    SettingsView(
+        settingsVisible = showSettings,
+        mainColor = player.color,
+        commanderTaxEnabled = enableCommanderDamage,
+        onCommanderTaxChange = { enableCommanderDamage = it }
+    )
+    Box(
+        modifier = Modifier.fillMaxSize().padding(GRID_UNIT),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        IconButton(
+            onClick = { showSettings = !showSettings },
+        ) {
+            Icon(painterResource(R.drawable.gear), contentDescription = "Player settings")
+        }
+    }
+}
+
+@Composable
+private fun SettingsView(
+    settingsVisible: Boolean,
+    mainColor: Color,
+    commanderTaxEnabled: Boolean,
+    onCommanderTaxChange: (Boolean) -> Unit,
+) {
+    val enterExitOrigin = TransformOrigin(0.5f, 1f)
+    AnimatedVisibility(
+        modifier = Modifier.wrapContentSize().padding(GRID_UNIT),
+        visible = settingsVisible,
+        enter = fadeIn() + scaleIn(transformOrigin = enterExitOrigin),
+        exit = fadeOut() + scaleOut(transformOrigin = enterExitOrigin),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background, shape = RoundedCornerShape(GRID_UNIT * 1.5f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            IconToggleButton(
+                checked = commanderTaxEnabled,
+                onCheckedChange = onCommanderTaxChange,
+                colors = IconButtonDefaults.iconToggleButtonColors().copy(
+                    checkedContainerColor = mainColor,
+                    checkedContentColor = MaterialTheme.colorScheme.onBackground,
+                ),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.crown),
+                    contentDescription = null,
+                )
+            }
         }
     }
 }

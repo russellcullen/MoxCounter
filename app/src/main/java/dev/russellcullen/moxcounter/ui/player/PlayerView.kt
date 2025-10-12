@@ -85,16 +85,17 @@ fun PlayerView(
     val isDead = player.totalLife <= 0
     val value = if (combinedIdx == 0) player.totalLife else count
 
-    val bgColor = when {
-        isDead -> Color.Transparent
-        highlight -> {
-            MaterialTheme.colorScheme
-                .inverseSurface
-                .copy(alpha = 0.5f)
-                .compositeOver(player.color)
+    val bgColor =
+        when {
+            isDead -> Color.Transparent
+            highlight -> {
+                MaterialTheme.colorScheme
+                    .inverseSurface
+                    .copy(alpha = 0.5f)
+                    .compositeOver(player.color)
+            }
+            else -> player.color
         }
-        else -> player.color
-    }
     Surface(
         modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
         color = bgColor,
@@ -119,9 +120,10 @@ fun PlayerView(
             HeroDamageView(
                 modifier = Modifier.fillMaxWidth(width),
                 totalPlayers = playersById.size,
-                heroDamageColorMap = player.heroDamageMap.mapKeys { (k) ->
-                    playersById[k]?.color ?: Color.Transparent
-                },
+                heroDamageColorMap =
+                    player.heroDamageMap.mapKeys { (k) ->
+                        playersById[k]?.color ?: Color.Transparent
+                    },
                 onAssignHeroDamage = onAssignHeroDamage,
             )
         }
@@ -154,12 +156,14 @@ private fun LifeCounter(
             Text(
                 text = diff.formatAsDiff().orEmpty(),
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    lineHeightStyle = LineHeightStyle(
-                        LineHeightStyle.Alignment.Bottom,
-                        trim = LineHeightStyle.Trim.None,
+                style =
+                    MaterialTheme.typography.headlineSmall.copy(
+                        lineHeightStyle =
+                            LineHeightStyle(
+                                LineHeightStyle.Alignment.Bottom,
+                                trim = LineHeightStyle.Trim.None,
+                            ),
                     ),
-                ),
                 fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Visible,
@@ -179,9 +183,10 @@ private fun LifeCounter(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Visible,
-                style = MaterialTheme.typography.displayLarge.copy(
-                    shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                ),
+                style =
+                    MaterialTheme.typography.displayLarge.copy(
+                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                    ),
             )
             Text(text = "+")
         }
@@ -189,20 +194,24 @@ private fun LifeCounter(
     }
 }
 
-private fun PlayerTile.updateCombined(selectedIndex: Int, count: Int): PlayerTile {
-    return if (selectedIndex == 0) {
+private fun PlayerTile.updateCombined(
+    selectedIndex: Int,
+    count: Int,
+): PlayerTile =
+    if (selectedIndex == 0) {
         copy(life = count)
     } else {
         copy(
-            counters = counters.mapIndexed { idx, counter ->
-                if (idx == selectedIndex - 1) counter.copy(count = count) else counter
-            },
+            counters =
+                counters.mapIndexed { idx, counter ->
+                    if (idx == selectedIndex - 1) counter.copy(count = count) else counter
+                },
         )
     }
-}
 
-private fun Int.formatAsDiff(): String? = when {
-    this == 0 -> null
-    this > 0 -> "+$this"
-    else -> this.toString()
-}
+private fun Int.formatAsDiff(): String? =
+    when {
+        this == 0 -> null
+        this > 0 -> "+$this"
+        else -> this.toString()
+    }

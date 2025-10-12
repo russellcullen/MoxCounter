@@ -9,9 +9,9 @@ import androidx.compose.ui.test.onRoot
 internal open class BaseRobot(
     private val composeTestRule: AndroidComposeTestRule<*, *>,
 ) : SemanticsNodeInteractionsProvider by composeTestRule {
-
-    protected fun string(@StringRes resId: Int) =
-        composeTestRule.activity.getString(resId)
+    protected fun string(
+        @StringRes resId: Int,
+    ) = composeTestRule.activity.getString(resId)
 
     open fun assertIsDisplayed(isDisplayed: Boolean) {
         assert(onRoot().onChildren().fetchSemanticsNodes().isNotEmpty() == isDisplayed)

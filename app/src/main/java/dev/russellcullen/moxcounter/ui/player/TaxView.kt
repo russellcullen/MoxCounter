@@ -41,15 +41,17 @@ fun TaxView(
     onTaxOpen: () -> Unit = {},
 ) {
     Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(GRID_UNIT))
-            .clickable { onTaxOpen() },
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(GRID_UNIT))
+                .clickable { onTaxOpen() },
     ) {
         Column(
-            modifier = Modifier.padding(
-                vertical = GRID_UNIT / 2,
-                horizontal = GRID_UNIT / 2,
-            ),
+            modifier =
+                Modifier.padding(
+                    vertical = GRID_UNIT / 2,
+                    horizontal = GRID_UNIT / 2,
+                ),
             verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -76,18 +78,17 @@ fun TaxView(
 }
 
 @Composable
-private fun TaxTextBox(
-    text: String,
-) {
+private fun TaxTextBox(text: String) {
     Box(
-        modifier = Modifier.border(
-            1.dp,
-            MaterialTheme.colorScheme.onSurface,
-            RoundedCornerShape(GRID_UNIT / 2),
-        )
-            .padding(horizontal = GRID_UNIT / 2)
-            .height(32.dp)
-            .widthIn(min = 24.dp),
+        modifier =
+            Modifier
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.onSurface,
+                    RoundedCornerShape(GRID_UNIT / 2),
+                ).padding(horizontal = GRID_UNIT / 2)
+                .height(32.dp)
+                .widthIn(min = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -96,9 +97,10 @@ private fun TaxTextBox(
             fontSize = 14.sp,
             overflow = TextOverflow.Visible,
             maxLines = 1,
-            style = LocalTextStyle.current.copy(
-                shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
-            ),
+            style =
+                LocalTextStyle.current.copy(
+                    shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
+                ),
         )
     }
 }

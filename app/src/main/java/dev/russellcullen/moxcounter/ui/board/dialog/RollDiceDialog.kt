@@ -44,9 +44,7 @@ import kotlin.random.Random
 private val diceOptions = listOf(2, 4, 6, 8, 10, 12, 20)
 
 @Composable
-fun RollDiceDialog(
-    onDismissRequest: () -> Unit,
-) {
+fun RollDiceDialog(onDismissRequest: () -> Unit) {
     var result by remember { mutableIntStateOf(0) }
     DicePickerDialog(
         onRollResult = { result = it },
@@ -108,13 +106,14 @@ private fun DieRadioButton(
 ) {
     val bgColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
     Box(
-        modifier = Modifier.clip(RoundedCornerShape(8.dp))
-            .selectable(
-                selected = selected,
-                onClick = onDieSelect,
-            )
-            .size(GRID_UNIT * 9)
-            .border(GRID_UNIT / 2, bgColor, RoundedCornerShape(GRID_UNIT)),
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .selectable(
+                    selected = selected,
+                    onClick = onDieSelect,
+                ).size(GRID_UNIT * 9)
+                .border(GRID_UNIT / 2, bgColor, RoundedCornerShape(GRID_UNIT)),
     ) {
         Text(
             modifier = Modifier.align(Alignment.Center),
@@ -149,13 +148,14 @@ private fun ResultDialog(
 }
 
 @DrawableRes
-private fun Int.toDieIcon(): Int = when (this) {
-    2 -> R.drawable.d2
-    4 -> R.drawable.d4
-    6 -> R.drawable.d6
-    8 -> R.drawable.d8
-    10 -> R.drawable.d10
-    12 -> R.drawable.d12
-    20 -> R.drawable.d20
-    else -> R.drawable.gem
-}
+private fun Int.toDieIcon(): Int =
+    when (this) {
+        2 -> R.drawable.d2
+        4 -> R.drawable.d4
+        6 -> R.drawable.d6
+        8 -> R.drawable.d8
+        10 -> R.drawable.d10
+        12 -> R.drawable.d12
+        20 -> R.drawable.d20
+        else -> R.drawable.gem
+    }

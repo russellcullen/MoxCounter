@@ -32,7 +32,6 @@ import dev.russellcullen.moxcounter.ui.theme.MyApplicationTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -40,7 +39,8 @@ class MainActivity : ComponentActivity() {
 
         val useDarkTheme = true
 
-        WindowCompat.getInsetsController(window, window.decorView)
+        WindowCompat
+            .getInsetsController(window, window.decorView)
             .isAppearanceLightStatusBars = !useDarkTheme
 
         setContent {

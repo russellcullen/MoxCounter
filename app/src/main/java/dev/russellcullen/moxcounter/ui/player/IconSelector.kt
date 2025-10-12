@@ -19,14 +19,15 @@ import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.common.Grid
 
-private val ICON_LIST: List<Int> = listOf(
-    R.drawable.skull,
-    R.drawable.fire,
-    R.drawable.bolt,
-    R.drawable.tree,
-    R.drawable.sun,
-    R.drawable.drop,
-)
+private val ICON_LIST: List<Int> =
+    listOf(
+        R.drawable.skull,
+        R.drawable.fire,
+        R.drawable.bolt,
+        R.drawable.tree,
+        R.drawable.sun,
+        R.drawable.drop,
+    )
 
 @Composable
 internal fun IconSelector(
@@ -36,9 +37,10 @@ internal fun IconSelector(
     modifier: Modifier = Modifier,
     iconOptions: List<Int> = ICON_LIST,
 ) {
-    val items = iconOptions.filter { icon ->
-        currentIcons.any { it == icon }.not()
-    }
+    val items =
+        iconOptions.filter { icon ->
+            currentIcons.any { it == icon }.not()
+        }
     if (items.isEmpty()) return
     Box(
         Modifier
@@ -57,7 +59,10 @@ internal fun IconSelector(
             items = items,
             rowLength = if (items.size > 3) (items.size + 1) / 2 else items.size,
         ) { iconRes ->
-            IconButton(onClick = { onIconSelected(iconRes); onDismissRequest() }) {
+            IconButton(onClick = {
+                onIconSelected(iconRes)
+                onDismissRequest()
+            }) {
                 Icon(
                     painterResource(iconRes),
                     contentDescription = stringResource(R.string.icon_selection_label),

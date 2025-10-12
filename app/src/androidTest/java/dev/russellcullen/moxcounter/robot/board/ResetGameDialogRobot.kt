@@ -17,7 +17,6 @@ internal fun resetGameDialogRobot(
 internal class ResetGameDialogRobot(
     composeTestRule: AndroidComposeTestRule<*, *>,
 ) : BaseRobot(composeTestRule) {
-
     private val dialog by lazy { onNode(isDialog()) }
     private val buttons by lazy { onAllNodes(hasRole(Role.Button)) }
 

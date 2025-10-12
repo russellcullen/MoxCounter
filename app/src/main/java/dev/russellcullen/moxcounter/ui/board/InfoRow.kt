@@ -60,14 +60,13 @@ fun InfoRow(
 }
 
 @Composable
-fun InfoButton(
-    onClick: () -> Unit,
-) {
+fun InfoButton(onClick: () -> Unit) {
     FilledIconButton(
         onClick = onClick,
-        colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.background,
-        ),
+        colors =
+            IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.background,
+            ),
     ) {
         Icon(
             painter = painterResource(id = R.drawable.gem),

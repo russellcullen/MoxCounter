@@ -122,10 +122,11 @@ private fun AlternateLayoutSelection(
     onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
-    val options = listOf(
-        PlayerLayout(numPlayers = numPlayers, endcapLayout = false),
-        PlayerLayout(numPlayers = numPlayers, endcapLayout = true),
-    ).takeIf { numPlayers.hasAlternateLayout() }.orEmpty()
+    val options =
+        listOf(
+            PlayerLayout(numPlayers = numPlayers, endcapLayout = false),
+            PlayerLayout(numPlayers = numPlayers, endcapLayout = true),
+        ).takeIf { numPlayers.hasAlternateLayout() }.orEmpty()
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
@@ -141,9 +142,10 @@ private fun AlternateLayoutSelection(
                 ) {
                     options.forEach { layout ->
                         Icon(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(GRID_UNIT))
-                                .clickable { onLayoutSelect(layout) },
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(GRID_UNIT))
+                                    .clickable { onLayoutSelect(layout) },
                             painter = painterResource(layout.toDrawable()),
                             contentDescription = stringResource(R.string.layout_selection_label),
                         )
@@ -156,8 +158,9 @@ private fun AlternateLayoutSelection(
 
 private fun Int.hasAlternateLayout(): Boolean = this > 2 && this % 2 == 0
 
-private fun PlayerLayout.toDrawable() = when (numPlayers) {
-    4 -> if (endcapLayout) R.drawable.layout_4_endcap else R.drawable.layout_4
-    6 -> if (endcapLayout) R.drawable.layout_6_endcap else R.drawable.layout_6
-    else -> R.drawable.layout
-}
+private fun PlayerLayout.toDrawable() =
+    when (numPlayers) {
+        4 -> if (endcapLayout) R.drawable.layout_4_endcap else R.drawable.layout_4
+        6 -> if (endcapLayout) R.drawable.layout_6_endcap else R.drawable.layout_6
+        else -> R.drawable.layout
+    }

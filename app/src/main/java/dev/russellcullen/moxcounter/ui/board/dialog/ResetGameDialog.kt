@@ -48,7 +48,10 @@ fun ResetGameDialog(
                 ) { life ->
                     InitialLifeButton(
                         initialLife = life,
-                        onClick = { onGameReset(life); onDismissRequest() },
+                        onClick = {
+                            onGameReset(life)
+                            onDismissRequest()
+                        },
                     )
                 }
             }

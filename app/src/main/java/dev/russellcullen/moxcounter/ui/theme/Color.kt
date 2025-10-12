@@ -34,12 +34,13 @@ val SeaBlue = Color(0xFF2D7FAF)
 val Indigo = Color(0xFF413074)
 val Purple = Color(0xFFB054B0)
 
-val PlayerColors = setOf(
-    Magenta,
-    Orange,
-    Tangerine,
-    Green,
-    SeaBlue,
-    Indigo,
-    Purple,
-)
+val PlayerColors =
+    setOf(
+        Magenta,
+        Orange,
+        Tangerine,
+        Green,
+        SeaBlue,
+        Indigo,
+        Purple,
+    )

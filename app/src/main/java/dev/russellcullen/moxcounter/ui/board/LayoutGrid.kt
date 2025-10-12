@@ -44,18 +44,20 @@ internal fun <T> LayoutGrid(
     Box(modifier) {
         var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(GRID_UNIT / 2),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(GRID_UNIT / 2),
         ) {
             var idx = 0
             layout.toLayoutItems().iterator().forEach { item ->
                 when (item) {
                     is LayoutItem.SinglePlayer -> {
                         Box(
-                            modifier = Modifier
-                                .orient(if (item.flipped) PlayerOrientation.UP else PlayerOrientation.DOWN)
-                                .weight(1f),
+                            modifier =
+                                Modifier
+                                    .orient(if (item.flipped) PlayerOrientation.UP else PlayerOrientation.DOWN)
+                                    .weight(1f),
                         ) {
                             itemContent(items[idx++])
                         }
@@ -75,12 +77,13 @@ internal fun <T> LayoutGrid(
                     is LayoutItem.Info -> {
                         AnimatedVisibility(
                             visible = infoRowExpanded,
-                            modifier = Modifier.onGloballyPositioned { coords ->
-                                val center = coords.boundsInParent().center
-                                if (center != Offset.Zero) {
-                                    infoCenter = center
-                                }
-                            },
+                            modifier =
+                                Modifier.onGloballyPositioned { coords ->
+                                    val center = coords.boundsInParent().center
+                                    if (center != Offset.Zero) {
+                                        infoCenter = center
+                                    }
+                                },
                         ) {
                             infoRow()
                         }
@@ -90,21 +93,27 @@ internal fun <T> LayoutGrid(
         }
         AnimatedVisibility(
             visible = !infoRowExpanded,
-            modifier = Modifier
-                .padding(GRID_UNIT / 2)
-                .positionAt(infoCenter)
-                .background(MaterialTheme.colorScheme.background, CircleShape),
-            enter = fadeIn() + expandIn(
-                expandFrom = Alignment.Center,
-                animationSpec = spring(
-                    stiffness = Spring.StiffnessMediumLow,
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                ),
-            ),
-            exit = fadeOut() + shrinkOut(
-                shrinkTowards = Alignment.Center,
-                animationSpec = spring(),
-            ),
+            modifier =
+                Modifier
+                    .padding(GRID_UNIT / 2)
+                    .positionAt(infoCenter)
+                    .background(MaterialTheme.colorScheme.background, CircleShape),
+            enter =
+                fadeIn() +
+                    expandIn(
+                        expandFrom = Alignment.Center,
+                        animationSpec =
+                            spring(
+                                stiffness = Spring.StiffnessMediumLow,
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                            ),
+                    ),
+            exit =
+                fadeOut() +
+                    shrinkOut(
+                        shrinkTowards = Alignment.Center,
+                        animationSpec = spring(),
+                    ),
         ) {
             infoButton()
         }
@@ -135,50 +144,59 @@ private fun PlayerLayout.toLayoutItems(): List<LayoutItem> {
     return layout
 }
 
-private fun Modifier.positionAt(offset: Offset) = layout { measurable, constraints ->
-    val view = measurable.measure(constraints)
-    val size = IntOffset(view.width, view.height)
-    layout(view.width, view.height) {
-        view.placeRelative(offset.round() - size / 2f)
+private fun Modifier.positionAt(offset: Offset) =
+    layout { measurable, constraints ->
+        val view = measurable.measure(constraints)
+        val size = IntOffset(view.width, view.height)
+        layout(view.width, view.height) {
+            view.placeRelative(offset.round() - size / 2f)
+        }
     }
-}
 
 @Immutable
 private enum class PlayerOrientation {
-    LEFT, RIGHT, UP, DOWN;
+    LEFT,
+    RIGHT,
+    UP,
+    DOWN,
+    ;
 
     val isFacingSide: Boolean
         get() = this == LEFT || this == RIGHT
 
     val rotation: Float
-        get() = when (this) {
-            DOWN -> 0f
-            LEFT -> 90f
-            UP -> 180f
-            RIGHT -> 270f
-        }
+        get() =
+            when (this) {
+                DOWN -> 0f
+                LEFT -> 90f
+                UP -> 180f
+                RIGHT -> 270f
+            }
 }
 
-private fun Modifier.orient(orientation: PlayerOrientation) = layout { measurable, constraints ->
-    val const = if (orientation.isFacingSide) {
-        constraints.copy(
-            minWidth = constraints.minHeight,
-            maxWidth = constraints.maxHeight,
-            minHeight = constraints.minWidth,
-            maxHeight = constraints.maxWidth,
-        )
-    } else {
-        constraints
-    }
-    val placeable = measurable.measure(const)
-    layout(const.maxWidth, const.maxHeight) {
-        val y = if (orientation.isFacingSide) {
-            placeable.width / 2 - placeable.height / 2
-        } else {
-            0
+private fun Modifier.orient(orientation: PlayerOrientation) =
+    layout { measurable, constraints ->
+        val const =
+            if (orientation.isFacingSide) {
+                constraints.copy(
+                    minWidth = constraints.minHeight,
+                    maxWidth = constraints.maxHeight,
+                    minHeight = constraints.minWidth,
+                    maxHeight = constraints.maxWidth,
+                )
+            } else {
+                constraints
+            }
+        val placeable = measurable.measure(const)
+        layout(const.maxWidth, const.maxHeight) {
+            val y =
+                if (orientation.isFacingSide) {
+                    placeable.width / 2 - placeable.height / 2
+                } else {
+                    0
+                }
+            placeable.placeWithLayer(0, y) {
+                rotationZ = orientation.rotation
+            }
         }
-        placeable.placeWithLayer(0, y) {
-            rotationZ = orientation.rotation
-        }
     }
-}

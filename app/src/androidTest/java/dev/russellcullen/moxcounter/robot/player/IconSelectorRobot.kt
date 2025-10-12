@@ -16,7 +16,6 @@ internal fun iconSelectorRobot(
 internal class IconSelectorRobot(
     composeTestRule: AndroidComposeTestRule<*, *>,
 ) : BaseRobot(composeTestRule) {
-
     private val dismissBackground by lazy { onNode(hasOnClickLabel(string(R.string.icon_selector_dismiss_label))) }
     private val iconButtons by lazy { onAllNodesWithContentDescription(string(R.string.icon_selection_label)) }
 

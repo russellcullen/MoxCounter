@@ -14,7 +14,6 @@ internal fun infoRowRobot(
 internal class InfoRowRobot(
     composeTestRule: AndroidComposeTestRule<*, *>,
 ) : BaseRobot(composeTestRule) {
-
     private val layoutButton by lazy { onNodeWithContentDescription(string(R.string.change_layout_label)) }
     private val refreshButton by lazy { onNodeWithContentDescription(string(R.string.reset_game_label)) }
     private val diceButton by lazy { onNodeWithContentDescription(string(R.string.roll_dice_label)) }

@@ -102,13 +102,15 @@ private fun PlayerRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = CONTENT_PADDING, vertical = ITEM_SPACING),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = CONTENT_PADDING, vertical = ITEM_SPACING),
                 text = text,
-                style = MaterialTheme.typography.displaySmall.copy(
-                    shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                ),
+                style =
+                    MaterialTheme.typography.displaySmall.copy(
+                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                    ),
             )
             if (showNegative) {
                 Box(
@@ -116,8 +118,9 @@ private fun PlayerRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        modifier = Modifier
-                            .padding(1.5 * GRID_UNIT),
+                        modifier =
+                            Modifier
+                                .padding(1.5 * GRID_UNIT),
                         painter = painterResource(R.drawable.subtract),
                         contentDescription = null,
                     )
@@ -137,7 +140,10 @@ private fun PlayerRow(
     }
 }
 
-fun PlayerTile.assignDamageFrom(otherId: Int, damage: Int): PlayerTile =
+fun PlayerTile.assignDamageFrom(
+    otherId: Int,
+    damage: Int,
+): PlayerTile =
     copy(
         heroDamageMap = heroDamageMap.toMutableMap().apply { put(otherId, damage) },
     )

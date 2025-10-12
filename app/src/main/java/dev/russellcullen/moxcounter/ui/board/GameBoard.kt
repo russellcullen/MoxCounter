@@ -70,18 +70,21 @@ private fun GameDialogSwitcher(
     gameState: GameState,
 ) = when (dialog) {
     is GameDialog.RollDice -> RollDiceDialog(onDialogDismiss)
-    is GameDialog.ChangeLayout -> ChooseLayoutDialog(
-        onDismissRequest = onDialogDismiss,
-        onLayoutSelect = onLayoutChange,
-    )
-    is GameDialog.ResetGame -> ResetGameDialog(
-        onDismissRequest = onDialogDismiss,
-        onGameReset = onGameReset,
-    )
-    is GameDialog.HeroDamage -> HeroDamageDialog(
-        onDismissRequest = onDialogDismiss,
-        currentPlayer = gameState.players[dialog.playerIdx],
-        players = gameState.players,
-        onPlayerUpdate = { gameState.updatePlayer(it) },
-    )
+    is GameDialog.ChangeLayout ->
+        ChooseLayoutDialog(
+            onDismissRequest = onDialogDismiss,
+            onLayoutSelect = onLayoutChange,
+        )
+    is GameDialog.ResetGame ->
+        ResetGameDialog(
+            onDismissRequest = onDialogDismiss,
+            onGameReset = onGameReset,
+        )
+    is GameDialog.HeroDamage ->
+        HeroDamageDialog(
+            onDismissRequest = onDialogDismiss,
+            currentPlayer = gameState.players[dialog.playerIdx],
+            players = gameState.players,
+            onPlayerUpdate = { gameState.updatePlayer(it) },
+        )
 }

@@ -30,19 +30,23 @@ fun CounterButtonOverlay(
     Box(modifier = Modifier.fillMaxSize()) {
         if (showNegative) {
             Box(
-                modifier = Modifier.fillMaxHeight()
-                    .fillMaxWidth(0.5f)
-                    .align(Alignment.CenterStart)
-                    .pulseOnHold { onValueChange(-changeOnHold) }
-                    .clickable { onValueChange(-changeOnClick) },
+                modifier =
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.5f)
+                        .align(Alignment.CenterStart)
+                        .pulseOnHold { onValueChange(-changeOnHold) }
+                        .clickable { onValueChange(-changeOnClick) },
             )
         }
         Box(
-            modifier = Modifier.fillMaxHeight()
-                .fillMaxWidth(0.5f)
-                .align(Alignment.CenterEnd)
-                .pulseOnHold { onValueChange(changeOnHold) }
-                .clickable { onValueChange(changeOnClick) },
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(0.5f)
+                    .align(Alignment.CenterEnd)
+                    .pulseOnHold { onValueChange(changeOnHold) }
+                    .clickable { onValueChange(changeOnClick) },
         )
     }
 }
@@ -59,17 +63,20 @@ private fun Modifier.pulseOnHold(
                 val down = awaitFirstDown(requireUnconsumed = false)
                 var pulsed = false
 
-                val job = launch {
-                    delay(holdDelay)
-                    while (down.pressed) {
-                        pulsed = true
-                        currentOnPulse()
-                        delay(pulseDelay)
+                val job =
+                    launch {
+                        delay(holdDelay)
+                        while (down.pressed) {
+                            pulsed = true
+                            currentOnPulse()
+                            delay(pulseDelay)
+                        }
                     }
-                }
 
                 val up = waitForUpOrCancellation(PointerEventPass.Initial)
-                if (pulsed) { up?.consume() }
+                if (pulsed) {
+                    up?.consume()
+                }
                 job.cancel()
             }
         }

@@ -50,13 +50,16 @@ fun TaxEditor(
                 ),
         )
         ElevatedCard(
-            modifier = Modifier.wrapContentSize()
-                .padding(GRID_UNIT / 2),
+            modifier =
+                Modifier
+                    .wrapContentSize()
+                    .padding(GRID_UNIT / 2),
         ) {
             Row(
-                modifier = Modifier
-                    .wrapContentSize()
-                    .padding(vertical = GRID_UNIT / 2, horizontal = GRID_UNIT),
+                modifier =
+                    Modifier
+                        .wrapContentSize()
+                        .padding(vertical = GRID_UNIT / 2, horizontal = GRID_UNIT),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FilledIconToggleButton(
@@ -103,9 +106,10 @@ private fun TaxCounter(
     onCountChange: (Int) -> Unit,
 ) {
     OutlinedCard(
-        modifier = modifier
-            .width(56.dp)
-            .padding(vertical = GRID_UNIT, horizontal = GRID_UNIT / 2),
+        modifier =
+            modifier
+                .width(56.dp)
+                .padding(vertical = GRID_UNIT, horizontal = GRID_UNIT / 2),
     ) {
         Box(
             modifier = Modifier.fillMaxHeight().fillMaxWidth(),
@@ -121,11 +125,12 @@ private fun TaxCounter(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .clickable { onCountChange(count + 2) }
-                        .padding(GRID_UNIT),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clickable { onCountChange(count + 2) }
+                            .padding(GRID_UNIT),
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Icon(
@@ -134,11 +139,12 @@ private fun TaxCounter(
                     )
                 }
                 Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .clickable { onCountChange((count - 2).coerceAtLeast(0)) }
-                        .padding(GRID_UNIT),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clickable { onCountChange((count - 2).coerceAtLeast(0)) }
+                            .padding(GRID_UNIT),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
                     Icon(

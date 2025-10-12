@@ -50,13 +50,14 @@ internal class GameState(
 
     fun reset(life: Int) {
         this.life = life
-        players = players.map {
-            PlayerTile(
-                id = it.id,
-                life = life,
-                color = it.color,
-            )
-        }
+        players =
+            players.map {
+                PlayerTile(
+                    id = it.id,
+                    life = life,
+                    color = it.color,
+                )
+            }
     }
 
     fun changeLayout(layout: PlayerLayout) {
@@ -81,10 +82,11 @@ internal class GameState(
     }
 
     suspend fun animatePlayerHighlight(
-        animationSpec: AnimationSpec<Int> = tween(
-            durationMillis = 5000,
-            easing = LinearOutSlowInEasing,
-        ),
+        animationSpec: AnimationSpec<Int> =
+            tween(
+                durationMillis = 5000,
+                easing = LinearOutSlowInEasing,
+            ),
         numCycles: Int = 5,
         endDelay: Long = 3000,
     ) = animationMutex.mutateWith(animatedIndex) {
@@ -95,13 +97,13 @@ internal class GameState(
         snapTo(-1)
     }
 
-    private fun generatePlayers(numPlayers: Int): List<PlayerTile> {
-        return PlayerColors.shuffled()
+    private fun generatePlayers(numPlayers: Int): List<PlayerTile> =
+        PlayerColors
+            .shuffled()
             .take(numPlayers)
             .mapIndexed { idx, color ->
                 PlayerTile(idx, life, color)
             }
-    }
 
     private fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }
 }
@@ -109,8 +111,11 @@ internal class GameState(
 @Immutable
 internal sealed class GameDialog {
     data object ChangeLayout : GameDialog()
+
     data object ResetGame : GameDialog()
+
     data object RollDice : GameDialog()
+
     data class HeroDamage(
         val playerIdx: Int,
     ) : GameDialog()
@@ -118,7 +123,11 @@ internal sealed class GameDialog {
 
 internal sealed class LayoutItem {
     data object Info : LayoutItem()
-    data class SinglePlayer(val flipped: Boolean) : LayoutItem()
+
+    data class SinglePlayer(
+        val flipped: Boolean,
+    ) : LayoutItem()
+
     data object DoublePlayer : LayoutItem()
 }
 
@@ -127,10 +136,11 @@ internal fun rememberGameState(
     initNum: Int = 4,
     initLife: Int = 40,
     infoRowExpanded: Boolean = true,
-): GameState = remember(initNum, initLife, infoRowExpanded) {
-    GameState(
-        defaultLife = initLife,
-        defaultPlayers = initNum,
-        infoRowExpanded = infoRowExpanded,
-    )
-}
+): GameState =
+    remember(initNum, initLife, infoRowExpanded) {
+        GameState(
+            defaultLife = initLife,
+            defaultPlayers = initNum,
+            infoRowExpanded = infoRowExpanded,
+        )
+    }

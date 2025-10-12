@@ -42,15 +42,17 @@ fun HeroDamageView(
     onAssignHeroDamage: () -> Unit = {},
 ) {
     Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(GRID_UNIT))
-            .clickable { onAssignHeroDamage() },
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(GRID_UNIT))
+                .clickable { onAssignHeroDamage() },
     ) {
         Column(
-            modifier = Modifier.padding(
-                vertical = GRID_UNIT / 2,
-                horizontal = GRID_UNIT / 2,
-            ),
+            modifier =
+                Modifier.padding(
+                    vertical = GRID_UNIT / 2,
+                    horizontal = GRID_UNIT / 2,
+                ),
             verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -68,10 +70,11 @@ fun HeroDamageView(
             ) {
                 heroDamageColorMap.filter { it.value > 0 }.forEach { (color, num) ->
                     Box(
-                        modifier = Modifier
-                            .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(GRID_UNIT / 2))
-                            .background(color, shape = RoundedCornerShape(GRID_UNIT / 2))
-                            .size(22.dp),
+                        modifier =
+                            Modifier
+                                .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(GRID_UNIT / 2))
+                                .background(color, shape = RoundedCornerShape(GRID_UNIT / 2))
+                                .size(22.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -80,9 +83,10 @@ fun HeroDamageView(
                             fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Visible,
-                            style = LocalTextStyle.current.copy(
-                                shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
-                            ),
+                            style =
+                                LocalTextStyle.current.copy(
+                                    shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
+                                ),
                         )
                     }
                 }

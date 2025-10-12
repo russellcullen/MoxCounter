@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
-import kotlinx.coroutines.delay
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 @Stable
 internal class GameState(
@@ -40,9 +40,9 @@ internal class GameState(
 
     private val animationMutex = MutatorMutex()
     private val animatedIndex = Animatable(-1, Int.VectorConverter)
-    private val _index by animatedIndex.asState()
+    private val _highlightedIdx by animatedIndex.asState()
     val highlightedIdx
-        get() = _index % players.size
+        get() = _highlightedIdx % players.size
 
     fun updatePlayer(playerTile: PlayerTile) {
         players = players.update(playerTile)

@@ -77,6 +77,10 @@ android {
     }
 }
 
+kotlinter {
+    ktlintVersion = "1.7.1"
+}
+
 dependencies {
     // Core Android dependencies
     implementation(libs.androidx.core.ktx)

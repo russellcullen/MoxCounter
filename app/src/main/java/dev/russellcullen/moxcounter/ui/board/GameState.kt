@@ -87,8 +87,8 @@ internal class GameState(
                 durationMillis = 5000,
                 easing = LinearOutSlowInEasing,
             ),
-        numCycles: Int = 5,
-        endDelay: Long = 3000,
+        numCycles: Int = 6,
+        endDelay: Long = 4000,
     ) = animationMutex.mutateWith(animatedIndex) {
         val target = (players.size * numCycles) + Random.nextInt(players.size)
         snapTo(Random.nextInt(players.size))

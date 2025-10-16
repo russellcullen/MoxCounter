@@ -18,18 +18,16 @@ package dev.russellcullen.moxcounter.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Red = Color(0xFFC91432)
 val Orange = Color(0xFFEA580C)
 val Yellow = Color(0xFFCA8A04)
 val Green = Color(0xFF16A34A)
-val Cyan = Color(0xFF0891B2)
-val Blue = Color(0xFF2563EB)
+val Cyan = Color(0xFF06B6D4)
+val Blue = Color(0xFF1D4ED8)
 val Purple = Color(0xFF9333EA)
-val Magenta = Color(0xFFDB2777)
+val Magenta = Color(0xFFEC4899)
 
 val PlayerColors =
     setOf(
-        Red,
         Orange,
         Yellow,
         Green,

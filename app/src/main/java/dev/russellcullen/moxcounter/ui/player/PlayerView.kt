@@ -1,6 +1,5 @@
 package dev.russellcullen.moxcounter.ui.player
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,23 +44,10 @@ data class PlayerTile(
     val id: Int,
     val life: Int,
     val color: Color,
-    val counters: List<Counter> = emptyList(),
     val heroDamageMap: Map<Int, Int> = emptyMap(),
-    val tax: Tax = Tax(),
 ) {
-    internal val combinedCounters = listOf(Counter(life, R.drawable.heart)) + counters
     internal val totalLife = life - heroDamageMap.values.sum()
 }
-
-data class Counter(
-    val count: Int,
-    @DrawableRes val icon: Int,
-)
-
-data class Tax(
-    val tax1: Int = 0,
-    val tax2: Int? = null,
-)
 
 @Composable
 fun PlayerView(
@@ -72,8 +58,6 @@ fun PlayerView(
     onPlayerChange: (PlayerTile) -> Unit,
     onAssignHeroDamage: () -> Unit = {},
 ) {
-    val combinedList = player.combinedCounters
-    val combinedIdx by remember(combinedList.size) { mutableIntStateOf(combinedList.lastIndex) }
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
     LaunchedEffect(player.life) {
@@ -81,9 +65,8 @@ fun PlayerView(
         lastLife = player.life
     }
 
-    val count = combinedList[combinedIdx].count
     val isDead = player.totalLife <= 0
-    val value = if (combinedIdx == 0) player.totalLife else count
+    val value = player.totalLife
 
     val bgColor =
         when {
@@ -106,8 +89,8 @@ fun PlayerView(
             CounterButtonOverlay(
                 showNegative = value > 0,
                 onValueChange = { change ->
-                    val newCount = (count + change).coerceAtLeast(0)
-                    onPlayerChange(player.updateCombined(combinedIdx, newCount))
+                    val newLife = (player.life + change).coerceAtLeast(0)
+                    onPlayerChange(player.copy(life = newLife))
                 },
             )
             LifeCounter(diff = diff, text = value.toString())
@@ -193,21 +176,6 @@ private fun LifeCounter(
         Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
     }
 }
-
-private fun PlayerTile.updateCombined(
-    selectedIndex: Int,
-    count: Int,
-): PlayerTile =
-    if (selectedIndex == 0) {
-        copy(life = count)
-    } else {
-        copy(
-            counters =
-                counters.mapIndexed { idx, counter ->
-                    if (idx == selectedIndex - 1) counter.copy(count = count) else counter
-                },
-        )
-    }
 
 private fun Int.formatAsDiff(): String? =
     when {

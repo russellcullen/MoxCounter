@@ -90,11 +90,6 @@ private data class PulseOnHoldElement(
 
 /**
  * Modifier.Node that fires [onPulse] repeatedly while a pointer is held.
- *
- * Implements [androidx.compose.ui.input.pointer.PointerInputModifierNode] directly to
- * avoid the [androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode]
- * reset-on-state-change lifecycle that was killing the pulse coroutine after the first
- * pulse in the delegating-node approach. See the analysis comment above for full details.
  */
 private class PulseOnHoldNode(
     initialHoldDelay: Long,

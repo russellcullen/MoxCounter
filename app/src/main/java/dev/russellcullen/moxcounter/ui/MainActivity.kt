@@ -28,7 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import dagger.hilt.android.AndroidEntryPoint
-import dev.russellcullen.moxcounter.ui.theme.MyApplicationTheme
+import dev.russellcullen.moxcounter.ui.theme.MoxCounterTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -37,14 +37,12 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
 
-        val useDarkTheme = true
-
         WindowCompat
             .getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = !useDarkTheme
+            .isAppearanceLightStatusBars = false
 
         setContent {
-            MyApplicationTheme(darkTheme = useDarkTheme) {
+            MoxCounterTheme(darkTheme = true) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

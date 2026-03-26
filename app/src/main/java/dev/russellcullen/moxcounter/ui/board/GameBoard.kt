@@ -7,6 +7,7 @@ import dev.russellcullen.moxcounter.ui.board.dialog.ChooseLayoutDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.HeroDamageDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.ResetGameDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.RollDiceDialog
+import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.player.PlayerView
 import kotlinx.coroutines.launch
 
@@ -28,7 +29,8 @@ internal fun GameBoard(
                 state.reset(it)
                 scope.launch { state.animatePlayerHighlight() }
             },
-            gameState = state,
+            players = state.players,
+            onPlayerUpdate = { state.updatePlayer(it) },
         )
     }
     LayoutGrid(
@@ -67,7 +69,8 @@ private fun GameDialogSwitcher(
     onDialogDismiss: () -> Unit,
     onGameReset: (Int) -> Unit,
     onLayoutChange: (PlayerLayout) -> Unit,
-    gameState: GameState,
+    players: List<PlayerTile>,
+    onPlayerUpdate: (PlayerTile) -> Unit,
 ) = when (dialog) {
     is GameDialog.RollDice -> RollDiceDialog(onDialogDismiss)
     is GameDialog.ChangeLayout ->
@@ -83,8 +86,8 @@ private fun GameDialogSwitcher(
     is GameDialog.HeroDamage ->
         HeroDamageDialog(
             onDismissRequest = onDialogDismiss,
-            currentPlayer = gameState.players[dialog.playerIdx],
-            players = gameState.players,
-            onPlayerUpdate = { gameState.updatePlayer(it) },
+            currentPlayer = players[dialog.playerIdx],
+            players = players,
+            onPlayerUpdate = onPlayerUpdate,
         )
 }

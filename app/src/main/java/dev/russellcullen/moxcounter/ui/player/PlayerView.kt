@@ -39,6 +39,8 @@ import dev.russellcullen.moxcounter.R
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import kotlinx.coroutines.delay
 
+private const val HERO_DAMAGE_WIDTH_FRACTION = 0.25f
+
 @Immutable
 data class PlayerTile(
     val id: Int,
@@ -95,13 +97,9 @@ fun PlayerView(
             )
             LifeCounter(diff = diff, text = value.toString())
         }
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            val width = 1 / 4f
+        Row(modifier = Modifier.fillMaxSize()) {
             HeroDamageView(
-                modifier = Modifier.fillMaxWidth(width),
+                modifier = Modifier.fillMaxWidth(HERO_DAMAGE_WIDTH_FRACTION),
                 totalPlayers = playersById.size,
                 heroDamageColorMap =
                     player.heroDamageMap.mapKeys { (k) ->

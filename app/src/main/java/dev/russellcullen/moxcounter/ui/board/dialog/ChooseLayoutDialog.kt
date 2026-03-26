@@ -34,9 +34,6 @@ import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 
-const val PLAYERS_MIN = 2
-const val PLAYERS_MAX = 6
-
 @Composable
 fun ChooseLayoutDialog(
     onDismissRequest: () -> Unit,
@@ -83,7 +80,7 @@ private fun PlayerCountSelection(
                 Text(text = stringResource(R.string.players_subtitle), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(ITEM_SPACING))
                 Grid(
-                    items = (PLAYERS_MIN..PLAYERS_MAX).toList(),
+                    items = (PlayerLayout.PLAYERS_MIN..PlayerLayout.PLAYERS_MAX).toList(),
                     rowLength = 2,
                     gridSpacing = ITEM_SPACING * 2,
                 ) { num ->

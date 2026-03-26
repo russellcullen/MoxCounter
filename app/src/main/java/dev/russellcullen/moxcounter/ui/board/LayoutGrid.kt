@@ -120,6 +120,16 @@ internal fun <T> LayoutGrid(
     }
 }
 
+private sealed class LayoutItem {
+    data object Info : LayoutItem()
+
+    data class SinglePlayer(
+        val flipped: Boolean,
+    ) : LayoutItem()
+
+    data object DoublePlayer : LayoutItem()
+}
+
 private fun PlayerLayout.toLayoutItems(): List<LayoutItem> {
     // Use endcap layout for even number of players when requested, and always for 2 players.
     val shouldEndcap = (endcapLayout && numPlayers % 2 == 0) || numPlayers == 2

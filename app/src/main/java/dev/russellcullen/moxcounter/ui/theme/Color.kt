@@ -26,8 +26,8 @@ val Blue = Color(0xFF1D4ED8)
 val Purple = Color(0xFF9333EA)
 val Magenta = Color(0xFFEC4899)
 
-val PlayerColors =
-    setOf(
+val PlayerColors: List<Color> =
+    listOf(
         Orange,
         Yellow,
         Green,

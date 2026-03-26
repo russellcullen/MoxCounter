@@ -9,4 +9,9 @@ package dev.russellcullen.moxcounter.ui.board
 data class PlayerLayout(
     val numPlayers: Int,
     val endcapLayout: Boolean = false,
-)
+) {
+    companion object {
+        const val PLAYERS_MIN = 2
+        const val PLAYERS_MAX = 6
+    }
+}

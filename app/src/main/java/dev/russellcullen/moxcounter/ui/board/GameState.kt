@@ -108,27 +108,21 @@ internal class GameState(
     private fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }
 }
 
-@Immutable
+@Stable
 internal sealed class GameDialog {
+    @Immutable
     data object ChangeLayout : GameDialog()
 
+    @Immutable
     data object ResetGame : GameDialog()
 
+    @Immutable
     data object RollDice : GameDialog()
 
+    @Immutable
     data class HeroDamage(
         val playerIdx: Int,
     ) : GameDialog()
-}
-
-internal sealed class LayoutItem {
-    data object Info : LayoutItem()
-
-    data class SinglePlayer(
-        val flipped: Boolean,
-    ) : LayoutItem()
-
-    data object DoublePlayer : LayoutItem()
 }
 
 @Composable

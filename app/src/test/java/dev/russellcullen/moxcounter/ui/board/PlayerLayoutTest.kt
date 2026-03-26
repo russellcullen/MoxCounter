@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayerLayoutTest {
-
     @Test
     fun `default endcapLayout is false`() {
         val layout = PlayerLayout(numPlayers = 4)

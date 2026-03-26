@@ -6,16 +6,16 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GameStateTest {
-
     private fun makeState(
         numPlayers: Int = 4,
         life: Int = 40,
         infoRowExpanded: Boolean = true,
-    ): GameState = GameState(
-        defaultPlayers = numPlayers,
-        defaultLife = life,
-        infoRowExpanded = infoRowExpanded,
-    )
+    ): GameState =
+        GameState(
+            defaultPlayers = numPlayers,
+            defaultLife = life,
+            infoRowExpanded = infoRowExpanded,
+        )
 
     @Test
     fun test_initial_player_count_matches_default() {

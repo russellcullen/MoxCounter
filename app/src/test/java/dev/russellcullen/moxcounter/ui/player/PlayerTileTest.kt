@@ -6,9 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PlayerTileTest {
-
-    private fun tile(life: Int = 40, heroDamageMap: Map<Int, Int> = emptyMap()) =
-        PlayerTile(id = 0, life = life, color = Color.Red, heroDamageMap = heroDamageMap)
+    private fun tile(
+        life: Int = 40,
+        heroDamageMap: Map<Int, Int> = emptyMap(),
+    ) = PlayerTile(id = 0, life = life, color = Color.Red, heroDamageMap = heroDamageMap)
 
     @Test
     fun `totalLife equals life when no hero damage has been assigned`() {

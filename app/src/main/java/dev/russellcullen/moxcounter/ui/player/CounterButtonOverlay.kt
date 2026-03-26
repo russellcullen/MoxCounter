@@ -65,7 +65,6 @@ private data class PulseOnHoldElement(
     val pulseDelay: Long,
     val onPulse: () -> Unit,
 ) : ModifierNodeElement<PulseOnHoldNode>() {
-
     override fun create() = PulseOnHoldNode(holdDelay, pulseDelay, onPulse)
 
     override fun update(node: PulseOnHoldNode) {
@@ -79,8 +78,8 @@ private class PulseOnHoldNode(
     var holdDelay: Long,
     var pulseDelay: Long,
     var onPulse: () -> Unit,
-) : Modifier.Node(), PointerInputModifierNode {
-
+) : Modifier.Node(),
+    PointerInputModifierNode {
     private var hasPulsed = false
     private var pulseJob: Job? = null
 
@@ -108,14 +107,15 @@ private class PulseOnHoldNode(
         if (pulseJob != null) return // already tracking a gesture
 
         hasPulsed = false
-        pulseJob = coroutineScope.launch {
-            delay(holdDelay)
-            while (true) { // cancelled with endGesture
-                hasPulsed = true
-                onPulse()
-                delay(pulseDelay)
+        pulseJob =
+            coroutineScope.launch {
+                delay(holdDelay)
+                while (true) { // cancelled with endGesture
+                    hasPulsed = true
+                    onPulse()
+                    delay(pulseDelay)
+                }
             }
-        }
     }
 
     private fun endGesture(changes: List<PointerInputChange>) {

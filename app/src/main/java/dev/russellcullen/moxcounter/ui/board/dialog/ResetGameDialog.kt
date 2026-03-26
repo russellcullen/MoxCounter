@@ -68,7 +68,7 @@ private fun InitialLifeButton(
     onClick: () -> Unit,
 ) {
     OutlinedCard(
-        modifier = Modifier.size(GRID_UNIT * 12).semantics{ role = Role.Button },
+        modifier = Modifier.size(GRID_UNIT * 12).semantics { role = Role.Button },
         onClick = onClick,
     ) {
         Box(Modifier.fillMaxSize()) {

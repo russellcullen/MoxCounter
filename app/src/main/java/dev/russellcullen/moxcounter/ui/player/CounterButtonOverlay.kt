@@ -35,11 +35,8 @@ fun CounterButtonOverlay(
                         .fillMaxHeight()
                         .fillMaxWidth(0.5f)
                         .align(Alignment.CenterStart)
-                        // pulseOnHold must precede clickable in the chain. pulseOnHold
-                        // uses PointerEventPass.Initial so it receives the up event
-                        // before clickable sees the Main pass. When a hold pulse has
-                        // already fired, the up is consumed here and clickable is
-                        // suppressed. Reversing the order would break that contract.
+                        // pulseOnHold must precede clickable: it runs on PointerEventPass.Initial
+                        // and consumes the up event after a hold, suppressing clickable.
                         .pulseOnHold { onValueChange(-changeOnHold) }
                         .clickable { onValueChange(-changeOnClick) },
             )
@@ -50,7 +47,6 @@ fun CounterButtonOverlay(
                     .fillMaxHeight()
                     .fillMaxWidth(0.5f)
                     .align(Alignment.CenterEnd)
-                    // Same ordering requirement — see comment above.
                     .pulseOnHold { onValueChange(changeOnHold) }
                     .clickable { onValueChange(changeOnClick) },
         )
@@ -63,9 +59,6 @@ private fun Modifier.pulseOnHold(
     onPulse: () -> Unit,
 ) = this then PulseOnHoldElement(holdDelay, pulseDelay, onPulse)
 
-/**
- * [ModifierNodeElement] carrying the configuration for [PulseOnHoldNode].
- */
 @SuppressLint("ModifierNodeInspectableProperties")
 private data class PulseOnHoldElement(
     val holdDelay: Long,
@@ -73,44 +66,23 @@ private data class PulseOnHoldElement(
     val onPulse: () -> Unit,
 ) : ModifierNodeElement<PulseOnHoldNode>() {
 
-    override fun create(): PulseOnHoldNode =
-        PulseOnHoldNode(
-            initialHoldDelay = holdDelay,
-            initialPulseDelay = pulseDelay,
-            initialOnPulse = onPulse,
-        )
+    override fun create() = PulseOnHoldNode(holdDelay, pulseDelay, onPulse)
 
     override fun update(node: PulseOnHoldNode) {
-        node.onPulse = onPulse
         node.holdDelay = holdDelay
         node.pulseDelay = pulseDelay
+        node.onPulse = onPulse
     }
-
 }
 
-/**
- * Modifier.Node that fires [onPulse] repeatedly while a pointer is held.
- */
 private class PulseOnHoldNode(
-    initialHoldDelay: Long,
-    initialPulseDelay: Long,
-    initialOnPulse: () -> Unit,
+    var holdDelay: Long,
+    var pulseDelay: Long,
+    var onPulse: () -> Unit,
 ) : Modifier.Node(), PointerInputModifierNode {
 
-    var holdDelay: Long = initialHoldDelay
-    var pulseDelay: Long = initialPulseDelay
-    var onPulse: () -> Unit = initialOnPulse
-
-    // Whether at least one pulse has fired in the current gesture. Reset on each new down.
-    private var pulsed = false
-
-    // The running pulse coroutine. Non-null while a finger is held and the hold timer
-    // or pulse loop is active. Cancelled on finger lift or gesture cancel.
+    private var hasPulsed = false
     private var pulseJob: Job? = null
-
-    // ---------------------------------------------------------------------------
-    // PointerInputModifierNode implementation
-    // ---------------------------------------------------------------------------
 
     override fun onPointerEvent(
         pointerEvent: PointerEvent,
@@ -126,24 +98,20 @@ private class PulseOnHoldNode(
             return
         }
 
-        if (changes.all { !it.pressed }) {
-            endGesture(changes)
-        }
+        val allPointersLifted = changes.all { !it.pressed }
+        if (allPointersLifted) endGesture(changes)
     }
 
-    override fun onCancelPointerInput() {
-        cancelGesture()
-    }
+    override fun onCancelPointerInput() = cancelGesture()
 
     private fun startGesture() {
-        if (pulseJob != null) return
+        if (pulseJob != null) return // already tracking a gesture
 
-        pulsed = false
-
+        hasPulsed = false
         pulseJob = coroutineScope.launch {
             delay(holdDelay)
-            while (true) {
-                pulsed = true
+            while (true) { // cancelled with endGesture
+                hasPulsed = true
                 onPulse()
                 delay(pulseDelay)
             }
@@ -153,17 +121,13 @@ private class PulseOnHoldNode(
     private fun endGesture(changes: List<PointerInputChange>) {
         pulseJob?.cancel()
         pulseJob = null
-
-        if (pulsed) {
-            changes.forEach { it.consume() }
-        }
-
-        pulsed = false
+        if (hasPulsed) changes.forEach { it.consume() }
+        hasPulsed = false
     }
 
     private fun cancelGesture() {
         pulseJob?.cancel()
         pulseJob = null
-        pulsed = false
+        hasPulsed = false
     }
 }

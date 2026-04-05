@@ -10,6 +10,8 @@ plugins {
 }
 
 kotlin {
+    jvm()
+
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
@@ -58,7 +60,5 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    testOptions {
-        unitTests.isReturnDefaultValues = true
-    }
+
 }

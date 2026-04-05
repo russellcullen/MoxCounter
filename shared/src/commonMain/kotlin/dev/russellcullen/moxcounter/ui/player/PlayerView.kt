@@ -1,0 +1,173 @@
+package dev.russellcullen.moxcounter.ui.player
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import dev.russellcullen.moxcounter.shared.generated.resources.Res
+import dev.russellcullen.moxcounter.shared.generated.resources.death
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
+import org.jetbrains.compose.resources.painterResource
+import kotlinx.coroutines.delay
+
+private const val HERO_DAMAGE_WIDTH_FRACTION = 0.25f
+
+@Composable
+fun PlayerView(
+    modifier: Modifier = Modifier,
+    highlight: Boolean = false,
+    player: PlayerTile,
+    playersById: Map<Int, PlayerTile>,
+    onPlayerChange: (PlayerTile) -> Unit,
+    onAssignHeroDamage: () -> Unit = {},
+) {
+    var lastLife by remember { mutableIntStateOf(player.life) }
+    val diff = player.life - lastLife
+    LaunchedEffect(player.life) {
+        delay(2500)
+        lastLife = player.life
+    }
+
+    val isDead = player.totalLife <= 0
+    val value = player.totalLife
+
+    val bgColor =
+        when {
+            isDead -> Color.Transparent
+            highlight -> {
+                MaterialTheme.colorScheme
+                    .inverseSurface
+                    .copy(alpha = 0.5f)
+                    .compositeOver(player.color)
+            }
+            else -> player.color
+        }
+    Surface(
+        modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
+        color = bgColor,
+        shape = RoundedCornerShape(GRID_UNIT * 1.5f),
+        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            CounterButtonOverlay(
+                showNegative = value > 0,
+                onValueChange = { change ->
+                    val newLife = (player.life + change).coerceAtLeast(0)
+                    onPlayerChange(player.copy(life = newLife))
+                },
+            )
+            LifeCounter(diff = diff, text = value.toString())
+        }
+        Row(modifier = Modifier.fillMaxSize()) {
+            HeroDamageView(
+                modifier = Modifier.fillMaxWidth(HERO_DAMAGE_WIDTH_FRACTION),
+                totalPlayers = playersById.size,
+                heroDamageColorMap =
+                    player.heroDamageMap.mapKeys { (k) ->
+                        playersById[k]?.color ?: Color.Transparent
+                    },
+                onAssignHeroDamage = onAssignHeroDamage,
+            )
+        }
+        if (isDead) {
+            Icon(
+                modifier = Modifier.padding(GRID_UNIT * 2).fillMaxSize(),
+                tint = Color.White.copy(alpha = 0.1f),
+                painter = painterResource(Res.drawable.death),
+                contentDescription = null,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LifeCounter(
+    diff: Int,
+    text: String,
+) {
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Text(
+                text = diff.formatAsDiff().orEmpty(),
+                textAlign = TextAlign.Center,
+                style =
+                    MaterialTheme.typography.headlineSmall.copy(
+                        lineHeightStyle =
+                            LineHeightStyle(
+                                LineHeightStyle.Alignment.Bottom,
+                                trim = LineHeightStyle.Trim.None,
+                            ),
+                    ),
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+            )
+        }
+        Row(
+            modifier = Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(GRID_UNIT * 2),
+        ) {
+            Text(text = "—")
+            Text(
+                modifier = Modifier.wrapContentHeight(),
+                text = text,
+                fontSize = if (text.length <= 2) 48.sp else 40.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+                style =
+                    MaterialTheme.typography.displayLarge.copy(
+                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                    ),
+            )
+            Text(text = "+")
+        }
+        Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
+    }
+}
+
+private fun Int.formatAsDiff(): String? =
+    when {
+        this == 0 -> null
+        this > 0 -> "+$this"
+        else -> this.toString()
+    }

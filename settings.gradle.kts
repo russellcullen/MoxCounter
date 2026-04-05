@@ -32,4 +32,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "MoxCounter"
 
-include(":app")
+include(":app", ":shared")

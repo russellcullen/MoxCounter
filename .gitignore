@@ -9,9 +9,20 @@
 /.idea/assetWizardSettings.xml
 /.idea
 .DS_Store
-/build
+**/build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
 .kotlin
+
+# Xcode
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM

@@ -30,8 +30,9 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+        val gameStore = SharedPreferencesGameStore(this)
         setContent {
-            MoxCounterApp()
+            MoxCounterApp(gameStore = gameStore)
         }
     }
 }

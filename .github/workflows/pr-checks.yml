@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main] # Also saves the Gradle cache that pull requests start from.
+  workflow_dispatch: # A manual run builds the iOS app even if its files didn't change.
 
 permissions:
   contents: read
@@ -14,6 +15,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Finds which of the slower jobs a change needs. This is a job, not a `paths` filter on the
+  # workflow, because a required check passes if its job is skipped but waits forever if its
+  # whole workflow is.
+  changes:
+    name: Find what changed
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          # Pull requests check out a merge commit, whose first parent is the target branch.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          # If git can't compare the commits, this counts as a change, so the jobs still run.
+          changed() { if git diff --quiet "$BASE" HEAD -- "$@"; then echo false; else echo true; fi; }
+          build=(.github/workflows gradle gradlew gradle.properties '*.gradle.kts')
+          if [ "$MANUAL" = true ]; then
+            android=false
+            ios=true
+          else
+            android=$(changed "${build[@]}" app shared/src/commonMain shared/src/androidMain)
+            # Mac minutes are expensive, so this leaves out commonMain. The next job
+            # already checks that it compiles for iOS.
+            ios=$(changed "${build[@]}" iosApp shared/src/iosMain)
+          fi
+          echo "android=$android" | tee -a "$GITHUB_OUTPUT"
+          echo "ios=$ios" | tee -a "$GITHUB_OUTPUT"
+
   checks:
     name: Lint and shared tests
     runs-on: ubuntu-latest
@@ -41,6 +77,8 @@ jobs:
 
   ui-tests:
     name: Android UI tests
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -75,6 +113,8 @@ jobs:
 
   preview:
     name: Installable Android app
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -117,3 +157,27 @@ jobs:
         run: >
           gh pr comment "$PR" --edit-last --create-if-none --body
           "📱 [Download $APK]($URL) to try this pull request on Android. Built from $SHA. It installs next to the store version as Mox Preview. The link needs a GitHub login and lasts 14 days."
+
+  ios:
+    name: iOS app build
+    needs: changes
+    # Not repeated on main, to save Mac minutes.
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.ios != 'false' }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      # A simulator build needs no signing. The shared code only supports Apple silicon simulators.
+      - name: Build the app
+        run: >
+          xcodebuild build
+          -project iosApp/iosApp.xcodeproj
+          -scheme iosApp
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          ARCHS=arm64
+          CODE_SIGNING_ALLOWED=NO

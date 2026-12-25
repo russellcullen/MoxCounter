@@ -33,4 +33,4 @@ Run the first two before every pull request. Run the iOS compile too if you chan
 ## Pull requests
 
 - Keep each one small and independent, branched from `main`.
-- Say what you tested and what still needs a real device. The checks don't build or run the iOS app.
+- Say what you tested and what still needs a real device. The checks build the iOS app only when `iosApp`, `iosMain` or the build setup changes, and never run it.

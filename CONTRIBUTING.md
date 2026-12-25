@@ -17,9 +17,9 @@ For anything bigger than a small fix, please open an issue first so we can agree
 
 4. In the description, say what changed and why. Include a screenshot if the change is visible, and say which devices you tried it on.
 
-GitHub runs the same checks on every pull request, plus the Android tests on an emulator. It doesn't build or run the iOS app, so if your change affects iOS and you have a Mac, please try it there.
+GitHub runs the same checks on every pull request. It also runs the Android tests on an emulator if the change can affect the Android app, and builds the iOS app if its own files or the build setup change. It never runs the iOS app, so if your change affects iOS and you have a Mac, please try it there.
 
-The checks also build an installable Android app. For a pull request from a fork, download it from the workflow run's page.
+If the change can affect the Android app, the checks also build an installable copy. For a pull request from a fork, download it from the workflow run's page.
 
 ## License
 

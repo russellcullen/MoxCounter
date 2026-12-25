@@ -18,7 +18,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,10 +49,11 @@ fun ChooseLayoutDialog(
     onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
-    var playersSelected by remember { mutableIntStateOf(0) }
-    if (playersSelected.hasAlternateLayout()) {
-        AlternateLayoutSelection(
-            numPlayers = playersSelected,
+    // Set once a player count with more than one layout has been picked.
+    var layoutOptions by remember { mutableStateOf(emptyList<PlayerLayout>()) }
+    if (layoutOptions.isNotEmpty()) {
+        LayoutSelection(
+            options = layoutOptions,
             onDismissRequest = onDismissRequest,
             onLayoutSelect = { layout ->
                 onLayoutSelect(layout)
@@ -63,10 +64,11 @@ fun ChooseLayoutDialog(
         PlayerCountSelection(
             onDismissRequest = onDismissRequest,
             onCountSelected = { num ->
-                if (num.hasAlternateLayout()) {
-                    playersSelected = num
+                val options = PlayerLayout.forPlayerCount(num)
+                if (options.size > 1) {
+                    layoutOptions = options
                 } else {
-                    onLayoutSelect(PlayerLayout(num, false))
+                    onLayoutSelect(options.single())
                     onDismissRequest()
                 }
             },
@@ -90,7 +92,7 @@ private fun PlayerCountSelection(
                 Text(text = stringResource(Res.string.players_subtitle), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(ITEM_SPACING))
                 Grid(
-                    items = (PlayerLayout.PLAYERS_MIN..PlayerLayout.PLAYERS_MAX).toList(),
+                    items = PlayerLayout.playerCounts,
                     rowLength = 2,
                     gridSpacing = ITEM_SPACING * 2,
                 ) { num ->
@@ -124,16 +126,11 @@ private fun PlayerCountButton(
 }
 
 @Composable
-private fun AlternateLayoutSelection(
-    numPlayers: Int,
+private fun LayoutSelection(
+    options: List<PlayerLayout>,
     onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
-    val options =
-        listOf(
-            PlayerLayout(numPlayers = numPlayers, endcapLayout = false),
-            PlayerLayout(numPlayers = numPlayers, endcapLayout = true),
-        ).takeIf { numPlayers.hasAlternateLayout() }.orEmpty()
     Dialog(onDismissRequest = onDismissRequest) {
         ElevatedCard {
             Column(
@@ -163,11 +160,11 @@ private fun AlternateLayoutSelection(
     }
 }
 
-private fun Int.hasAlternateLayout(): Boolean = this > 2 && this % 2 == 0
-
 private fun PlayerLayout.toDrawable() =
-    when (numPlayers) {
-        4 -> if (endcapLayout) Res.drawable.layout_4_endcap else Res.drawable.layout_4
-        6 -> if (endcapLayout) Res.drawable.layout_6_endcap else Res.drawable.layout_6
-        else -> Res.drawable.layout
+    when (this) {
+        PlayerLayout.FOUR_SIDES -> Res.drawable.layout_4
+        PlayerLayout.FOUR_ENDS -> Res.drawable.layout_4_endcap
+        PlayerLayout.SIX_SIDES -> Res.drawable.layout_6
+        PlayerLayout.SIX_ENDS -> Res.drawable.layout_6_endcap
+        PlayerLayout.TWO, PlayerLayout.THREE, PlayerLayout.FIVE -> Res.drawable.layout
     }

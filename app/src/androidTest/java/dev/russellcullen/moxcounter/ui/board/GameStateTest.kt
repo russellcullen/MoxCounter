@@ -7,19 +7,19 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class GameStateTest {
     private fun makeState(
-        numPlayers: Int = 4,
+        layout: PlayerLayout = PlayerLayout.FOUR_ENDS,
         life: Int = 40,
         infoRowExpanded: Boolean = true,
     ): GameState =
         GameState(
-            defaultPlayers = numPlayers,
+            defaultLayout = layout,
             defaultLife = life,
             infoRowExpanded = infoRowExpanded,
         )
 
     @Test
     fun test_initial_player_count_matches_default() {
-        val state = makeState(numPlayers = 4)
+        val state = makeState()
 
         assert(state.players.size == 4) {
             "Expected 4 players, got ${state.players.size}"
@@ -85,7 +85,7 @@ class GameStateTest {
 
     @Test
     fun test_openDialog_heroDamage_stores_playerIdx() {
-        val state = makeState(numPlayers = 4)
+        val state = makeState()
 
         state.openDialog(GameDialog.HeroDamage(playerIdx = 2))
 
@@ -97,7 +97,7 @@ class GameStateTest {
 
     @Test
     fun test_updatePlayer_replaces_matching_player_by_id() {
-        val state = makeState(numPlayers = 4, life = 40)
+        val state = makeState(life = 40)
         val original = state.players.first()
         val updated = original.copy(life = 20)
 
@@ -111,7 +111,7 @@ class GameStateTest {
 
     @Test
     fun test_updatePlayer_does_not_affect_other_players() {
-        val state = makeState(numPlayers = 4, life = 40)
+        val state = makeState(life = 40)
         val target = state.players.first()
         val others = state.players.drop(1)
 
@@ -127,7 +127,7 @@ class GameStateTest {
 
     @Test
     fun test_reset_sets_all_player_life_to_new_value() {
-        val state = makeState(numPlayers = 4, life = 40)
+        val state = makeState(life = 40)
 
         state.reset(life = 20)
 
@@ -140,7 +140,7 @@ class GameStateTest {
 
     @Test
     fun test_reset_preserves_player_ids_and_colors() {
-        val state = makeState(numPlayers = 4, life = 40)
+        val state = makeState(life = 40)
         val before = state.players.map { it.id to it.color }
 
         state.reset(life = 20)
@@ -153,8 +153,8 @@ class GameStateTest {
 
     @Test
     fun test_changeLayout_updates_tileLayout() {
-        val state = makeState(numPlayers = 4)
-        val newLayout = PlayerLayout(numPlayers = 2, endcapLayout = false)
+        val state = makeState()
+        val newLayout = PlayerLayout.TWO
 
         state.changeLayout(newLayout)
 
@@ -165,9 +165,9 @@ class GameStateTest {
 
     @Test
     fun test_changeLayout_generates_new_player_list_with_correct_count() {
-        val state = makeState(numPlayers = 4)
+        val state = makeState()
 
-        state.changeLayout(PlayerLayout(numPlayers = 3))
+        state.changeLayout(PlayerLayout.THREE)
 
         assert(state.players.size == 3) {
             "Expected 3 players after layout change, got ${state.players.size}"
@@ -176,7 +176,7 @@ class GameStateTest {
 
     @Test
     fun test_all_players_have_unique_ids_on_creation() {
-        val state = makeState(numPlayers = 6)
+        val state = makeState(layout = PlayerLayout.SIX_ENDS)
 
         val ids = state.players.map { it.id }
         assert(ids.toSet().size == ids.size) {

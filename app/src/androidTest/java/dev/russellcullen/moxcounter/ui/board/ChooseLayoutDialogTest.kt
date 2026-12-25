@@ -140,7 +140,7 @@ class ChooseLayoutDialogTest {
             ChooseLayoutDialog(onDismissRequest = {}, onLayoutSelect = {})
         }
 
-        (PlayerLayout.PLAYERS_MIN..PlayerLayout.PLAYERS_MAX).forEach { count ->
+        PlayerLayout.playerCounts.forEach { count ->
             composeTestRule.onNodeWithText(count.toString()).assertIsDisplayed()
         }
     }

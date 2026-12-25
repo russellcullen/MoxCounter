@@ -49,45 +49,46 @@ internal fun <T> LayoutGrid(
                     .fillMaxSize()
                     .padding(GRID_UNIT / 2),
         ) {
-            var idx = 0
-            layout.toLayoutItems().iterator().forEach { item ->
-                when (item) {
-                    is LayoutItem.SinglePlayer -> {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .orient(if (item.flipped) PlayerOrientation.UP else PlayerOrientation.DOWN)
-                                    .weight(1f),
-                        ) {
-                            itemContent(items[idx++])
-                        }
+            val rows = layout.rows
+            // The info row sits in the center of the layout.
+            val infoRowIdx = (rows.size + 1) / 2
+            rows.forEachIndexed { rowIdx, row ->
+                if (rowIdx == infoRowIdx) {
+                    AnimatedVisibility(
+                        visible = infoRowExpanded,
+                        modifier =
+                            Modifier.onGloballyPositioned { coords ->
+                                val center = coords.boundsInParent().center
+                                if (center != Offset.Zero) {
+                                    infoCenter = center
+                                }
+                            },
+                    ) {
+                        infoRow()
                     }
+                }
 
-                    is LayoutItem.DoublePlayer -> {
+                val firstSeat = rows.take(rowIdx).sumOf { it.seats }
+                when (row) {
+                    SeatRow.TOP_END ->
+                        Box(Modifier.orient(PlayerOrientation.UP).weight(1f)) {
+                            itemContent(items[firstSeat])
+                        }
+
+                    SeatRow.SIDES ->
                         Row(Modifier.weight(2f)) {
-                            Box(modifier = Modifier.orient(PlayerOrientation.LEFT).weight(1f)) {
-                                itemContent(items[idx++])
+                            Box(Modifier.orient(PlayerOrientation.LEFT).weight(1f)) {
+                                itemContent(items[firstSeat])
                             }
-                            Box(modifier = Modifier.orient(PlayerOrientation.RIGHT).weight(1f)) {
-                                itemContent(items[idx++])
+                            Box(Modifier.orient(PlayerOrientation.RIGHT).weight(1f)) {
+                                itemContent(items[firstSeat + 1])
                             }
                         }
-                    }
 
-                    is LayoutItem.Info -> {
-                        AnimatedVisibility(
-                            visible = infoRowExpanded,
-                            modifier =
-                                Modifier.onGloballyPositioned { coords ->
-                                    val center = coords.boundsInParent().center
-                                    if (center != Offset.Zero) {
-                                        infoCenter = center
-                                    }
-                                },
-                        ) {
-                            infoRow()
+                    SeatRow.BOTTOM_END ->
+                        Box(Modifier.orient(PlayerOrientation.DOWN).weight(1f)) {
+                            itemContent(items[firstSeat])
                         }
-                    }
                 }
             }
         }
@@ -118,40 +119,6 @@ internal fun <T> LayoutGrid(
             infoButton()
         }
     }
-}
-
-private sealed class LayoutItem {
-    data object Info : LayoutItem()
-
-    data class SinglePlayer(
-        val flipped: Boolean,
-    ) : LayoutItem()
-
-    data object DoublePlayer : LayoutItem()
-}
-
-private fun PlayerLayout.toLayoutItems(): List<LayoutItem> {
-    // Use endcap layout for even number of players when requested, and always for 2 players.
-    val shouldEndcap = (endcapLayout && numPlayers % 2 == 0) || numPlayers == 2
-    var remaining = numPlayers
-    val layout = mutableListOf<LayoutItem>()
-    if (shouldEndcap) {
-        layout.add(LayoutItem.SinglePlayer(flipped = true))
-        remaining--
-    }
-    val pairs = remaining / 2
-    repeat(pairs) {
-        layout.add(LayoutItem.DoublePlayer)
-        remaining -= 2
-    }
-    if (remaining == 1) {
-        layout.add(LayoutItem.SinglePlayer(flipped = false))
-    }
-
-    // Insert info row in the center of layout
-    layout.add((layout.size + 1) / 2, LayoutItem.Info)
-
-    return layout
 }
 
 private fun Modifier.positionAt(offset: Offset) =

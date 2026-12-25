@@ -11,7 +11,7 @@ class GameBoardTest {
     @Test
     fun `resetting the game does not show a life change`() =
         runComposeUiTest {
-            val state = GameState(defaultPlayers = 4, defaultLife = 40, infoRowExpanded = false)
+            val state = GameState(defaultLayout = PlayerLayout.FOUR_ENDS, defaultLife = 40, infoRowExpanded = false)
             setContent { GameBoard(state = state) }
 
             runOnIdle { state.updatePlayer(state.players.first().copy(life = 20)) }

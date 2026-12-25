@@ -26,7 +26,7 @@ import kotlin.random.Random
 
 @Stable
 class GameState(
-    defaultPlayers: Int,
+    defaultLayout: PlayerLayout,
     defaultLife: Int,
     infoRowExpanded: Boolean,
 ) {
@@ -37,7 +37,7 @@ class GameState(
     var gameId: Int by mutableIntStateOf(0)
         private set
 
-    var tileLayout: PlayerLayout by mutableStateOf(PlayerLayout(defaultPlayers, true))
+    var tileLayout: PlayerLayout by mutableStateOf(defaultLayout)
         private set
 
     var players: List<PlayerTile> by mutableStateOf(generatePlayers(tileLayout.numPlayers))
@@ -126,7 +126,7 @@ class GameState(
     /** Flattens the game to a `[starting life, player count, endcap]` row, then one row per player. */
     private fun toRows(): List<List<Int>> =
         listOf(
-            listOf(life, tileLayout.numPlayers, if (tileLayout.endcapLayout) 1 else 0),
+            listOf(life, tileLayout.numPlayers, if (SeatRow.TOP_END in tileLayout.rows) 1 else 0),
         ) + players.map { it.toRow() }
 
     companion object {
@@ -160,12 +160,14 @@ class GameState(
             infoRowExpanded: Boolean,
         ): GameState {
             val (life, numPlayers, endcap) = rows.first()
+            val layouts = PlayerLayout.forPlayerCount(numPlayers)
             return GameState(
-                defaultPlayers = numPlayers,
+                defaultLayout =
+                    layouts.singleOrNull()
+                        ?: layouts.first { (SeatRow.TOP_END in it.rows) == (endcap == 1) },
                 defaultLife = life,
                 infoRowExpanded = infoRowExpanded,
             ).apply {
-                tileLayout = PlayerLayout(numPlayers, endcapLayout = endcap == 1)
                 players = rows.drop(1).map { it.toPlayerTile() }
             }
         }
@@ -174,7 +176,7 @@ class GameState(
             val game = first()
             val playerRows = drop(1)
             return game.size == 3 &&
-                game[1] in PlayerLayout.PLAYERS_MIN..PlayerLayout.PLAYERS_MAX &&
+                game[1] in PlayerLayout.playerCounts &&
                 playerRows.size == game[1] &&
                 // Three values, then pairs of commander damage.
                 playerRows.all { it.size >= 3 && it.size % 2 == 1 } &&
@@ -203,17 +205,17 @@ private fun List<Int>.toPlayerTile(): PlayerTile {
  */
 @Composable
 fun rememberGameState(
-    initNum: Int = 4,
+    initLayout: PlayerLayout = PlayerLayout.FOUR_ENDS,
     initLife: Int = 40,
     infoRowExpanded: Boolean = true,
     gameStore: GameStore? = null,
 ): GameState {
     val state =
-        rememberSaveable(initNum, initLife, infoRowExpanded, saver = GameState.Saver) {
+        rememberSaveable(initLayout, initLife, infoRowExpanded, saver = GameState.Saver) {
             gameStore?.load()?.let { GameState.decode(it, infoRowExpanded) }
                 ?: GameState(
                     defaultLife = initLife,
-                    defaultPlayers = initNum,
+                    defaultLayout = initLayout,
                     infoRowExpanded = infoRowExpanded,
                 )
         }

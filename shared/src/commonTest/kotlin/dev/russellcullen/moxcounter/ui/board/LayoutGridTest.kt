@@ -30,7 +30,7 @@ class LayoutGridTest {
             val tiles = mutableMapOf<Int, LayoutCoordinates>()
             setContent {
                 LayoutGrid(
-                    layout = PlayerLayout(numPlayers = 4),
+                    layout = PlayerLayout.FOUR_SIDES,
                     items = listOf(0, 1, 2, 3),
                     modifier = Modifier.requiredSize(size).onGloballyPositioned { board = it },
                 ) { idx ->

@@ -2,57 +2,29 @@ package dev.russellcullen.moxcounter.ui.board
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class PlayerLayoutTest {
     @Test
-    fun `default endcapLayout is false`() {
-        val layout = PlayerLayout(numPlayers = 4)
-
-        assertFalse(layout.endcapLayout)
+    fun `two to six players are supported`() {
+        assertEquals(listOf(2, 3, 4, 5, 6), PlayerLayout.playerCounts)
     }
 
     @Test
-    fun `endcapLayout is stored correctly when set to true`() {
-        val layout = PlayerLayout(numPlayers = 4, endcapLayout = true)
-
-        assertTrue(layout.endcapLayout)
+    fun `only four and six players have a choice of layout`() {
+        assertEquals(listOf(4, 6), PlayerLayout.playerCounts.filter { PlayerLayout.forPlayerCount(it).size > 1 })
     }
 
     @Test
-    fun `two layouts with same values are equal`() {
-        val a = PlayerLayout(numPlayers = 4, endcapLayout = true)
-        val b = PlayerLayout(numPlayers = 4, endcapLayout = true)
-
-        assertEquals(a, b)
+    fun `layout options have the requested number of players`() {
+        PlayerLayout.playerCounts.forEach { count ->
+            assertTrue(PlayerLayout.forPlayerCount(count).all { it.numPlayers == count })
+        }
     }
 
     @Test
-    fun `two layouts differ when numPlayers differs`() {
-        val a = PlayerLayout(numPlayers = 4)
-        val b = PlayerLayout(numPlayers = 6)
-
-        assertNotEquals(a, b)
-    }
-
-    @Test
-    fun `two layouts differ when endcapLayout differs`() {
-        val a = PlayerLayout(numPlayers = 4, endcapLayout = false)
-        val b = PlayerLayout(numPlayers = 4, endcapLayout = true)
-
-        assertNotEquals(a, b)
-    }
-
-    @Test
-    fun `copy produces independent instance with changed numPlayers`() {
-        val original = PlayerLayout(numPlayers = 4, endcapLayout = true)
-
-        val copy = original.copy(numPlayers = 6)
-
-        assertEquals(6, copy.numPlayers)
-        assertTrue(copy.endcapLayout)
-        assertEquals(4, original.numPlayers)
+    fun `unsupported player counts have no layouts`() {
+        assertEquals(emptyList(), PlayerLayout.forPlayerCount(1))
+        assertEquals(emptyList(), PlayerLayout.forPlayerCount(7))
     }
 }

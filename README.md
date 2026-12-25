@@ -30,7 +30,7 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 
 ### Current limitations
 
-- Games are not saved to disk. On Android, a game survives rotation, theme changes and the system closing the app in the background, but not swiping the app away. On iOS, it is lost whenever the app is closed.
+- On Android, a game survives rotation, theme changes and the system closing the app in the background, but swiping the app away ends it. On iOS, the game continues whenever you reopen the app.
 - The app does not apply the 21 commander damage rule. It shows the damage from each commander, and players make the call.
 
 ## Platform support
@@ -90,7 +90,7 @@ State goes down to composables as immutable values, and events come back up as c
 
 **Share the UI as well as the logic.** Most of a life counter is its interface: rotated tiles, custom gestures and animation. Sharing only the logic would have meant building the hard part twice. The cost is that the iOS app uses Material components instead of native iOS controls.
 
-**Use a plain state holder.** With one screen and no data layer, `GameState` is an ordinary class kept with `rememberSaveable`. There is no ViewModel, navigation library or dependency injection framework. Earlier Android-only versions used Hilt and Jetpack Navigation. The move to multiplatform dropped both: Hilt had nothing to inject, and the Navigation library in use had no iOS support. A small `Saver` lets the game survive Android recreating the activity.
+**Use a plain state holder.** With one screen and no data layer, `GameState` is an ordinary class kept with `rememberSaveable`. There is no ViewModel, navigation library or dependency injection framework. Earlier Android-only versions used Hilt and Jetpack Navigation. The move to multiplatform dropped both: Hilt had nothing to inject, and the Navigation library in use had no iOS support. A small `Saver` lets the game survive Android recreating the activity. Compose has no equivalent on iOS once the app closes, so the iOS app also writes the game to `NSUserDefaults` through the `GameStore` interface.
 
 **Derive life totals.** `PlayerTile` stores life and commander damage separately and calculates the displayed total from them. Correcting a commander damage entry therefore corrects the life total too, and the two can't drift apart.
 

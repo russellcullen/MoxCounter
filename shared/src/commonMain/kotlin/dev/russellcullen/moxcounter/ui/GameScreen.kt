@@ -20,11 +20,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import dev.russellcullen.moxcounter.ui.board.GameBoard
+import dev.russellcullen.moxcounter.ui.board.GameStore
 import dev.russellcullen.moxcounter.ui.board.rememberGameState
 
 @Composable
-fun GameScreen(modifier: Modifier = Modifier) {
-    val gameState = rememberGameState(infoRowExpanded = true)
+fun GameScreen(
+    modifier: Modifier = Modifier,
+    gameStore: GameStore? = null,
+) {
+    val gameState = rememberGameState(infoRowExpanded = true, gameStore = gameStore)
     GameBoard(
         modifier = modifier,
         state = gameState,

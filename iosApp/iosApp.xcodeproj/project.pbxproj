@@ -10,6 +10,7 @@
 		419B4EFA2C00000000000001 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 419B4EFA2C00000000000002 /* iOSApp.swift */; };
 		419B4EFA2C00000000000003 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 419B4EFA2C00000000000004 /* ContentView.swift */; };
 		DDD5BA592F81A8F200615DF3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DDD5BA582F81A8F200615DF3 /* Assets.xcassets */; };
+		419B4EFA2C00000000000018 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 419B4EFA2C00000000000017 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,6 +19,7 @@
 		419B4EFA2C00000000000007 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DDD5BA582F81A8F200615DF3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DDD5BA5A2F81AA6C00615DF3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		419B4EFA2C00000000000017 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,6 +48,7 @@
 				419B4EFA2C00000000000002 /* iOSApp.swift */,
 				419B4EFA2C00000000000004 /* ContentView.swift */,
 				DDD5BA582F81A8F200615DF3 /* Assets.xcassets */,
+				419B4EFA2C00000000000017 /* PrivacyInfo.xcprivacy */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -118,6 +121,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DDD5BA592F81A8F200615DF3 /* Assets.xcassets in Resources */,
+				419B4EFA2C00000000000018 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

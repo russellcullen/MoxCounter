@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +53,7 @@ fun HeroDamageDialog(
     ) {
         ElevatedCard(modifier = Modifier.fillMaxWidth(0.9f)) {
             Column(
-                modifier = Modifier.padding(GRID_UNIT),
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(GRID_UNIT),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(

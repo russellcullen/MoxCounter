@@ -4,14 +4,17 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandIn
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -24,11 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.toOffset
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
 @Composable
@@ -42,7 +47,7 @@ internal fun <T> LayoutGrid(
     itemContent: @Composable (T) -> Unit,
 ) {
     Box(modifier) {
-        var infoCenter by remember { mutableStateOf(Offset(0f, 0f)) }
+        var infoCenter by remember { mutableStateOf<Offset?>(null) }
         Column(
             modifier =
                 Modifier
@@ -54,17 +59,20 @@ internal fun <T> LayoutGrid(
             val infoRowIdx = (rows.size + 1) / 2
             rows.forEachIndexed { rowIdx, row ->
                 if (rowIdx == infoRowIdx) {
-                    AnimatedVisibility(
-                        visible = infoRowExpanded,
-                        modifier =
-                            Modifier.onGloballyPositioned { coords ->
-                                val center = coords.boundsInParent().center
-                                if (center != Offset.Zero) {
-                                    infoCenter = center
-                                }
-                            },
+                    // The box is placed even while the row is hidden, so the button can find its center.
+                    Box(
+                        Modifier.fillMaxWidth().onGloballyPositioned { coords ->
+                            infoCenter = coords.positionInParent() + coords.size.center.toOffset()
+                        },
                     ) {
-                        infoRow()
+                        // Named in full, as the enclosing column's version doesn't apply inside the box.
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = infoRowExpanded,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            infoRow()
+                        }
                     }
                 }
 
@@ -96,11 +104,11 @@ internal fun <T> LayoutGrid(
             }
         }
         AnimatedVisibility(
-            visible = !infoRowExpanded,
+            visible = !infoRowExpanded && infoCenter != null,
             modifier =
                 Modifier
                     .padding(GRID_UNIT / 2)
-                    .positionAt(infoCenter)
+                    .positionAt(infoCenter ?: Offset.Zero)
                     .background(MaterialTheme.colorScheme.background, CircleShape),
             enter =
                 fadeIn() +

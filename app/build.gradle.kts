@@ -56,6 +56,11 @@ android {
         jvmToolchain(21)
     }
 
+    lint {
+        // Lint has to run on at least the JVM version the project targets.
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+    }
+
     buildFeatures {
         compose = true
         aidl = false

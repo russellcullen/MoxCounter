@@ -1,6 +1,6 @@
 # MoxCounter
 
-[![Build Status](https://app.bitrise.io/app/c897bd7a-4846-4fb3-881c-b3c8f033fc78/status.svg?token=nJAxJmpTXb1WeVq83Zw_cw&branch=main)](https://app.bitrise.io/app/c897bd7a-4846-4fb3-881c-b3c8f033fc78)
+[![PR checks](https://github.com/russellcullen/MoxCounter/actions/workflows/pr-checks.yml/badge.svg?branch=main)](https://github.com/russellcullen/MoxCounter/actions/workflows/pr-checks.yml?query=branch%3Amain)
 
 A life counter for **Magic: The Gathering** on Android and iOS. Put one phone in the middle of the table and it tracks life and commander damage for 2–6 players.
 

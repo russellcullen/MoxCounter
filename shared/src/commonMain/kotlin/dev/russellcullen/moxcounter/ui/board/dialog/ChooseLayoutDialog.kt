@@ -22,13 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import dev.russellcullen.moxcounter.game.PlayerLayout
+import dev.russellcullen.moxcounter.game.SeatRow
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.layout
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_4
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_4_endcap
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_6
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_6_endcap
-import dev.russellcullen.moxcounter.shared.generated.resources.layout_selection_label
+import dev.russellcullen.moxcounter.shared.generated.resources.layout_ends_label
+import dev.russellcullen.moxcounter.shared.generated.resources.layout_sides_label
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_subtitle
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_title
 import dev.russellcullen.moxcounter.shared.generated.resources.players_subtitle
@@ -136,12 +138,14 @@ private fun LayoutSelection(
                             .clip(RoundedCornerShape(GRID_UNIT))
                             .clickable { onLayoutSelect(layout) },
                     painter = painterResource(layout.toDrawable()),
-                    contentDescription = stringResource(Res.string.layout_selection_label),
+                    contentDescription = stringResource(layout.toLabel()),
                 )
             }
         }
     }
 }
+
+private fun PlayerLayout.toLabel() = if (SeatRow.TOP_END in rows) Res.string.layout_ends_label else Res.string.layout_sides_label
 
 private fun PlayerLayout.toDrawable() =
     when (this) {

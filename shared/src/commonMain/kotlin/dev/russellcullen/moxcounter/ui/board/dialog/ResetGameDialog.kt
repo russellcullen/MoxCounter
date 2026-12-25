@@ -23,10 +23,10 @@ import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.reset_subtitle
 import dev.russellcullen.moxcounter.shared.generated.resources.reset_title
 import dev.russellcullen.moxcounter.ui.common.Grid
-import org.jetbrains.compose.resources.stringResource
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
+import org.jetbrains.compose.resources.stringResource
 
 private val defaultLifeOptions = listOf(20, 30, 40, 60)
 

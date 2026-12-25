@@ -37,12 +37,12 @@ import dev.russellcullen.moxcounter.shared.generated.resources.layout_title
 import dev.russellcullen.moxcounter.shared.generated.resources.players_subtitle
 import dev.russellcullen.moxcounter.shared.generated.resources.players_title
 import dev.russellcullen.moxcounter.ui.board.PlayerLayout
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import dev.russellcullen.moxcounter.ui.common.Grid
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ChooseLayoutDialog(

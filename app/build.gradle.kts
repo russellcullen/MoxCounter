@@ -88,8 +88,11 @@ dependencies {
 
     // Core Android dependencies
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+
+    // Not used directly, but they keep these libraries on newer versions. Without concurrent-futures,
+    // the Android test libraries get an older version than they need.
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.concurrent.futures)
 
     // Tooling
@@ -98,10 +101,6 @@ dependencies {
     // Instrumented tests
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-    // Local tests
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
 
     // Instrumented test runners
     androidTestImplementation(libs.androidx.test.core)

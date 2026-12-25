@@ -111,8 +111,8 @@ State goes down to composables as immutable values, and events come back up as c
 # Android UI tests (needs a device or emulator)
 ./gradlew :app:connectedDebugAndroidTest
 
-# Lint the Android module
-./gradlew :app:lintKotlin
+# Check formatting (use formatKotlin to fix it)
+./gradlew lintKotlin
 ```
 
 The shared tests include a few UI tests of the board, which run on the desktop JVM. The Android UI tests cover the dialogs and controls. Most of those use the robot pattern: classes in `app/src/androidTest/.../robot` know how to find and tap things, which keeps the tests focused on behavior.

@@ -16,22 +16,11 @@
 
 <resources>
     <string name="app_name">Mox Counter</string>
-    <string name="players_title">Players</string>
-    <string name="players_subtitle">Number of players:</string>
     <string name="layout_title">Layout</string>
-    <string name="layout_subtitle">Select a layout:</string>
-    <string name="dice_title">Roll Dice</string>
-    <string name="dice_subtitle">Choose a die:</string>
-    <string name="reset_title">Reset Game</string>
-    <string name="reset_subtitle">Starting life total:</string>
     <string name="roll_cta">Roll</string>
-    <string name="commander_dmg_title">Assign Damage</string>
     <string name="layout_selection_label">layout selection</string>
-    <string name="show_info_label">show settings</string>
     <string name="hide_info_label">hide settings</string>
     <string name="roll_dice_label">roll dice</string>
     <string name="reset_game_label">reset game</string>
     <string name="change_layout_label">change players</string>
-    <string name="select_die_label">select die</string>
-    <string name="commander_damage_label">commander damage</string>
 </resources>

@@ -45,11 +45,11 @@ import dev.russellcullen.moxcounter.shared.generated.resources.gem
 import dev.russellcullen.moxcounter.shared.generated.resources.roll_cta
 import dev.russellcullen.moxcounter.shared.generated.resources.select_die_label
 import dev.russellcullen.moxcounter.ui.common.Grid
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
 
 private val diceOptions = listOf(2, 4, 6, 8, 10, 12, 20)

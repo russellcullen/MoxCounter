@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.death
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
-import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.painterResource
 
 private const val HERO_DAMAGE_WIDTH_FRACTION = 0.25f
 
@@ -62,14 +62,20 @@ fun PlayerView(
 
     val bgColor =
         when {
-            isDead -> Color.Transparent
+            isDead -> {
+                Color.Transparent
+            }
+
             highlight -> {
                 MaterialTheme.colorScheme
                     .inverseSurface
                     .copy(alpha = 0.5f)
                     .compositeOver(player.color)
             }
-            else -> player.color
+
+            else -> {
+                player.color
+            }
         }
     Surface(
         modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),

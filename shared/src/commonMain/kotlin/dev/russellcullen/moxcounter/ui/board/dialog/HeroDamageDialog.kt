@@ -30,11 +30,11 @@ import dev.russellcullen.moxcounter.shared.generated.resources.add
 import dev.russellcullen.moxcounter.shared.generated.resources.commander_dmg_title
 import dev.russellcullen.moxcounter.shared.generated.resources.subtract
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HeroDamageDialog(

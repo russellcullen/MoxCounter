@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jmailen.gradle.kotlinter.tasks.ConfigurableKtLintTask
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -6,6 +7,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.kotlinter)
 }
 
 kotlin {
@@ -57,6 +59,16 @@ kotlin {
             api(libs.compose.components.resources)
         }
     }
+}
+
+kotlinter {
+    ktlintVersion = "2.0.0"
+}
+
+// Skip the code generated for Compose resources.
+tasks.withType<ConfigurableKtLintTask>().configureEach {
+    val buildDir = layout.buildDirectory.get().asFile
+    exclude { it.file.startsWith(buildDir) }
 }
 
 compose.resources {

@@ -70,12 +70,13 @@ internal fun <T> LayoutGrid(
 
                 val firstSeat = rows.take(rowIdx).sumOf { it.seats }
                 when (row) {
-                    SeatRow.TOP_END ->
+                    SeatRow.TOP_END -> {
                         Box(Modifier.orient(PlayerOrientation.UP).weight(1f)) {
                             itemContent(items[firstSeat])
                         }
+                    }
 
-                    SeatRow.SIDES ->
+                    SeatRow.SIDES -> {
                         Row(Modifier.weight(2f)) {
                             Box(Modifier.orient(PlayerOrientation.LEFT).weight(1f)) {
                                 itemContent(items[firstSeat])
@@ -84,11 +85,13 @@ internal fun <T> LayoutGrid(
                                 itemContent(items[firstSeat + 1])
                             }
                         }
+                    }
 
-                    SeatRow.BOTTOM_END ->
+                    SeatRow.BOTTOM_END -> {
                         Box(Modifier.orient(PlayerOrientation.DOWN).weight(1f)) {
                             itemContent(items[firstSeat])
                         }
+                    }
                 }
             }
         }

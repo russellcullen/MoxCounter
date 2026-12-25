@@ -75,22 +75,30 @@ private fun GameDialogSwitcher(
     playersById: Map<Int, PlayerTile>,
     onHeroDamageChange: (playerId: Int, fromId: Int, delta: Int) -> Unit,
 ) = when (dialog) {
-    is GameDialog.RollDice -> RollDiceDialog(onDialogDismiss)
-    is GameDialog.ChangeLayout ->
+    is GameDialog.RollDice -> {
+        RollDiceDialog(onDialogDismiss)
+    }
+
+    is GameDialog.ChangeLayout -> {
         ChooseLayoutDialog(
             onDismissRequest = onDialogDismiss,
             onLayoutSelect = onLayoutChange,
         )
-    is GameDialog.ResetGame ->
+    }
+
+    is GameDialog.ResetGame -> {
         ResetGameDialog(
             onDismissRequest = onDialogDismiss,
             onGameReset = onGameReset,
         )
-    is GameDialog.HeroDamage ->
+    }
+
+    is GameDialog.HeroDamage -> {
         HeroDamageDialog(
             onDismissRequest = onDialogDismiss,
             currentPlayer = playersById.getValue(dialog.playerId),
             players = playersById.values.toList(),
             onDamageChange = { fromId, delta -> onHeroDamageChange(dialog.playerId, fromId, delta) },
         )
+    }
 }

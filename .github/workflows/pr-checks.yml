@@ -1,0 +1,74 @@
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [main] # Also saves the Gradle cache that pull requests start from.
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Lint and shared tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic # The open source one. The default has its own terms of use.
+      - name: Check formatting, run lint and shared tests, compile for iOS
+        run: >
+          ./gradlew --continue
+          lintKotlin :app:lintDebug :shared:lint
+          :shared:jvmTest
+          :shared:compileKotlinIosArm64
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: check-reports
+          path: "*/build/reports"
+
+  ui-tests:
+    name: Android UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      # Build first, so the emulator isn't competing with the compiler.
+      - name: Build the app and its tests
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the tests
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36 # Matches the app's targetSdk.
+          target: aosp_atd # A lighter image made for automated tests.
+          arch: x86_64
+          script: ./gradlew :app:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ui-test-reports
+          path: app/build/reports

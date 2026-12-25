@@ -1,25 +1,31 @@
-@file:Suppress("DEPRECATION")
-
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
 kotlin {
     jvm()
 
-    androidTarget {
+    android {
+        namespace = "dev.russellcullen.moxcounter.shared"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 24
+        // Needed to package Compose resources into the Android artifact.
+        androidResources.enable = true
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
         }
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64(),
     ).forEach { iosTarget ->
@@ -36,11 +42,11 @@ kotlin {
             }
         }
         commonMain.dependencies {
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.ui)
-            api(compose.components.resources)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
+            api(libs.compose.components.resources)
         }
     }
 }
@@ -48,17 +54,4 @@ kotlin {
 compose.resources {
     publicResClass = true
     packageOfResClass = "dev.russellcullen.moxcounter.shared.generated.resources"
-}
-
-android {
-    namespace = "dev.russellcullen.moxcounter.shared"
-    compileSdk = 36
-    defaultConfig {
-        minSdk = 23
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-
 }

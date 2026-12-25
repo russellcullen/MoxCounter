@@ -37,7 +37,7 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 
 | Platform | Minimum version |
 |----------|-----------------|
-| Android  | 6.0 (API 23)    |
+| Android  | 7.0 (API 24)    |
 | iOS      | 16.0            |
 
 ## Getting started

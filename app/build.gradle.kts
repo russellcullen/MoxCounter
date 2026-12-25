@@ -16,18 +16,21 @@
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlinter)
     alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace = "dev.russellcullen.moxcounter"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "dev.russellcullen.moxcounter"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -72,7 +75,7 @@ android {
 }
 
 kotlinter {
-    ktlintVersion = "1.7.1"
+    ktlintVersion = "2.0.0"
 }
 
 dependencies {

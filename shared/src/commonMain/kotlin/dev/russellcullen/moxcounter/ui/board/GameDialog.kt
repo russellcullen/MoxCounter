@@ -16,6 +16,6 @@ sealed class GameDialog {
 
     @Immutable
     data class HeroDamage(
-        val playerIdx: Int,
+        val playerId: Int,
     ) : GameDialog()
 }

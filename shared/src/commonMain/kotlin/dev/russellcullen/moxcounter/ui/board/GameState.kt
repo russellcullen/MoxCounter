@@ -50,10 +50,14 @@ class GameState(
         private set
 
     private val animationMutex = MutatorMutex()
-    private val animatedIndex = Animatable(-1, Int.VectorConverter)
-    private val _highlightedIdx by animatedIndex.asState()
-    val highlightedIdx
-        get() = _highlightedIdx % players.size
+
+    // Counts up while the highlight moves from player to player. Negative when nothing is highlighted.
+    private val highlightAnimation = Animatable(-1, Int.VectorConverter)
+    private val highlightStep by highlightAnimation.asState()
+
+    /** The player currently highlighted by [animatePlayerHighlight], if any. */
+    val highlightedPlayerId: Int?
+        get() = if (highlightStep < 0) null else players[highlightStep % players.size].id
 
     fun updatePlayer(playerTile: PlayerTile) {
         players = players.update(playerTile)
@@ -102,7 +106,7 @@ class GameState(
             ),
         numCycles: Int = 6,
         endDelay: Long = 4000,
-    ) = animationMutex.mutateWith(animatedIndex) {
+    ) = animationMutex.mutateWith(highlightAnimation) {
         val target = (players.size * numCycles) + Random.nextInt(players.size)
         snapTo(Random.nextInt(players.size))
         animateTo(target, animationSpec)

@@ -2,6 +2,7 @@ package dev.russellcullen.moxcounter.ui.board
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import dev.russellcullen.moxcounter.ui.board.dialog.ChooseLayoutDialog
@@ -18,6 +19,7 @@ internal fun GameBoard(
     state: GameState = rememberGameState(),
 ) {
     val scope = rememberCoroutineScope()
+    val playersById = remember(state.players) { state.players.associateBy { it.id } }
     state.dialog?.let { dialog ->
         GameDialogSwitcher(
             dialog = dialog,
@@ -30,7 +32,7 @@ internal fun GameBoard(
                 state.reset(it)
                 scope.launch { state.animatePlayerHighlight() }
             },
-            players = state.players,
+            playersById = playersById,
             onPlayerUpdate = { state.updatePlayer(it) },
         )
     }
@@ -55,13 +57,10 @@ internal fun GameBoard(
         key(state.gameId) {
             PlayerView(
                 player = player,
-                playersById = state.players.associateBy { it.id },
-                highlight = state.players.indexOf(player) == state.highlightedIdx,
+                playersById = playersById,
+                highlight = player.id == state.highlightedPlayerId,
                 onPlayerChange = { state.updatePlayer(it) },
-                onAssignHeroDamage = {
-                    val idx = state.players.indexOf(player)
-                    state.openDialog(GameDialog.HeroDamage(idx))
-                },
+                onAssignHeroDamage = { state.openDialog(GameDialog.HeroDamage(player.id)) },
             )
         }
     }
@@ -73,7 +72,7 @@ private fun GameDialogSwitcher(
     onDialogDismiss: () -> Unit,
     onGameReset: (Int) -> Unit,
     onLayoutChange: (PlayerLayout) -> Unit,
-    players: List<PlayerTile>,
+    playersById: Map<Int, PlayerTile>,
     onPlayerUpdate: (PlayerTile) -> Unit,
 ) = when (dialog) {
     is GameDialog.RollDice -> RollDiceDialog(onDialogDismiss)
@@ -90,8 +89,8 @@ private fun GameDialogSwitcher(
     is GameDialog.HeroDamage ->
         HeroDamageDialog(
             onDismissRequest = onDialogDismiss,
-            currentPlayer = players[dialog.playerIdx],
-            players = players,
+            currentPlayer = playersById.getValue(dialog.playerId),
+            players = playersById.values.toList(),
             onPlayerUpdate = onPlayerUpdate,
         )
 }

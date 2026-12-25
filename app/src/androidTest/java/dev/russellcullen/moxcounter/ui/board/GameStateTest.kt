@@ -87,10 +87,10 @@ class GameStateTest {
     fun test_openDialog_heroDamage_stores_playerIdx() {
         val state = makeState()
 
-        state.openDialog(GameDialog.HeroDamage(playerIdx = 2))
+        state.openDialog(GameDialog.HeroDamage(playerId = 2))
 
         val dialog = state.dialog
-        assert(dialog is GameDialog.HeroDamage && dialog.playerIdx == 2) {
+        assert(dialog is GameDialog.HeroDamage && dialog.playerId == 2) {
             "Expected HeroDamage(2), but was $dialog"
         }
     }

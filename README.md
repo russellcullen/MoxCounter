@@ -50,6 +50,8 @@ You need JDK 21 and the Android SDK. Building for iOS also requires a Mac with X
 ./gradlew :app:installDebug
 ```
 
+To try a pull request without building it, use the download link in its comments. That build installs next to the store version as "Mox Preview".
+
 **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. An Xcode build phase calls Gradle to compile the shared framework, so there is no separate step. To run on a physical device, select your own development team under Signing & Capabilities.
 
 ## Architecture

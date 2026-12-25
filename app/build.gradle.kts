@@ -41,6 +41,16 @@ android {
         }
     }
 
+    signingConfigs {
+        // Not a secret. A fixed key lets each pull request's build install over the last one.
+        create("preview") {
+            storeFile = file("preview.keystore")
+            storePassword = "android"
+            keyAlias = "preview"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
@@ -49,6 +59,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // The release build with its own ID and name, so it installs next to the store version.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            signingConfig = signingConfigs.getByName("preview")
         }
     }
 

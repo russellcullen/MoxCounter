@@ -72,3 +72,48 @@ jobs:
         with:
           name: ui-test-reports
           path: app/build/reports
+
+  preview:
+    name: Installable Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write # To comment with the download link.
+    env:
+      APK: MoxCounter-${{ github.event_name == 'pull_request' && format('PR-{0}', github.event.number) || 'main' }}.apk
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      # Same code and shrinking as the release build, but signed so it can be installed.
+      - name: Build the app
+        run: |
+          ./gradlew :app:assemblePreview
+          mv app/build/outputs/apk/preview/app-preview.apk "$APK"
+      - uses: actions/upload-artifact@v7
+        id: upload
+        with:
+          path: ${{ env.APK }}
+          archive: false # Phones can open the APK directly, without unzipping it.
+          if-no-files-found: error
+          retention-days: 14
+      # Pull requests from forks can't comment. Their APK is on the workflow run's page.
+      - name: Link the app on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.number }}
+          URL: ${{ steps.upload.outputs.artifact-url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: >
+          gh pr comment "$PR" --edit-last --create-if-none --body
+          "📱 [Download $APK]($URL) to try this pull request on Android. Built from $SHA. It installs next to the store version as Mox Preview. The link needs a GitHub login and lasts 14 days."

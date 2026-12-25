@@ -14,10 +14,17 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.PointerInputModifierNode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import dev.russellcullen.moxcounter.shared.generated.resources.Res
+import dev.russellcullen.moxcounter.shared.generated.resources.gain_life_label
+import dev.russellcullen.moxcounter.shared.generated.resources.lose_life_label
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CounterButtonOverlay(
@@ -37,7 +44,7 @@ fun CounterButtonOverlay(
                         // pulseOnHold must precede clickable: it runs on PointerEventPass.Initial
                         // and consumes the up event after a hold, suppressing clickable.
                         .pulseOnHold { onValueChange(-changeOnHold) }
-                        .clickable { onValueChange(-changeOnClick) },
+                        .labeledButton(stringResource(Res.string.lose_life_label)) { onValueChange(-changeOnClick) },
             )
         }
         Box(
@@ -47,10 +54,16 @@ fun CounterButtonOverlay(
                     .fillMaxWidth(0.5f)
                     .align(Alignment.CenterEnd)
                     .pulseOnHold { onValueChange(changeOnHold) }
-                    .clickable { onValueChange(changeOnClick) },
+                    .labeledButton(stringResource(Res.string.gain_life_label)) { onValueChange(changeOnClick) },
         )
     }
 }
+
+/** Makes the area clickable, and names it for screen readers since it has no content of its own. */
+private fun Modifier.labeledButton(
+    label: String,
+    onClick: () -> Unit,
+) = clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }
 
 private fun Modifier.pulseOnHold(
     holdDelay: Long = 1000,

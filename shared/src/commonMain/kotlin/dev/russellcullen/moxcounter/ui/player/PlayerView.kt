@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -148,7 +149,8 @@ private fun LifeCounter(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(GRID_UNIT * 2),
         ) {
-            Text(text = "—")
+            // The tap areas already have labels, so screen readers can skip these signs.
+            Text(modifier = Modifier.clearAndSetSemantics {}, text = "—")
             Text(
                 modifier = Modifier.wrapContentHeight(),
                 text = text,
@@ -162,7 +164,7 @@ private fun LifeCounter(
                         shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
                     ),
             )
-            Text(text = "+")
+            Text(modifier = Modifier.clearAndSetSemantics {}, text = "+")
         }
         Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
     }

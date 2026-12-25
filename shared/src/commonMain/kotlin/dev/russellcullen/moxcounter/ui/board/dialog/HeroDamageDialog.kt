@@ -21,13 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.window.Dialog
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.add
+import dev.russellcullen.moxcounter.shared.generated.resources.add_damage_label
 import dev.russellcullen.moxcounter.shared.generated.resources.commander_dmg_title
+import dev.russellcullen.moxcounter.shared.generated.resources.remove_damage_label
 import dev.russellcullen.moxcounter.shared.generated.resources.subtract
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
@@ -103,7 +106,7 @@ private fun PlayerRow(
             )
             if (showNegative) {
                 Box(
-                    modifier = Modifier.fillMaxHeight().clickable { onNegativeClicked() },
+                    modifier = Modifier.fillMaxHeight().clickable(role = Role.Button) { onNegativeClicked() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -111,18 +114,18 @@ private fun PlayerRow(
                             Modifier
                                 .padding(1.5 * GRID_UNIT),
                         painter = painterResource(Res.drawable.subtract),
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.remove_damage_label),
                     )
                 }
             }
             Box(
-                modifier = Modifier.fillMaxHeight().clickable { onPositiveClicked() },
+                modifier = Modifier.fillMaxHeight().clickable(role = Role.Button) { onPositiveClicked() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     modifier = Modifier.padding(1.5 * GRID_UNIT),
                     painter = painterResource(Res.drawable.add),
-                    contentDescription = null,
+                    contentDescription = stringResource(Res.string.add_damage_label),
                 )
             }
         }

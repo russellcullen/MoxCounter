@@ -1,9 +1,7 @@
 package dev.russellcullen.moxcounter.ui.board.dialog
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
@@ -72,39 +70,33 @@ private fun DicePickerDialog(
     onDismissRequest: () -> Unit,
 ) {
     var selectedDie by remember { mutableIntStateOf(0) }
-    Dialog(onDismissRequest = onDismissRequest) {
-        ElevatedCard {
-            Column(
-                modifier = Modifier.padding(CONTENT_PADDING),
-                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(text = stringResource(Res.string.dice_title), style = MaterialTheme.typography.displaySmall)
-                Text(text = stringResource(Res.string.dice_subtitle), style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(ITEM_SPACING))
-                Grid(
-                    modifier = Modifier.selectableGroup(),
-                    items = diceOptions,
-                    rowLength = 3,
-                ) { sides ->
-                    DieRadioButton(
-                        sides = sides,
-                        selected = selectedDie == sides,
-                        onDieSelect = { selectedDie = sides },
-                    )
-                }
-                Spacer(Modifier.height(ITEM_SPACING * 2))
-                Button(
-                    modifier = Modifier.widthIn(min = GRID_UNIT * 20),
-                    onClick = { onRollResult(Random.nextInt(1, selectedDie + 1)) },
-                    enabled = diceOptions.contains(selectedDie),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.roll_cta),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                }
-            }
+    DialogCard(
+        title = stringResource(Res.string.dice_title),
+        subtitle = stringResource(Res.string.dice_subtitle),
+        onDismissRequest = onDismissRequest,
+    ) {
+        Spacer(Modifier.height(ITEM_SPACING))
+        Grid(
+            modifier = Modifier.selectableGroup(),
+            items = diceOptions,
+            rowLength = 3,
+        ) { sides ->
+            DieRadioButton(
+                sides = sides,
+                selected = selectedDie == sides,
+                onDieSelect = { selectedDie = sides },
+            )
+        }
+        Spacer(Modifier.height(ITEM_SPACING * 2))
+        Button(
+            modifier = Modifier.widthIn(min = GRID_UNIT * 20),
+            onClick = { onRollResult(Random.nextInt(1, selectedDie + 1)) },
+            enabled = diceOptions.contains(selectedDie),
+        ) {
+            Text(
+                text = stringResource(Res.string.roll_cta),
+                style = MaterialTheme.typography.titleLarge,
+            )
         }
     }
 }

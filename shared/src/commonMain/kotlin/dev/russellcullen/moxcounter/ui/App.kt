@@ -11,7 +11,7 @@ import dev.russellcullen.moxcounter.ui.theme.MoxCounterTheme
 
 @Composable
 fun MoxCounterApp(gameStore: GameStore? = null) {
-    MoxCounterTheme(darkTheme = true) {
+    MoxCounterTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,

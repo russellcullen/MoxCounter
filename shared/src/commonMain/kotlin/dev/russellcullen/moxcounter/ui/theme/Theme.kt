@@ -16,31 +16,15 @@
 
 package dev.russellcullen.moxcounter.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-private val DarkColorScheme = darkColorScheme()
-
-private val LightColorScheme = lightColorScheme()
-
+/** The app is always dark, whatever the system setting. */
 @Composable
-fun MoxCounterTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit,
-) {
-    val colorScheme =
-        if (dynamicColor) {
-            dynamicColorScheme(darkTheme) ?: if (darkTheme) DarkColorScheme else LightColorScheme
-        } else {
-            if (darkTheme) DarkColorScheme else LightColorScheme
-        }
-
+fun MoxCounterTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = dynamicDarkColorScheme() ?: darkColorScheme(),
         typography = Typography,
         content = content,
     )

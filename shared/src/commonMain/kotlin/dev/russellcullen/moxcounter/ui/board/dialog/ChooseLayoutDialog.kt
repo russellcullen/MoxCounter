@@ -3,15 +3,12 @@ package dev.russellcullen.moxcounter.ui.board.dialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -24,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.window.Dialog
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.layout
 import dev.russellcullen.moxcounter.shared.generated.resources.layout_4
@@ -38,7 +34,6 @@ import dev.russellcullen.moxcounter.shared.generated.resources.players_subtitle
 import dev.russellcullen.moxcounter.shared.generated.resources.players_title
 import dev.russellcullen.moxcounter.ui.board.PlayerLayout
 import dev.russellcullen.moxcounter.ui.common.Grid
-import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 import org.jetbrains.compose.resources.painterResource
@@ -81,27 +76,21 @@ private fun PlayerCountSelection(
     onDismissRequest: () -> Unit,
     onCountSelected: (Int) -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismissRequest) {
-        ElevatedCard {
-            Column(
-                modifier = Modifier.padding(CONTENT_PADDING),
-                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(text = stringResource(Res.string.players_title), style = MaterialTheme.typography.displaySmall)
-                Text(text = stringResource(Res.string.players_subtitle), style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(ITEM_SPACING))
-                Grid(
-                    items = PlayerLayout.playerCounts,
-                    rowLength = 2,
-                    gridSpacing = ITEM_SPACING * 2,
-                ) { num ->
-                    PlayerCountButton(
-                        numPlayers = num,
-                        onClick = { onCountSelected(num) },
-                    )
-                }
-            }
+    DialogCard(
+        title = stringResource(Res.string.players_title),
+        subtitle = stringResource(Res.string.players_subtitle),
+        onDismissRequest = onDismissRequest,
+    ) {
+        Spacer(Modifier.height(ITEM_SPACING))
+        Grid(
+            items = PlayerLayout.playerCounts,
+            rowLength = 2,
+            gridSpacing = ITEM_SPACING * 2,
+        ) { num ->
+            PlayerCountButton(
+                numPlayers = num,
+                onClick = { onCountSelected(num) },
+            )
         }
     }
 }
@@ -131,30 +120,24 @@ private fun LayoutSelection(
     onDismissRequest: () -> Unit,
     onLayoutSelect: (PlayerLayout) -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismissRequest) {
-        ElevatedCard {
-            Column(
-                modifier = Modifier.padding(CONTENT_PADDING),
-                verticalArrangement = Arrangement.spacedBy(ITEM_SPACING),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(text = stringResource(Res.string.layout_title), style = MaterialTheme.typography.displaySmall)
-                Text(text = stringResource(Res.string.layout_subtitle), style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(GRID_UNIT))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING),
-                ) {
-                    options.forEach { layout ->
-                        Icon(
-                            modifier =
-                                Modifier
-                                    .clip(RoundedCornerShape(GRID_UNIT))
-                                    .clickable { onLayoutSelect(layout) },
-                            painter = painterResource(layout.toDrawable()),
-                            contentDescription = stringResource(Res.string.layout_selection_label),
-                        )
-                    }
-                }
+    DialogCard(
+        title = stringResource(Res.string.layout_title),
+        subtitle = stringResource(Res.string.layout_subtitle),
+        onDismissRequest = onDismissRequest,
+    ) {
+        Spacer(Modifier.height(GRID_UNIT))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING),
+        ) {
+            options.forEach { layout ->
+                Icon(
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(GRID_UNIT))
+                            .clickable { onLayoutSelect(layout) },
+                    painter = painterResource(layout.toDrawable()),
+                    contentDescription = stringResource(Res.string.layout_selection_label),
+                )
             }
         }
     }

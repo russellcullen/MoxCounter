@@ -40,6 +40,13 @@ kotlin {
         named("commonTest") {
             dependencies {
                 implementation(libs.kotlin.test)
+                implementation(libs.compose.ui.test)
+            }
+        }
+        named("jvmTest") {
+            dependencies {
+                // The common UI tests need a desktop runtime to run on the JVM.
+                implementation(compose.desktop.currentOs)
             }
         }
         commonMain.dependencies {

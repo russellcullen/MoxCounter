@@ -30,7 +30,7 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 
 ### Current limitations
 
-- Games are held in memory only. If the system closes or recreates the app, the game is lost.
+- Games are not saved to disk. On Android, a game survives rotation, theme changes and the system closing the app in the background, but not swiping the app away. On iOS, it is lost whenever the app is closed.
 - The app does not apply the 21 commander damage rule. It shows the damage from each commander, and players make the call.
 
 ## Platform support
@@ -74,7 +74,7 @@ flowchart TD
 |------|----------|
 | `shared/src/commonMain` | All UI, game state, theme, icons and strings |
 | `shared/src/{android,ios,jvm}Main` | Platform-specific implementations |
-| `shared/src/commonTest` | Unit tests for the shared models |
+| `shared/src/commonTest` | Shared tests for the models and board |
 | `app` | Android host app and instrumented UI tests |
 | `iosApp` | iOS host app and Xcode project |
 
@@ -90,7 +90,7 @@ State goes down to composables as immutable values, and events come back up as c
 
 **Share the UI as well as the logic.** Most of a life counter is its interface: rotated tiles, custom gestures and animation. Sharing only the logic would have meant building the hard part twice. The cost is that the iOS app uses Material components instead of native iOS controls.
 
-**Use a plain state holder.** With one screen and no data layer, `GameState` is an ordinary class kept with `remember`. There is no ViewModel, navigation library or dependency injection framework. Earlier Android-only versions used Hilt and Jetpack Navigation. The move to multiplatform dropped both: Hilt had nothing to inject, and the Navigation library in use had no iOS support. The trade-off is that state doesn't survive Android recreating the activity.
+**Use a plain state holder.** With one screen and no data layer, `GameState` is an ordinary class kept with `rememberSaveable`. There is no ViewModel, navigation library or dependency injection framework. Earlier Android-only versions used Hilt and Jetpack Navigation. The move to multiplatform dropped both: Hilt had nothing to inject, and the Navigation library in use had no iOS support. A small `Saver` lets the game survive Android recreating the activity.
 
 **Derive life totals.** `PlayerTile` stores life and commander damage separately and calculates the displayed total from them. Correcting a commander damage entry therefore corrects the life total too, and the two can't drift apart.
 
@@ -105,7 +105,7 @@ State goes down to composables as immutable values, and events come back up as c
 ## Testing
 
 ```bash
-# Shared unit tests (no device needed)
+# Shared tests (no device needed)
 ./gradlew :shared:jvmTest
 
 # Android UI tests (needs a device or emulator)
@@ -115,7 +115,7 @@ State goes down to composables as immutable values, and events come back up as c
 ./gradlew :app:lintKotlin
 ```
 
-The UI tests cover the shared composables and `GameState`, and they run on Android only. Most use the robot pattern: classes in `app/src/androidTest/.../robot` know how to find and tap things, which keeps the tests focused on behavior.
+The shared tests include a few UI tests of the board, which run on the desktop JVM. The Android UI tests cover the dialogs, controls and `GameState`. Most of those use the robot pattern: classes in `app/src/androidTest/.../robot` know how to find and tap things, which keeps the tests focused on behavior.
 
 ## Disclaimer
 

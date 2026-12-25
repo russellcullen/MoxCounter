@@ -1,6 +1,7 @@
 package dev.russellcullen.moxcounter.ui.board
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import dev.russellcullen.moxcounter.ui.board.dialog.ChooseLayoutDialog
@@ -50,16 +51,19 @@ internal fun GameBoard(
             )
         },
     ) { player ->
-        PlayerView(
-            player = player,
-            playersById = state.players.associateBy { it.id },
-            highlight = state.players.indexOf(player) == state.highlightedIdx,
-            onPlayerChange = { state.updatePlayer(it) },
-            onAssignHeroDamage = {
-                val idx = state.players.indexOf(player)
-                state.openDialog(GameDialog.HeroDamage(idx))
-            },
-        )
+        // Start each game with fresh tiles, so the recent life change doesn't carry over.
+        key(state.gameId) {
+            PlayerView(
+                player = player,
+                playersById = state.players.associateBy { it.id },
+                highlight = state.players.indexOf(player) == state.highlightedIdx,
+                onPlayerChange = { state.updatePlayer(it) },
+                onAssignHeroDamage = {
+                    val idx = state.players.indexOf(player)
+                    state.openDialog(GameDialog.HeroDamage(idx))
+                },
+            )
+        }
     }
 }
 

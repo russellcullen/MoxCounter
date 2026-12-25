@@ -9,9 +9,14 @@ import androidx.compose.foundation.MutatorMutex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 import kotlinx.coroutines.delay
@@ -24,6 +29,10 @@ class GameState(
     infoRowExpanded: Boolean,
 ) {
     private var life = defaultLife
+
+    /** Identifies the current game. Changes whenever a new game starts. */
+    var gameId: Int by mutableIntStateOf(0)
+        private set
 
     var tileLayout: PlayerLayout by mutableStateOf(PlayerLayout(defaultPlayers, true))
         private set
@@ -49,6 +58,7 @@ class GameState(
 
     fun reset(life: Int) {
         this.life = life
+        gameId++
         players =
             players.map {
                 PlayerTile(
@@ -61,6 +71,7 @@ class GameState(
 
     fun changeLayout(layout: PlayerLayout) {
         tileLayout = layout
+        gameId++
         players = generatePlayers(layout.numPlayers)
     }
 
@@ -105,6 +116,46 @@ class GameState(
             }
 
     private fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }
+
+    companion object {
+        /**
+         * Saves the game itself: starting life, layout and players. An open dialog, the info row
+         * and a running highlight are not saved, so a restored game shows just the board.
+         */
+        val Saver: Saver<GameState, Any> =
+            listSaver(
+                save = { state ->
+                    listOf(
+                        listOf(state.life, state.tileLayout.numPlayers, if (state.tileLayout.endcapLayout) 1 else 0),
+                    ) + state.players.map { it.toSaveable() }
+                },
+                restore = { saved ->
+                    val (life, numPlayers, endcap) = saved.first()
+                    GameState(
+                        defaultPlayers = numPlayers,
+                        defaultLife = life,
+                        infoRowExpanded = false,
+                    ).apply {
+                        tileLayout = PlayerLayout(numPlayers, endcapLayout = endcap == 1)
+                        players = saved.drop(1).map { it.toPlayerTile() }
+                    }
+                },
+            )
+    }
+}
+
+/** Flattens a tile to `[id, life, color, (other player id, damage)...]`. */
+private fun PlayerTile.toSaveable(): List<Int> =
+    listOf(id, life, color.toArgb()) + heroDamageMap.flatMap { (otherId, damage) -> listOf(otherId, damage) }
+
+private fun List<Int>.toPlayerTile(): PlayerTile {
+    val (id, life, color) = this
+    return PlayerTile(
+        id = id,
+        life = life,
+        color = Color(color),
+        heroDamageMap = drop(3).chunked(2).associate { (otherId, damage) -> otherId to damage },
+    )
 }
 
 @Composable
@@ -113,7 +164,7 @@ fun rememberGameState(
     initLife: Int = 40,
     infoRowExpanded: Boolean = true,
 ): GameState =
-    remember(initNum, initLife, infoRowExpanded) {
+    rememberSaveable(initNum, initLife, infoRowExpanded, saver = GameState.Saver) {
         GameState(
             defaultLife = initLife,
             defaultPlayers = initNum,

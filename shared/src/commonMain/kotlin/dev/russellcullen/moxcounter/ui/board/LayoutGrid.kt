@@ -198,14 +198,12 @@ private fun Modifier.orient(orientation: PlayerOrientation) =
                 constraints
             }
         val placeable = measurable.measure(const)
-        layout(const.maxWidth, const.maxHeight) {
-            val y =
-                if (orientation.isFacingSide) {
-                    placeable.width / 2 - placeable.height / 2
-                } else {
-                    0
-                }
-            placeable.placeWithLayer(0, y) {
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            // The layer rotates around the placeable's center, so centering the unrotated
+            // placeable makes the rotated one line up with these bounds.
+            val x = (constraints.maxWidth - placeable.width) / 2
+            val y = (constraints.maxHeight - placeable.height) / 2
+            placeable.placeWithLayer(x, y) {
                 rotationZ = orientation.rotation
             }
         }

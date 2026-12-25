@@ -34,22 +34,23 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import dev.russellcullen.moxcounter.game.Player
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.death
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 
-private const val HERO_DAMAGE_WIDTH_FRACTION = 0.25f
+private const val COMMANDER_DAMAGE_WIDTH_FRACTION = 0.25f
 
 @Composable
 fun PlayerView(
     modifier: Modifier = Modifier,
     highlight: Boolean = false,
-    player: PlayerTile,
-    playersById: Map<Int, PlayerTile>,
+    player: Player,
+    playersById: Map<Int, Player>,
     onLifeChange: (delta: Int) -> Unit,
-    onAssignHeroDamage: () -> Unit = {},
+    onAssignCommanderDamage: () -> Unit = {},
 ) {
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
@@ -92,14 +93,14 @@ fun PlayerView(
             LifeCounter(diff = diff, text = value.toString())
         }
         Row(modifier = Modifier.fillMaxSize()) {
-            HeroDamageView(
-                modifier = Modifier.fillMaxWidth(HERO_DAMAGE_WIDTH_FRACTION),
+            CommanderDamageView(
+                modifier = Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION),
                 totalPlayers = playersById.size,
-                heroDamageColorMap =
-                    player.heroDamageMap.mapKeys { (k) ->
+                damageByColor =
+                    player.commanderDamage.mapKeys { (k) ->
                         playersById[k]?.color ?: Color.Transparent
                     },
-                onAssignHeroDamage = onAssignHeroDamage,
+                onAssignCommanderDamage = onAssignCommanderDamage,
             )
         }
         if (isDead) {

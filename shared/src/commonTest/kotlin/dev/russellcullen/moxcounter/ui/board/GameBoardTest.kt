@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
+import dev.russellcullen.moxcounter.game.Game
+import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue

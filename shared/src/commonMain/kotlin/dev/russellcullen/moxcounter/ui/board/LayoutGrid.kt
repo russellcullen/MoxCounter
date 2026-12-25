@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toOffset
+import dev.russellcullen.moxcounter.game.PlayerLayout
+import dev.russellcullen.moxcounter.game.SeatRow
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 
 @Composable

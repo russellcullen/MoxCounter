@@ -1,41 +1,39 @@
-package dev.russellcullen.moxcounter.ui.board
+package dev.russellcullen.moxcounter.game
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import dev.russellcullen.moxcounter.ui.player.PlayerTile
-import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 
 /** A game in progress. Every change returns an updated copy, so the rules can be tested without UI. */
 @Immutable
 data class Game(
     val startingLife: Int,
     val layout: PlayerLayout,
-    val players: List<PlayerTile>,
+    val players: List<Player>,
 ) {
     /** Starts a new game with the same players. */
     fun restart(startingLife: Int): Game =
         copy(
             startingLife = startingLife,
-            players = players.map { PlayerTile(id = it.id, life = startingLife, color = it.color) },
+            players = players.map { Player(id = it.id, life = startingLife, color = it.color) },
         )
 
-    /** Changes a player's life. See [PlayerTile.changeLife]. */
+    /** Changes a player's life. See [Player.changeLife]. */
     fun changeLife(
         playerId: Int,
         delta: Int,
     ): Game = updatePlayer(playerId) { it.changeLife(delta) }
 
-    /** Changes the commander damage a player has taken. See [PlayerTile.changeHeroDamage]. */
-    fun changeHeroDamage(
+    /** Changes the commander damage a player has taken. See [Player.changeCommanderDamage]. */
+    fun changeCommanderDamage(
         playerId: Int,
         fromId: Int,
         delta: Int,
-    ): Game = updatePlayer(playerId) { it.changeHeroDamage(fromId, delta) }
+    ): Game = updatePlayer(playerId) { it.changeCommanderDamage(fromId, delta) }
 
     private fun updatePlayer(
         playerId: Int,
-        update: (PlayerTile) -> PlayerTile,
+        update: (Player) -> Player,
     ): Game = copy(players = players.map { if (it.id == playerId) update(it) else it })
 
     /**
@@ -63,7 +61,7 @@ data class Game(
                     PlayerColors
                         .shuffled()
                         .take(layout.numPlayers)
-                        .mapIndexed { idx, color -> PlayerTile(id = idx, life = startingLife, color = color) },
+                        .mapIndexed { idx, color -> Player(id = idx, life = startingLife, color = color) },
             )
 
         /** Reads a game from [encode], or returns null if [text] isn't a valid game. */
@@ -73,25 +71,25 @@ data class Game(
             if (header.size != 2) return null
             val startingLife = header[0].toIntOrNull() ?: return null
             val layout = PlayerLayout.entries.find { it.name == header[1] } ?: return null
-            val players = rows.drop(1).map { it.toPlayerTile() ?: return null }
+            val players = rows.drop(1).map { it.toPlayer() ?: return null }
             if (players.map { it.id } != List(layout.numPlayers) { it }) return null
             return Game(startingLife, layout, players)
         }
     }
 }
 
-private fun PlayerTile.toRow(): List<Int> =
-    listOf(id, life, color.toArgb()) + heroDamageMap.flatMap { (fromId, damage) -> listOf(fromId, damage) }
+private fun Player.toRow(): List<Int> =
+    listOf(id, life, color.toArgb()) + commanderDamage.flatMap { (fromId, damage) -> listOf(fromId, damage) }
 
-private fun List<String>.toPlayerTile(): PlayerTile? {
+private fun List<String>.toPlayer(): Player? {
     val values = map { it.toIntOrNull() ?: return null }
     // Three values, then pairs of commander damage.
     if (values.size < 3 || values.size % 2 == 0) return null
     val (id, life, color) = values
-    return PlayerTile(
+    return Player(
         id = id,
         life = life,
         color = Color(color),
-        heroDamageMap = values.drop(3).chunked(2).associate { (fromId, damage) -> fromId to damage },
+        commanderDamage = values.drop(3).chunked(2).associate { (fromId, damage) -> fromId to damage },
     )
 }

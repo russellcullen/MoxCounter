@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.board
+package dev.russellcullen.moxcounter.game
 
 /**
  * The ways players can be seated around the board.

@@ -15,7 +15,7 @@ sealed class GameDialog {
     data object RollDice : GameDialog()
 
     @Immutable
-    data class HeroDamage(
+    data class CommanderDamage(
         val playerId: Int,
     ) : GameDialog()
 }

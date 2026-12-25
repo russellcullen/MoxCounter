@@ -1,5 +1,7 @@
 package dev.russellcullen.moxcounter.ui.board
 
+import dev.russellcullen.moxcounter.game.Game
+import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,8 +33,8 @@ class GameStateTest {
         val state = makeState()
         assertNull(state.dialog)
 
-        state.openDialog(GameDialog.HeroDamage(playerId = 2))
-        assertEquals(GameDialog.HeroDamage(playerId = 2), state.dialog)
+        state.openDialog(GameDialog.CommanderDamage(playerId = 2))
+        assertEquals(GameDialog.CommanderDamage(playerId = 2), state.dialog)
 
         state.closeDialog()
         assertNull(state.dialog)
@@ -44,7 +46,7 @@ class GameStateTest {
 
         state.changeLife(playerId = 0, delta = -1)
         state.changeLife(playerId = 0, delta = -1)
-        state.changeHeroDamage(playerId = 0, fromId = 1, delta = 3)
+        state.changeCommanderDamage(playerId = 0, fromId = 1, delta = 3)
 
         assertEquals(listOf(35, 40, 40, 40), state.players.map { it.totalLife })
     }

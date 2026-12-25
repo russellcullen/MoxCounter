@@ -1,6 +1,6 @@
 package dev.russellcullen.moxcounter
 
-import dev.russellcullen.moxcounter.ui.board.GameStore
+import dev.russellcullen.moxcounter.game.GameStore
 import platform.Foundation.NSUserDefaults
 
 /** Compose only keeps saved state in memory on iOS, so the game is stored in the user defaults. */

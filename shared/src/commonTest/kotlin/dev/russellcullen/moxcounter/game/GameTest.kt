@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.board
+package dev.russellcullen.moxcounter.game
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +21,7 @@ class GameTest {
 
     @Test
     fun `changes only affect the given player`() {
-        val changed = game.changeLife(playerId = 1, delta = -5).changeHeroDamage(playerId = 2, fromId = 0, delta = 3)
+        val changed = game.changeLife(playerId = 1, delta = -5).changeCommanderDamage(playerId = 2, fromId = 0, delta = 3)
 
         assertEquals(listOf(40, 35, 37, 40), changed.players.map { it.totalLife })
     }
@@ -31,7 +31,7 @@ class GameTest {
         val restarted =
             game
                 .changeLife(playerId = 1, delta = -5)
-                .changeHeroDamage(playerId = 2, fromId = 0, delta = 3)
+                .changeCommanderDamage(playerId = 2, fromId = 0, delta = 3)
                 .restart(startingLife = 20)
 
         assertEquals(20, restarted.startingLife)

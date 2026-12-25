@@ -1,7 +1,7 @@
 package dev.russellcullen.moxcounter
 
 import android.content.Context
-import dev.russellcullen.moxcounter.ui.board.GameStore
+import dev.russellcullen.moxcounter.game.GameStore
 
 /** Android discards saved state when the app is swiped away, so the game is stored in shared preferences. */
 class SharedPreferencesGameStore(

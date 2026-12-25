@@ -16,7 +16,10 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import dev.russellcullen.moxcounter.ui.player.PlayerTile
+import dev.russellcullen.moxcounter.game.Game
+import dev.russellcullen.moxcounter.game.GameStore
+import dev.russellcullen.moxcounter.game.Player
+import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -35,7 +38,7 @@ class GameState(
     val tileLayout: PlayerLayout
         get() = game.layout
 
-    val players: List<PlayerTile>
+    val players: List<Player>
         get() = game.players
 
     var dialog: GameDialog? by mutableStateOf(null)
@@ -61,12 +64,12 @@ class GameState(
         game = game.changeLife(playerId, delta)
     }
 
-    fun changeHeroDamage(
+    fun changeCommanderDamage(
         playerId: Int,
         fromId: Int,
         delta: Int,
     ) {
-        game = game.changeHeroDamage(playerId, fromId, delta)
+        game = game.changeCommanderDamage(playerId, fromId, delta)
     }
 
     fun reset(startingLife: Int) = startGame(game.restart(startingLife))

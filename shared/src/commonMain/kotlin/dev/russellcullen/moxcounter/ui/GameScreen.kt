@@ -19,8 +19,8 @@ package dev.russellcullen.moxcounter.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import dev.russellcullen.moxcounter.game.GameStore
 import dev.russellcullen.moxcounter.ui.board.GameBoard
-import dev.russellcullen.moxcounter.ui.board.GameStore
 import dev.russellcullen.moxcounter.ui.board.rememberGameState
 
 @Composable

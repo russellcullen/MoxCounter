@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.board
+package dev.russellcullen.moxcounter.game
 
 /** Keeps the current game between launches. */
 interface GameStore {

@@ -28,13 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.window.Dialog
+import dev.russellcullen.moxcounter.game.Player
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.add
 import dev.russellcullen.moxcounter.shared.generated.resources.add_damage_label
 import dev.russellcullen.moxcounter.shared.generated.resources.commander_dmg_title
 import dev.russellcullen.moxcounter.shared.generated.resources.remove_damage_label
 import dev.russellcullen.moxcounter.shared.generated.resources.subtract
-import dev.russellcullen.moxcounter.ui.player.PlayerTile
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
@@ -42,10 +42,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HeroDamageDialog(
+fun CommanderDamageDialog(
     onDismissRequest: () -> Unit,
-    currentPlayer: PlayerTile,
-    players: List<PlayerTile>,
+    currentPlayer: Player,
+    players: List<Player>,
     onDamageChange: (fromId: Int, delta: Int) -> Unit,
 ) {
     Dialog(
@@ -63,7 +63,7 @@ fun HeroDamageDialog(
                     textAlign = TextAlign.Center,
                 )
                 players.forEach { player ->
-                    val dmg = currentPlayer.heroDamageMap[player.id] ?: 0
+                    val dmg = currentPlayer.commanderDamage[player.id] ?: 0
                     PlayerRow(
                         text = "$dmg",
                         color = player.color,

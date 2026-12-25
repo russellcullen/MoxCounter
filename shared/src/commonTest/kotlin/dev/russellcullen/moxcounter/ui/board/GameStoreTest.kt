@@ -2,6 +2,8 @@ package dev.russellcullen.moxcounter.ui.board
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import dev.russellcullen.moxcounter.game.GameStore
+import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,8 +27,8 @@ class GameStoreTest {
                 changeLayout(PlayerLayout.SIX_SIDES)
                 reset(startingLife = 30)
                 changeLife(playerId = 0, delta = -18)
-                changeHeroDamage(playerId = 1, fromId = 0, delta = 7)
-                changeHeroDamage(playerId = 1, fromId = 4, delta = 2)
+                changeCommanderDamage(playerId = 1, fromId = 0, delta = 7)
+                changeCommanderDamage(playerId = 1, fromId = 4, delta = 2)
             }
 
         val after = launch(store)

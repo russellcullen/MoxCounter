@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import dev.russellcullen.moxcounter.game.Game
+import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -35,7 +37,7 @@ class AccessibilityTest {
         runComposeUiTest {
             val state = GameState(Game.new(PlayerLayout.TWO, startingLife = 40), infoRowExpanded = false)
             setContent { GameBoard(state = state) }
-            runOnIdle { state.openDialog(GameDialog.HeroDamage(playerId = 0)) }
+            runOnIdle { state.openDialog(GameDialog.CommanderDamage(playerId = 0)) }
 
             onAllNodesWithContentDescription("add damage").assertCountEquals(2).onFirst().performClick()
             runOnIdle { assertEquals(39, state.players[0].totalLife) }

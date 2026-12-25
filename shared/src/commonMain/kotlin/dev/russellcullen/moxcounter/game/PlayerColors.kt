@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package dev.russellcullen.moxcounter.ui.theme
+package dev.russellcullen.moxcounter.game
 
 import androidx.compose.ui.graphics.Color
 

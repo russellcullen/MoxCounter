@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue

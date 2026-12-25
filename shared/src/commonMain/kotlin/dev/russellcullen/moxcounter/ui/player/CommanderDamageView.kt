@@ -37,17 +37,17 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HeroDamageView(
+fun CommanderDamageView(
     modifier: Modifier = Modifier,
     totalPlayers: Int,
-    heroDamageColorMap: Map<Color, Int> = emptyMap(),
-    onAssignHeroDamage: () -> Unit = {},
+    damageByColor: Map<Color, Int> = emptyMap(),
+    onAssignCommanderDamage: () -> Unit = {},
 ) {
     Box(
         modifier =
             modifier
                 .clip(RoundedCornerShape(GRID_UNIT))
-                .clickable { onAssignHeroDamage() },
+                .clickable { onAssignCommanderDamage() },
     ) {
         Column(
             modifier =
@@ -70,7 +70,7 @@ fun HeroDamageView(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 maxItemsInEachRow = totalPlayers / 2,
             ) {
-                heroDamageColorMap.filter { it.value > 0 }.forEach { (color, num) ->
+                damageByColor.filter { it.value > 0 }.forEach { (color, num) ->
                     Box(
                         modifier =
                             Modifier

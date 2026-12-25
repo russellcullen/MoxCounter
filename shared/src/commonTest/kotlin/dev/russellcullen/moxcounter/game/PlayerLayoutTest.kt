@@ -1,4 +1,4 @@
-package dev.russellcullen.moxcounter.ui.board
+package dev.russellcullen.moxcounter.game
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

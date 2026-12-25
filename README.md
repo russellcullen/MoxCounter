@@ -72,17 +72,17 @@ flowchart TD
 
 | Path | Contents |
 |------|----------|
-| `shared/src/commonMain` | All UI, game state, theme, icons and strings |
+| `shared/src/commonMain` | Game rules, all UI, theme, icons and strings |
 | `shared/src/{android,ios,jvm}Main` | Platform-specific implementations |
 | `shared/src/commonTest` | Shared tests, including UI tests |
 | `app` | Android host app and instrumented tests |
 | `iosApp` | iOS host app and Xcode project |
 
-Inside `commonMain`, `ui/board` holds the table, game state and dialogs, `ui/player` holds a single player's tile, and `ui/theme` holds colors and dimensions.
+Inside `commonMain`, `game` holds the rules, players and layouts. `ui/board` holds the table, screen state and dialogs, `ui/player` holds a single player's tile, and `ui/theme` holds the theme and dimensions.
 
 ### How state flows
 
-[`GameState`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/board/GameState.kt) is the single source of truth for the current game and the open dialog. Its properties are Compose state with private setters, so every change goes through a method such as `changeLife` or `reset`. The game itself is an immutable [`Game`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/board/Game.kt) with the players, the layout and the rules for changing them.
+[`GameState`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/board/GameState.kt) is the single source of truth for the current game and the open dialog. Its properties are Compose state with private setters, so every change goes through a method such as `changeLife` or `reset`. The game itself is an immutable [`Game`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/game/Game.kt) with the players, the layout and the rules for changing them.
 
 State goes down to composables as immutable values, and events come back up as callbacks. When a player taps their tile, `PlayerView` reports only the change, such as -1. `GameState` applies it to the latest `Game`, so quick changes can't overwrite each other.
 
@@ -92,7 +92,7 @@ State goes down to composables as immutable values, and events come back up as c
 
 **Use a plain state holder.** With one screen and no data layer, `GameState` is an ordinary class kept with `rememberSaveable`. There is no ViewModel, navigation library or dependency injection framework. Earlier Android-only versions used Hilt and Jetpack Navigation. The move to multiplatform dropped both: Hilt had nothing to inject, and the Navigation library in use had no iOS support. A small `Saver` lets the game survive Android recreating the activity. That state is lost once the app is closed, so both apps also write the game to storage through the `GameStore` interface: `SharedPreferences` on Android and `NSUserDefaults` on iOS.
 
-**Derive life totals.** `PlayerTile` stores life and commander damage separately and calculates the displayed total from them. Correcting a commander damage entry therefore corrects the life total too, and the two can't drift apart.
+**Derive life totals.** `Player` stores life and commander damage separately and calculates the displayed total from them. Correcting a commander damage entry therefore corrects the life total too, and the two can't drift apart.
 
 **Rotate during layout.** Rotating a composable only when it is drawn leaves it measured for its original shape. [`LayoutGrid`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/board/LayoutGrid.kt) uses a custom layout modifier that swaps the width and height constraints before measuring side-facing tiles. `PlayerView` can then be written as if it were always upright.
 

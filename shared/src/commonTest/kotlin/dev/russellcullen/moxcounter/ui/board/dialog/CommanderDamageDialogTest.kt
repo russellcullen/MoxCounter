@@ -6,19 +6,19 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import dev.russellcullen.moxcounter.ui.player.PlayerTile
+import dev.russellcullen.moxcounter.game.Player
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
-class HeroDamageDialogTest {
+class CommanderDamageDialogTest {
     @Test
     fun `each row adds damage from its own player`() =
         runComposeUiTest {
-            val players = listOf(Color.Red, Color.Blue).mapIndexed { id, color -> PlayerTile(id = id, life = 40, color = color) }
+            val players = listOf(Color.Red, Color.Blue).mapIndexed { id, color -> Player(id = id, life = 40, color = color) }
             val changes = mutableListOf<Pair<Int, Int>>()
             setContent {
-                HeroDamageDialog(
+                CommanderDamageDialog(
                     onDismissRequest = {},
                     currentPlayer = players[0],
                     players = players,

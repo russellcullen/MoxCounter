@@ -1,0 +1,64 @@
+name: Deploy Android
+
+# Only by hand, and only from main. RELEASING.md lists the secrets this needs.
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: Release to testers now, or leave a draft to finish in Play Console
+        type: choice
+        options: [completed, draft]
+        default: completed
+
+permissions:
+  contents: read
+
+# Two uploads at once can cancel each other out in Play Console.
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  deploy:
+    name: Google Play internal testing
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - name: Build the app
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # Starts above every number used by the Bitrise builds, which stopped before 1000.
+          ./gradlew :app:bundleRelease -PversionCode=$((1000 + RUN_NUMBER))
+          mv app/build/outputs/bundle/release/app-release.aab MoxCounter.aab
+      # Signed here instead of in Gradle, so no build code ever sees the key.
+      - name: Sign with the upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/upload.keystore"
+          trap 'rm -f "$keystore"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          jarsigner -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            MoxCounter.aab "$KEY_ALIAS"
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.russellcullen.moxcounter
+          releaseFiles: MoxCounter.aab
+          tracks: internal
+          status: ${{ inputs.status }}

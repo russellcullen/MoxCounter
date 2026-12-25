@@ -1,0 +1,59 @@
+name: Deploy iOS
+
+# Only by hand, and only from main. RELEASING.md lists the secrets this needs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  deploy:
+    name: TestFlight
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26 # Apple requires Xcode 27 from April 2027, which needs a newer image.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      # Left unsigned, because signing here would need a development certificate as well.
+      # The next step signs the app for the App Store.
+      - name: Build the app
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # Starts above every number used by the Bitrise builds, which stopped before 1000.
+          xcodebuild archive \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/MoxCounter.xcarchive" \
+            CURRENT_PROJECT_VERSION=$((1000 + RUN_NUMBER)) \
+            CODE_SIGNING_ALLOWED=NO
+      # Apple keeps the distribution certificate and signs with it remotely.
+      - name: Sign and upload to App Store Connect
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          trap 'rm -f "$key"' EXIT
+          echo "$PRIVATE_KEY" > "$key"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/MoxCounter.xcarchive" \
+            -exportOptionsPlist iosApp/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"

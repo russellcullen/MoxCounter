@@ -32,7 +32,8 @@ android {
         applicationId = "dev.russellcullen.moxcounter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
+        // The deploy workflow passes in the real number.
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(1)
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

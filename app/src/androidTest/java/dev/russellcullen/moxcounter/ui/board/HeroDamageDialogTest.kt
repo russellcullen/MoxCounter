@@ -30,7 +30,7 @@ class HeroDamageDialogTest {
                 onDismissRequest = {},
                 currentPlayer = player0,
                 players = players,
-                onPlayerUpdate = {},
+                onDamageChange = { _, _ -> },
             )
         }
 
@@ -40,63 +40,31 @@ class HeroDamageDialogTest {
     }
 
     @Test
-    fun test_increment_fires_onPlayerUpdate() {
-        var updatedPlayer: PlayerTile? = null
-        composeTestRule.setContent {
-            HeroDamageDialog(
-                onDismissRequest = {},
-                currentPlayer = player0,
-                players = players,
-                onPlayerUpdate = { updatedPlayer = it },
-            )
-        }
-
-        heroDamageDialogRobot(composeTestRule) {
-            tapButton(0)
-        }
-
-        assert(updatedPlayer != null) { "Expected onPlayerUpdate to be called" }
-    }
+    fun test_increment_first_row_adds_damage_from_player0() = assertIncrement(row = 0, expectedFromId = player0.id)
 
     @Test
-    fun test_increment_increases_damage_from_player0_by_one() {
-        var updatedPlayer: PlayerTile? = null
+    fun test_increment_second_row_adds_damage_from_player1() = assertIncrement(row = 1, expectedFromId = player1.id)
+
+    private fun assertIncrement(
+        row: Int,
+        expectedFromId: Int,
+    ) {
+        val changes = mutableListOf<Pair<Int, Int>>()
         composeTestRule.setContent {
             HeroDamageDialog(
                 onDismissRequest = {},
                 currentPlayer = player0,
                 players = players,
-                onPlayerUpdate = { updatedPlayer = it },
+                onDamageChange = { fromId, delta -> changes += fromId to delta },
             )
         }
 
         heroDamageDialogRobot(composeTestRule) {
-            tapButton(0)
+            tapButton(row)
         }
 
-        assert(updatedPlayer?.heroDamageMap?.get(player0.id) == 1) {
-            "Expected hero damage from player0 to be 1, but was ${updatedPlayer?.heroDamageMap}"
-        }
-    }
-
-    @Test
-    fun test_increment_second_row_increases_damage_from_player1() {
-        var updatedPlayer: PlayerTile? = null
-        composeTestRule.setContent {
-            HeroDamageDialog(
-                onDismissRequest = {},
-                currentPlayer = player0,
-                players = players,
-                onPlayerUpdate = { updatedPlayer = it },
-            )
-        }
-
-        heroDamageDialogRobot(composeTestRule) {
-            tapButton(1)
-        }
-
-        assert(updatedPlayer?.heroDamageMap?.get(player1.id) == 1) {
-            "Expected hero damage from player1 to be 1, but was ${updatedPlayer?.heroDamageMap}"
+        assert(changes == listOf(expectedFromId to 1)) {
+            "Expected one point of damage from player $expectedFromId, but was $changes"
         }
     }
 }

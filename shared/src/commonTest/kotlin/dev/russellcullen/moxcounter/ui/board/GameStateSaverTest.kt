@@ -8,7 +8,6 @@ import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
-import dev.russellcullen.moxcounter.ui.board.dialog.assignDamageFrom
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,9 +21,10 @@ class GameStateSaverTest {
         val (original, restored) =
             saveAndRestore {
                 changeLayout(PlayerLayout.SIX_SIDES)
-                reset(life = 30)
-                updatePlayer(players[0].copy(life = 12))
-                updatePlayer(players[1].assignDamageFrom(otherId = 0, damage = 7).assignDamageFrom(otherId = 4, damage = 2))
+                reset(startingLife = 30)
+                changeLife(playerId = 0, delta = -18)
+                changeHeroDamage(playerId = 1, fromId = 0, delta = 7)
+                changeHeroDamage(playerId = 1, fromId = 4, delta = 2)
             }
 
         assertNotSame(original, restored)
@@ -34,7 +34,7 @@ class GameStateSaverTest {
 
     @Test
     fun `starting life is restored`() {
-        val (_, restored) = saveAndRestore { reset(life = 20) }
+        val (_, restored) = saveAndRestore { reset(startingLife = 20) }
 
         restored.changeLayout(PlayerLayout.THREE)
 
@@ -81,6 +81,6 @@ class GameStateSaverTest {
         return original to restored
     }
 
-    /** Only accepts simple values that also fit in an Android `Bundle`. */
-    private fun canBeSaved(value: Any): Boolean = value is Int || (value is List<*> && value.all { it != null && canBeSaved(it) })
+    /** Only accepts text, which also fits in an Android `Bundle`. */
+    private fun canBeSaved(value: Any): Boolean = value is String
 }

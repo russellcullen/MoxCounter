@@ -47,7 +47,7 @@ fun PlayerView(
     highlight: Boolean = false,
     player: PlayerTile,
     playersById: Map<Int, PlayerTile>,
-    onPlayerChange: (PlayerTile) -> Unit,
+    onLifeChange: (delta: Int) -> Unit,
     onAssignHeroDamage: () -> Unit = {},
 ) {
     var lastLife by remember { mutableIntStateOf(player.life) }
@@ -80,10 +80,7 @@ fun PlayerView(
         Box(modifier = Modifier.fillMaxSize()) {
             CounterButtonOverlay(
                 showNegative = value > 0,
-                onValueChange = { change ->
-                    val newLife = (player.life + change).coerceAtLeast(0)
-                    onPlayerChange(player.copy(life = newLife))
-                },
+                onValueChange = onLifeChange,
             )
             LifeCounter(diff = diff, text = value.toString())
         }

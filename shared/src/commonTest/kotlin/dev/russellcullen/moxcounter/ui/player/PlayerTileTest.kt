@@ -1,7 +1,6 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.compose.ui.graphics.Color
-import dev.russellcullen.moxcounter.ui.board.dialog.assignDamageFrom
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -40,39 +39,41 @@ class PlayerTileTest {
     }
 
     @Test
-    fun `assignDamageFrom adds new entry when no prior damage from that player`() {
-        val tile = tile()
-
-        val updated = tile.assignDamageFrom(otherId = 1, damage = 7)
-
-        assertEquals(7, updated.heroDamageMap[1])
+    fun `losing life stops at zero`() {
+        assertEquals(0, tile(life = 3).changeLife(-5).totalLife)
     }
 
     @Test
-    fun `assignDamageFrom overwrites existing entry for same player`() {
-        val tile = tile(heroDamageMap = mapOf(1 to 3))
+    fun `losing life stops at zero with commander damage`() {
+        val tile = tile(life = 40, heroDamageMap = mapOf(1 to 37))
 
-        val updated = tile.assignDamageFrom(otherId = 1, damage = 8)
-
-        assertEquals(8, updated.heroDamageMap[1])
+        assertEquals(0, tile.changeLife(-5).totalLife)
     }
 
     @Test
-    fun `assignDamageFrom preserves damage entries from other players`() {
-        val tile = tile(heroDamageMap = mapOf(2 to 5))
+    fun `losing life below zero changes nothing`() {
+        val tile = tile(life = 20, heroDamageMap = mapOf(1 to 23))
 
-        val updated = tile.assignDamageFrom(otherId = 1, damage = 3)
-
-        assertEquals(5, updated.heroDamageMap[2])
-        assertEquals(3, updated.heroDamageMap[1])
+        assertEquals(-3, tile.changeLife(-1).totalLife)
     }
 
     @Test
-    fun `assignDamageFrom does not mutate the original tile`() {
-        val tile = tile(heroDamageMap = mapOf(1 to 2))
+    fun `gaining life counts up from below zero`() {
+        val tile = tile(life = 20, heroDamageMap = mapOf(1 to 23))
 
-        tile.assignDamageFrom(otherId = 1, damage = 99)
+        assertEquals(-2, tile.changeLife(1).totalLife)
+    }
 
-        assertEquals(2, tile.heroDamageMap[1])
+    @Test
+    fun `commander damage adds up per player`() {
+        val tile = tile(heroDamageMap = mapOf(2 to 5)).changeHeroDamage(fromId = 1, delta = 7).changeHeroDamage(fromId = 1, delta = -1)
+
+        assertEquals(mapOf(2 to 5, 1 to 6), tile.heroDamageMap)
+        assertEquals(29, tile.totalLife)
+    }
+
+    @Test
+    fun `commander damage stops at zero`() {
+        assertEquals(0, tile().changeHeroDamage(fromId = 1, delta = -1).heroDamageMap[1])
     }
 }

@@ -41,7 +41,7 @@ fun HeroDamageDialog(
     onDismissRequest: () -> Unit,
     currentPlayer: PlayerTile,
     players: List<PlayerTile>,
-    onPlayerUpdate: (PlayerTile) -> Unit,
+    onDamageChange: (fromId: Int, delta: Int) -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -63,22 +63,8 @@ fun HeroDamageDialog(
                         text = "$dmg",
                         color = player.color,
                         showNegative = dmg > 0,
-                        onNegativeClicked = {
-                            onPlayerUpdate(
-                                currentPlayer.assignDamageFrom(
-                                    player.id,
-                                    dmg - 1,
-                                ),
-                            )
-                        },
-                        onPositiveClicked = {
-                            onPlayerUpdate(
-                                currentPlayer.assignDamageFrom(
-                                    player.id,
-                                    dmg + 1,
-                                ),
-                            )
-                        },
+                        onNegativeClicked = { onDamageChange(player.id, -1) },
+                        onPositiveClicked = { onDamageChange(player.id, 1) },
                     )
                 }
             }
@@ -142,11 +128,3 @@ private fun PlayerRow(
         }
     }
 }
-
-fun PlayerTile.assignDamageFrom(
-    otherId: Int,
-    damage: Int,
-): PlayerTile =
-    copy(
-        heroDamageMap = heroDamageMap.toMutableMap().apply { put(otherId, damage) },
-    )

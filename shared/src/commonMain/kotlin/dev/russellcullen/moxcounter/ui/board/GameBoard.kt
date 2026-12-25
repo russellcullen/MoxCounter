@@ -33,7 +33,7 @@ internal fun GameBoard(
                 scope.launch { state.animatePlayerHighlight() }
             },
             playersById = playersById,
-            onPlayerUpdate = { state.updatePlayer(it) },
+            onHeroDamageChange = { playerId, fromId, delta -> state.changeHeroDamage(playerId, fromId, delta) },
         )
     }
     LayoutGrid(
@@ -59,7 +59,7 @@ internal fun GameBoard(
                 player = player,
                 playersById = playersById,
                 highlight = player.id == state.highlightedPlayerId,
-                onPlayerChange = { state.updatePlayer(it) },
+                onLifeChange = { delta -> state.changeLife(player.id, delta) },
                 onAssignHeroDamage = { state.openDialog(GameDialog.HeroDamage(player.id)) },
             )
         }
@@ -73,7 +73,7 @@ private fun GameDialogSwitcher(
     onGameReset: (Int) -> Unit,
     onLayoutChange: (PlayerLayout) -> Unit,
     playersById: Map<Int, PlayerTile>,
-    onPlayerUpdate: (PlayerTile) -> Unit,
+    onHeroDamageChange: (playerId: Int, fromId: Int, delta: Int) -> Unit,
 ) = when (dialog) {
     is GameDialog.RollDice -> RollDiceDialog(onDialogDismiss)
     is GameDialog.ChangeLayout ->
@@ -91,6 +91,6 @@ private fun GameDialogSwitcher(
             onDismissRequest = onDialogDismiss,
             currentPlayer = playersById.getValue(dialog.playerId),
             players = playersById.values.toList(),
-            onPlayerUpdate = onPlayerUpdate,
+            onDamageChange = { fromId, delta -> onHeroDamageChange(dialog.playerId, fromId, delta) },
         )
 }

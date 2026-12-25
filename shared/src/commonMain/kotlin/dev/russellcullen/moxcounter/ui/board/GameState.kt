@@ -13,35 +13,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import dev.russellcullen.moxcounter.ui.player.PlayerTile
-import dev.russellcullen.moxcounter.ui.theme.PlayerColors
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 @Stable
 class GameState(
-    defaultLayout: PlayerLayout,
-    defaultLife: Int,
+    game: Game,
     infoRowExpanded: Boolean,
 ) {
-    // Snapshot state so that observers of encode() see every change.
-    private var life by mutableIntStateOf(defaultLife)
+    var game: Game by mutableStateOf(game)
+        private set
 
     /** Identifies the current game. Changes whenever a new game starts. */
     var gameId: Int by mutableIntStateOf(0)
         private set
 
-    var tileLayout: PlayerLayout by mutableStateOf(defaultLayout)
-        private set
+    val tileLayout: PlayerLayout
+        get() = game.layout
 
-    var players: List<PlayerTile> by mutableStateOf(generatePlayers(tileLayout.numPlayers))
-        private set
+    val players: List<PlayerTile>
+        get() = game.players
 
     var dialog: GameDialog? by mutableStateOf(null)
         private set
@@ -59,27 +54,28 @@ class GameState(
     val highlightedPlayerId: Int?
         get() = if (highlightStep < 0) null else players[highlightStep % players.size].id
 
-    fun updatePlayer(playerTile: PlayerTile) {
-        players = players.update(playerTile)
+    fun changeLife(
+        playerId: Int,
+        delta: Int,
+    ) {
+        game = game.changeLife(playerId, delta)
     }
 
-    fun reset(life: Int) {
-        this.life = life
-        gameId++
-        players =
-            players.map {
-                PlayerTile(
-                    id = it.id,
-                    life = life,
-                    color = it.color,
-                )
-            }
+    fun changeHeroDamage(
+        playerId: Int,
+        fromId: Int,
+        delta: Int,
+    ) {
+        game = game.changeHeroDamage(playerId, fromId, delta)
     }
 
-    fun changeLayout(layout: PlayerLayout) {
-        tileLayout = layout
+    fun reset(startingLife: Int) = startGame(game.restart(startingLife))
+
+    fun changeLayout(layout: PlayerLayout) = startGame(Game.new(layout, game.startingLife))
+
+    private fun startGame(game: Game) {
+        this.game = game
         gameId++
-        players = generatePlayers(layout.numPlayers)
     }
 
     fun showInfoRow() {
@@ -114,93 +110,17 @@ class GameState(
         snapTo(-1)
     }
 
-    private fun generatePlayers(numPlayers: Int): List<PlayerTile> =
-        PlayerColors
-            .shuffled()
-            .take(numPlayers)
-            .mapIndexed { idx, color ->
-                PlayerTile(idx, life, color)
-            }
-
-    private fun List<PlayerTile>.update(item: PlayerTile) = map { if (item.id == it.id) item else it }
-
-    /** Encodes the same parts of the game as [Saver] into text for a [GameStore]. */
-    fun encode(): String = toRows().joinToString(ROW_SEPARATOR) { it.joinToString(VALUE_SEPARATOR) }
-
-    /** Flattens the game to a `[starting life, player count, endcap]` row, then one row per player. */
-    private fun toRows(): List<List<Int>> =
-        listOf(
-            listOf(life, tileLayout.numPlayers, if (SeatRow.TOP_END in tileLayout.rows) 1 else 0),
-        ) + players.map { it.toRow() }
-
     companion object {
-        private const val ROW_SEPARATOR = ";"
-        private const val VALUE_SEPARATOR = ","
-
         /**
-         * Saves the game itself: starting life, layout and players. An open dialog, the info row
-         * and a running highlight are not saved, so a restored game shows just the board.
+         * Saves only the [Game]. An open dialog, the info row and a running highlight are not saved,
+         * so a restored game shows just the board.
          */
-        val Saver: Saver<GameState, Any> =
-            listSaver(
-                save = { it.toRows() },
-                restore = { fromRows(it, infoRowExpanded = false) },
+        val Saver: Saver<GameState, String> =
+            Saver(
+                save = { it.game.encode() },
+                restore = { text -> Game.decode(text)?.let { GameState(it, infoRowExpanded = false) } },
             )
-
-        /** Restores a game from [encode], or returns null if [text] isn't a valid game. */
-        fun decode(
-            text: String,
-            infoRowExpanded: Boolean = false,
-        ): GameState? {
-            val rows =
-                text.split(ROW_SEPARATOR).map { row ->
-                    row.split(VALUE_SEPARATOR).map { it.toIntOrNull() ?: return null }
-                }
-            return if (rows.isValidGame()) fromRows(rows, infoRowExpanded) else null
-        }
-
-        private fun fromRows(
-            rows: List<List<Int>>,
-            infoRowExpanded: Boolean,
-        ): GameState {
-            val (life, numPlayers, endcap) = rows.first()
-            val layouts = PlayerLayout.forPlayerCount(numPlayers)
-            return GameState(
-                defaultLayout =
-                    layouts.singleOrNull()
-                        ?: layouts.first { (SeatRow.TOP_END in it.rows) == (endcap == 1) },
-                defaultLife = life,
-                infoRowExpanded = infoRowExpanded,
-            ).apply {
-                players = rows.drop(1).map { it.toPlayerTile() }
-            }
-        }
-
-        private fun List<List<Int>>.isValidGame(): Boolean {
-            val game = first()
-            val playerRows = drop(1)
-            return game.size == 3 &&
-                game[1] in PlayerLayout.playerCounts &&
-                playerRows.size == game[1] &&
-                // Three values, then pairs of commander damage.
-                playerRows.all { it.size >= 3 && it.size % 2 == 1 } &&
-                playerRows.map { it.first() } == playerRows.indices.toList()
-        }
     }
-}
-
-/** Flattens a tile to `[id, life, color, (other player id, damage)...]`. */
-private fun PlayerTile.toRow(): List<Int> =
-    listOf(id, life, color.toArgb()) + heroDamageMap.flatMap { (otherId, damage) -> listOf(otherId, damage) }
-
-private fun List<Int>.toPlayerTile(): PlayerTile {
-    val (id, life, color) = this
-    return PlayerTile(
-        id = id,
-        life = life,
-        color = Color(color),
-        heroDamageMap = drop(3).chunked(2).associate { (otherId, damage) -> otherId to damage },
-    )
 }
 
 /**
@@ -216,16 +136,14 @@ fun rememberGameState(
 ): GameState {
     val state =
         rememberSaveable(initLayout, initLife, infoRowExpanded, saver = GameState.Saver) {
-            gameStore?.load()?.let { GameState.decode(it, infoRowExpanded) }
-                ?: GameState(
-                    defaultLife = initLife,
-                    defaultLayout = initLayout,
-                    infoRowExpanded = infoRowExpanded,
-                )
+            GameState(
+                game = gameStore?.load()?.let { Game.decode(it) } ?: Game.new(initLayout, initLife),
+                infoRowExpanded = infoRowExpanded,
+            )
         }
     if (gameStore != null) {
         LaunchedEffect(state, gameStore) {
-            snapshotFlow { state.encode() }.collect { gameStore.save(it) }
+            snapshotFlow { state.game }.collect { gameStore.save(it.encode()) }
         }
     }
     return state

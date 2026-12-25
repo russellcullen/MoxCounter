@@ -28,12 +28,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MoxCounter"
         tools:targetApi="31">
+        <!-- Split screen is too small for the board on phones. Large screens ignore this setting. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:resizeableActivity="false"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.MoxCounter"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            tools:ignore="DiscouragedApi,LockedOrientationActivity,NonResizeableActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

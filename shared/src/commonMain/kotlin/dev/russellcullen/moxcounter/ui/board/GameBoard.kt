@@ -37,7 +37,7 @@ internal fun GameBoard(
         )
     }
     LayoutGrid(
-        modifier = modifier,
+        modifier = modifier.alwaysPortrait(landscapeRotation()),
         layout = state.tileLayout,
         items = state.players,
         infoRowExpanded = state.infoRowExpanded,

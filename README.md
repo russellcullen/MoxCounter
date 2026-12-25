@@ -98,7 +98,9 @@ State goes down to composables as immutable values, and events come back up as c
 
 **Handle tap and hold in a custom modifier.** [`CounterButtonOverlay`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/player/CounterButtonOverlay.kt) pairs the standard `clickable` with a small `Modifier.Node` that repeats while held. It sees pointer events before `clickable` does and consumes the release after a hold, so letting go never adds an extra ±1.
 
-**Keep platform code small.** The shared code has one `expect`/`actual` declaration, for Android 12's dynamic color. Other platforms use the standard Material color scheme. The theme is always dark, and player colors are fixed so they look the same on every device.
+**Keep the board in portrait.** Android ignores an app's portrait setting on large screens. In a landscape window the board is laid out as if in portrait and then turned, so tiles keep their shape and players keep their seats.
+
+**Keep platform code small.** The shared code has two `expect`/`actual` declarations: Android 12's dynamic color, and which way to turn the board in landscape. Other platforms use the standard Material color scheme and a fixed direction. The theme is always dark, and player colors are fixed so they look the same on every device.
 
 **Include a JVM target for tests.** `shared` also compiles for the desktop JVM. No desktop app ships from it. It lets the shared unit tests run without an emulator or simulator.
 

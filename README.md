@@ -74,8 +74,8 @@ flowchart TD
 |------|----------|
 | `shared/src/commonMain` | All UI, game state, theme, icons and strings |
 | `shared/src/{android,ios,jvm}Main` | Platform-specific implementations |
-| `shared/src/commonTest` | Shared tests for the models and board |
-| `app` | Android host app and instrumented UI tests |
+| `shared/src/commonTest` | Shared tests, including UI tests |
+| `app` | Android host app and instrumented tests |
 | `iosApp` | iOS host app and Xcode project |
 
 Inside `commonMain`, `ui/board` holds the table, game state and dialogs, `ui/player` holds a single player's tile, and `ui/theme` holds colors and dimensions.
@@ -110,14 +110,14 @@ State goes down to composables as immutable values, and events come back up as c
 # Shared tests (no device needed)
 ./gradlew :shared:jvmTest
 
-# Android UI tests (needs a device or emulator)
+# Android tests (needs a device or emulator)
 ./gradlew :app:connectedDebugAndroidTest
 
 # Check formatting (use formatKotlin to fix it)
 ./gradlew lintKotlin
 ```
 
-The shared tests include a few UI tests of the board, which run on the desktop JVM. The Android UI tests cover the dialogs and controls. Most of those use the robot pattern: classes in `app/src/androidTest/.../robot` know how to find and tap things, which keeps the tests focused on behavior.
+The shared tests cover the game rules as well as the board, dialogs and controls. They run on the desktop JVM, so they need no emulator. The Android tests cover what only a device can show: that the app launches, and that a game is still there after a relaunch.
 
 ## Disclaimer
 

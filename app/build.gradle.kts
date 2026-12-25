@@ -100,7 +100,6 @@ dependencies {
 
     // Instrumented tests
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     // Instrumented test runners
     androidTestImplementation(libs.androidx.test.core)

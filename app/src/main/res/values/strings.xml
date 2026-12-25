@@ -16,11 +16,4 @@
 
 <resources>
     <string name="app_name">Mox Counter</string>
-    <string name="layout_title">Layout</string>
-    <string name="roll_cta">Roll</string>
-    <string name="layout_selection_label">layout selection</string>
-    <string name="hide_info_label">hide settings</string>
-    <string name="roll_dice_label">roll dice</string>
-    <string name="reset_game_label">reset game</string>
-    <string name="change_layout_label">change players</string>
 </resources>

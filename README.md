@@ -1,4 +1,4 @@
-# MoxCounter
+# Mox Counter
 
 [![PR checks](https://github.com/russellcullen/MoxCounter/actions/workflows/pr-checks.yml/badge.svg?branch=main)](https://github.com/russellcullen/MoxCounter/actions/workflows/pr-checks.yml?query=branch%3Amain)
 
@@ -121,6 +121,14 @@ State goes down to composables as immutable values, and events come back up as c
 
 The shared tests cover the game rules as well as the board, dialogs and controls. They run on the desktop JVM, so they need no emulator. The Android tests cover what only a device can show: that the app launches, and that a game is still there after a relaunch.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents should also read [AGENTS.md](AGENTS.md).
+
+## License
+
+Mox Counter is available under the [Apache License 2.0](LICENSE).
+
 ## Disclaimer
 
-MoxCounter is an unofficial fan project. It is not affiliated with or endorsed by Wizards of the Coast. Magic: The Gathering is a trademark of Wizards of the Coast LLC.
+Mox Counter is an unofficial fan project. It is not affiliated with or endorsed by Wizards of the Coast. Magic: The Gathering is a trademark of Wizards of the Coast LLC.

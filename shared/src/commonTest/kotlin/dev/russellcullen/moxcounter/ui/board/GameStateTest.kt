@@ -33,8 +33,8 @@ class GameStateTest {
         val state = makeState()
         assertNull(state.dialog)
 
-        state.openDialog(GameDialog.CommanderDamage(playerId = 2))
-        assertEquals(GameDialog.CommanderDamage(playerId = 2), state.dialog)
+        state.openDialog(GameDialog.RollDice)
+        assertEquals(GameDialog.RollDice, state.dialog)
 
         state.closeDialog()
         assertNull(state.dialog)

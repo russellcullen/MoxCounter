@@ -8,7 +8,7 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 
 <p align="center">
   <img src="docs/images/board.png" width="30%" alt="A four-player game, with each tile turned to face its player">
-  <img src="docs/images/commander-damage.png" width="30%" alt="The dialog for assigning commander damage, with a row for each player's color">
+  <img src="docs/images/commander-damage.png" width="30%" alt="A player's tile turned into commander damage counters, with a block for each player's color">
   <img src="docs/images/six-players.png" width="30%" alt="A six-player game with one player at zero life, shown as an outlined tile with a skull">
 </p>
 
@@ -20,7 +20,8 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 - At zero life, a tile is visibly marked as dead. You can still add life to undo a mistake.
 
 **Commander damage**
-- Tap the crowned skull on your tile to record damage from each commander, including your own if someone takes control of it.
+- Tap the crowned skull to turn your tile into a counter for each commander, including your own if someone takes control of it. Everyone else can keep playing.
+- Tap a color to add 1 or hold it for 5. The minus button switches to removing.
 - Damage comes off your life total automatically, and color-coded badges on your tile show who dealt it.
 
 **Table setup**
@@ -38,7 +39,7 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 
 ### Current limitations
 
-- The app does not apply the 21 commander damage rule. It shows the damage from each commander, and players make the call.
+- The app does not apply the 21 commander damage rule. It outlines a commander that has dealt you 21 or more, and players make the call.
 
 ## Platform support
 

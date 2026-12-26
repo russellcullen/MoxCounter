@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,7 +51,7 @@ fun PlayerView(
     player: Player,
     playersById: Map<Int, Player>,
     onLifeChange: (delta: Int) -> Unit,
-    onAssignCommanderDamage: () -> Unit = {},
+    onCommanderDamageChange: (fromId: Int, delta: Int) -> Unit = { _, _ -> },
 ) {
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
@@ -59,11 +60,17 @@ fun PlayerView(
         lastLife = player.life
     }
 
+    var assigningDamage by remember { mutableStateOf(false) }
+
     val isDead = player.totalLife <= 0
     val value = player.totalLife
 
     val bgColor =
         when {
+            assigningDamage -> {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            }
+
             isDead -> {
                 Color.Transparent
             }
@@ -83,8 +90,17 @@ fun PlayerView(
         modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
         color = bgColor,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
-        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
+        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead || assigningDamage },
     ) {
+        if (assigningDamage) {
+            CommanderDamagePanel(
+                player = player,
+                players = playersById.values,
+                onDamageChange = onCommanderDamageChange,
+                onDone = { assigningDamage = false },
+            )
+            return@Surface
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             CounterButtonOverlay(
                 showNegative = value > 0,
@@ -100,7 +116,7 @@ fun PlayerView(
                     player.commanderDamage.mapKeys { (k) ->
                         playersById[k]?.color ?: Color.Transparent
                     },
-                onAssignCommanderDamage = onAssignCommanderDamage,
+                onAssignCommanderDamage = { assigningDamage = true },
             )
         }
         if (isDead) {

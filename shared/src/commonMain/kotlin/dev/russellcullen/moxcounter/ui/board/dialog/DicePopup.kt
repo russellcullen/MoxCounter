@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,14 +45,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -105,7 +105,10 @@ fun DicePopup(
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shadowElevation = GRID_UNIT,
             ) {
-                DiceRoller(random)
+                // The numbers have to fit the dice, so they don't grow with the system's font size.
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
+                    DiceRoller(random)
+                }
             }
         }
     }
@@ -142,13 +145,6 @@ private fun DiceRoller(random: Random) {
                         modifier = Modifier.clearAndSetSemantics {},
                         text = "$die",
                         style = MaterialTheme.typography.titleMedium,
-                        // Seven dice share the row, so their numbers have little room to grow.
-                        fontSize =
-                            min(
-                                MaterialTheme.typography.titleMedium.fontSize
-                                    .toDp(),
-                                18.dp,
-                            ).toFixedSp(),
                         maxLines = 1,
                         softWrap = false,
                     )
@@ -205,22 +201,14 @@ private fun RollResult(
                         liveRegion = LiveRegionMode.Polite
                     },
             text = flicker?.toString() ?: finalText,
-            // Already large, so it keeps its size and always fits the die.
-            fontSize = (if (result == null) 28.dp else 56.dp).toFixedSp(),
-            lineHeight = 64.dp.toFixedSp(),
+            fontSize = if (result == null) 28.sp else 56.sp,
+            lineHeight = 64.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             softWrap = false,
         )
     }
 }
-
-@Composable
-private fun TextUnit.toDp(): Dp = with(LocalDensity.current) { this@toDp.toDp() }
-
-/** A text size that ignores the system's font size setting. */
-@Composable
-private fun Dp.toFixedSp(): TextUnit = with(LocalDensity.current) { this@toFixedSp.toSp() }
 
 /** Centers a popup on [center], moved as little as needed to fit inside the window. */
 internal class CenteredAt(

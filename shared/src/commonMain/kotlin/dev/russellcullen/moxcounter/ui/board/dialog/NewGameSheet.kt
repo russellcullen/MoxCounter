@@ -167,6 +167,7 @@ private fun RowScope.NumberOption(
     }
 }
 
+@Suppress("RestrictedApi") // Lint wrongly reports fontScale, which is public.
 @Composable
 private fun RowScope.SeatsOption(
     layout: PlayerLayout,

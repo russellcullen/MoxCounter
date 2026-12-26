@@ -2,7 +2,7 @@ package dev.russellcullen.moxcounter.ui.board.dialog
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
@@ -167,7 +167,7 @@ private fun RollResult(
     LaunchedEffect(rollCount) {
         if (result != null) {
             val numbers = flickerNumbers(sides, result)
-            Animatable(0, Int.VectorConverter).animateTo(numbers.size, tween(ROLL_MILLIS, easing = LinearOutSlowInEasing)) {
+            Animatable(0, Int.VectorConverter).animateTo(numbers.size, tween(ROLL_MILLIS, easing = LinearEasing)) {
                 flicker = numbers.getOrNull(value)
             }
             flicker = null

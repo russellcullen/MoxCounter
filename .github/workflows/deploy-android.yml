@@ -38,7 +38,7 @@ jobs:
         env:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
-          # Starts above every number used by the Bitrise builds, which stopped before 1000.
+          # Starts above every number used before these workflows, which all stayed below 1000.
           ./gradlew :app:bundleRelease -PversionCode=$((1000 + RUN_NUMBER))
           mv app/build/outputs/bundle/release/app-release.aab MoxCounter.aab
       # Signed here instead of in Gradle, so no build code ever sees the key.

@@ -6,6 +6,12 @@ A life counter for **Magic: The Gathering** on Android and iOS. Put one phone in
 
 Both apps share a single codebase, UI included, built with [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) and [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
 
+<p align="center">
+  <img src="docs/images/board.png" width="30%" alt="A four-player game, with each tile turned to face its player">
+  <img src="docs/images/commander-damage.png" width="30%" alt="The dialog for assigning commander damage, with a row for each player's color">
+  <img src="docs/images/six-players.png" width="30%" alt="A six-player game with one player at zero life, shown as an outlined tile with a skull">
+</p>
+
 ## Features
 
 **Life tracking**
@@ -14,10 +20,11 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 - At zero life, a tile is visibly marked as dead. You can still add life to undo a mistake.
 
 **Commander damage**
-- Record damage from each commander, including your own if someone takes control of it.
+- Tap the crowned skull on your tile to record damage from each commander, including your own if someone takes control of it.
 - Damage comes off your life total automatically, and color-coded badges on your tile show who dealt it.
 
 **Table setup**
+- Tap the gem on the board to change the players, reset the game or roll dice.
 - 2–6 players, with each tile rotated to face the person using it.
 - With 4 or 6 players, choose between everyone along the sides or a seat at each end of the table.
 - Start at 20, 30, 40 or 60 life. The app opens ready for a four-player Commander game at 40.
@@ -50,7 +57,7 @@ You need JDK 21 and the Android SDK. Building for iOS also requires a Mac with X
 ./gradlew :app:installDebug
 ```
 
-To try a pull request without building it, use the download link in its comments. That build installs next to the store version as "Mox Preview".
+If a pull request can affect the Android app, you can try it without building it: use the download link in its comments or, for a pull request from a fork, on its workflow run's page. You need to be signed in to GitHub, and builds are kept for 14 days. The build installs next to the store version as "Mox Preview".
 
 **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. An Xcode build phase calls Gradle to compile the shared framework, so there is no separate step. To run on a physical device, select your own development team under Signing & Capabilities.
 

@@ -26,3 +26,11 @@ DerivedData/
 *.ipa
 *.dSYM.zip
 *.dSYM
+
+# Signing keys and store credentials (see RELEASING.md)
+*.jks
+*.keystore
+!/app/preview.keystore
+*.p8
+*.p12
+service-account*.json

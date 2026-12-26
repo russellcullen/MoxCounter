@@ -72,12 +72,12 @@ class GameState(
         game = game.changeCommanderDamage(playerId, fromId, delta)
     }
 
-    fun reset(startingLife: Int) = startGame(game.restart(startingLife))
-
-    fun changeLayout(layout: PlayerLayout) = startGame(Game.new(layout, game.startingLife))
-
-    private fun startGame(game: Game) {
-        this.game = game
+    /** Starts a new game. Players keep their colors unless the [layout] changes. */
+    fun startNewGame(
+        layout: PlayerLayout = game.layout,
+        startingLife: Int = game.startingLife,
+    ) {
+        game = if (layout == game.layout) game.restart(startingLife) else Game.new(layout, startingLife)
         gameId++
     }
 

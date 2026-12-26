@@ -52,11 +52,11 @@ class GameStateTest {
     }
 
     @Test
-    fun `reset starts a new game with the same players`() {
+    fun `restarting keeps the players`() {
         val state = makeState()
         val (gameId, players) = state.gameId to state.players
 
-        state.reset(startingLife = 20)
+        state.startNewGame(startingLife = 20)
 
         assertNotEquals(gameId, state.gameId)
         assertEquals(players.map { it.copy(life = 20) }, state.players)
@@ -65,10 +65,10 @@ class GameStateTest {
     @Test
     fun `changing the layout starts a new game with the same starting life`() {
         val state = makeState()
-        state.reset(startingLife = 20)
+        state.startNewGame(startingLife = 20)
         val gameId = state.gameId
 
-        state.changeLayout(PlayerLayout.THREE)
+        state.startNewGame(layout = PlayerLayout.THREE)
 
         assertNotEquals(gameId, state.gameId)
         assertEquals(PlayerLayout.THREE, state.tileLayout)

@@ -9,7 +9,6 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.russellcullen.moxcounter.game.Game
@@ -49,21 +48,14 @@ class AccessibilityTest {
         }
 
     @Test
-    fun `layouts can be told apart by their labels`() {
-        listOf(4 to PlayerLayout.FOUR_SIDES, 6 to PlayerLayout.SIX_SIDES).forEach { (count, expected) ->
-            runComposeUiTest {
-                val state = GameState(Game.new(PlayerLayout.TWO, startingLife = 40), infoRowExpanded = false)
-                setContent { GameBoard(state = state) }
-                runOnIdle { state.openDialog(GameDialog.ChangeLayout) }
+    fun `dice can be rolled by their labels`() =
+        runComposeUiTest {
+            val state = GameState(Game.new(PlayerLayout.TWO, startingLife = 40), infoRowExpanded = false)
+            setContent { GameBoard(state = state) }
+            runOnIdle { state.openDialog(GameDialog.RollDice) }
 
-                onNodeWithText("$count").performClick()
-                onNodeWithContentDescription("one player at each end").assertExists()
-                onNodeWithContentDescription("everyone along the sides").performClick()
-
-                runOnIdle { assertEquals(expected, state.tileLayout) }
-            }
+            listOf(2, 4, 6, 8, 10, 12, 20).forEach { onNodeWithContentDescription("roll d$it").performClick() }
         }
-    }
 
     @Test
     fun `everything that can be tapped has a name`() =

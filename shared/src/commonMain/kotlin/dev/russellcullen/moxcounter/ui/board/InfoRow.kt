@@ -16,13 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
-import dev.russellcullen.moxcounter.shared.generated.resources.change_layout_label
 import dev.russellcullen.moxcounter.shared.generated.resources.dice
 import dev.russellcullen.moxcounter.shared.generated.resources.gem
-import dev.russellcullen.moxcounter.shared.generated.resources.group
 import dev.russellcullen.moxcounter.shared.generated.resources.hide_info_label
+import dev.russellcullen.moxcounter.shared.generated.resources.new_game_label
 import dev.russellcullen.moxcounter.shared.generated.resources.refresh
-import dev.russellcullen.moxcounter.shared.generated.resources.reset_game_label
 import dev.russellcullen.moxcounter.shared.generated.resources.roll_dice_label
 import dev.russellcullen.moxcounter.shared.generated.resources.show_info_label
 import dev.russellcullen.moxcounter.shared.generated.resources.shrink
@@ -33,8 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 fun InfoRow(
     modifier: Modifier = Modifier,
     onRowClose: () -> Unit,
-    onGameReset: () -> Unit,
-    onLayoutChange: () -> Unit,
+    onNewGame: () -> Unit,
     onDiceClick: () -> Unit,
 ) {
     Box(
@@ -47,11 +44,8 @@ fun InfoRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onLayoutChange) {
-                Icon(painterResource(Res.drawable.group), contentDescription = stringResource(Res.string.change_layout_label))
-            }
-            IconButton(onClick = onGameReset) {
-                Icon(painterResource(Res.drawable.refresh), contentDescription = stringResource(Res.string.reset_game_label))
+            IconButton(onClick = onNewGame) {
+                Icon(painterResource(Res.drawable.refresh), contentDescription = stringResource(Res.string.new_game_label))
             }
             IconButton(onClick = onDiceClick) {
                 Icon(

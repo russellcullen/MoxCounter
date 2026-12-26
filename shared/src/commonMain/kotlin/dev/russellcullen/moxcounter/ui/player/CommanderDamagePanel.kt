@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -64,7 +64,10 @@ private val BUTTON_HEIGHT = 48.dp
 private val STACKED_BUTTONS_MIN_HEIGHT = 144.dp
 
 // Below this width or height, a block has room only for its number.
-private val FULL_BLOCK_MIN_SIZE = 44.dp
+private val FULL_BLOCK_MIN_SIZE = 48.dp
+
+// Below this height, a block needs smaller text.
+private val LARGE_TEXT_MIN_HEIGHT = 60.dp
 
 /**
  * Fills a player's tile with a block for each commander that can damage them. Tapping a block adds
@@ -203,36 +206,49 @@ private fun DamageBlock(
                         contentDescription = label
                         stateDescription = if (isOwn) "$ownLabel, $damage" else "$damage"
                     },
+            contentAlignment = Alignment.Center,
         ) {
             val isCompact = minOf(maxWidth, maxHeight) < FULL_BLOCK_MIN_SIZE
-            Column(
-                modifier = Modifier.fillMaxWidth().align(Alignment.Center).clearAndSetSemantics {},
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            val isShort = maxHeight < LARGE_TEXT_MIN_HEIGHT
+            // The number is centered in every block, so the numbers line up. The other text is placed
+            // by its distance from the center, as line heights would add more space than short blocks have.
+            val sideTextOffset = if (isShort) 16.dp else 20.dp
+            if (isOwn && !isCompact) {
                 Text(
-                    text = "$damage",
-                    fontSize = if (isCompact) 18.sp else 28.sp,
-                    lineHeight = if (isCompact) 20.sp else 30.sp,
+                    modifier = Modifier.offset(y = -sideTextOffset).clearAndSetSemantics {},
+                    text = ownLabel,
+                    fontSize = if (isShort) 10.sp else 12.sp,
+                    letterSpacing = 0.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                    style =
-                        MaterialTheme.typography.bodyLarge.copy(
-                            shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                        ),
                 )
-                if (!isCompact) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (isOwn) {
-                            Text(text = ownLabel, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Text(text = if (removing) "—" else "+", fontSize = 14.sp, lineHeight = 14.sp)
-                    }
-                }
+            }
+            Text(
+                modifier = Modifier.clearAndSetSemantics {},
+                text = "$damage",
+                fontSize =
+                    when {
+                        isCompact -> 18.sp
+                        isShort -> 24.sp
+                        else -> 28.sp
+                    },
+                letterSpacing = 0.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Visible,
+                style =
+                    MaterialTheme.typography.bodyLarge.copy(
+                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                    ),
+            )
+            if (!isCompact) {
+                Text(
+                    modifier = Modifier.offset(y = sideTextOffset).clearAndSetSemantics {},
+                    text = if (removing) "—" else "+",
+                    fontSize = if (isShort) 12.sp else 14.sp,
+                    letterSpacing = 0.sp,
+                )
             }
         }
     }

@@ -163,7 +163,7 @@ jobs:
     needs: changes
     # Not repeated on main, to save Mac minutes.
     if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.ios != 'false' }}
-    runs-on: macos-26
+    runs-on: xcode-27 # The same as the iOS deploy, so problems show up here first.
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7

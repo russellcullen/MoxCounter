@@ -85,16 +85,20 @@ internal fun CommanderDamagePanel(
             val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
             Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
                 Column(
-                    modifier = Modifier.fillMaxHeight(),
+                    // A fixed width, so a long life total can't squeeze the blocks.
+                    modifier = Modifier.fillMaxHeight().width(if (stackButtons) BUTTON_WIDTH else BUTTON_WIDTH * 2 + BLOCK_SPACING),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    val life = "${player.totalLife}"
                     Text(
-                        text = "${player.totalLife}",
-                        fontSize = 32.sp,
+                        text = life,
+                        fontSize = if (life.length <= 2) 32.sp else 26.sp,
                         lineHeight = 36.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
                     )
                     val buttons = @Composable {
                         RemoveToggle(checked = removing, onCheckedChange = { removing = it })

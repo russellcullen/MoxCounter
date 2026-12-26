@@ -2,7 +2,7 @@ package dev.russellcullen.moxcounter.ui.board.dialog
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
@@ -82,7 +82,7 @@ private val diceIcons =
     )
 
 private const val ROLL_STEPS = 8
-private const val ROLL_MILLIS = 450
+private const val ROLL_MILLIS = 500
 
 /** Rolls dice in a card that floats over the board, centered on [center] in the window. */
 @Composable
@@ -165,9 +165,10 @@ private fun RollResult(
     // Flicker through other numbers first, so rolling the same number twice still looks like a roll.
     var flicker by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(rollCount) {
-        if (rollCount > 0) {
-            Animatable(0, Int.VectorConverter).animateTo(ROLL_STEPS, tween(ROLL_MILLIS, easing = LinearEasing)) {
-                flicker = if (value < ROLL_STEPS) (sides * value * 7 / ROLL_STEPS + value) % sides + 1 else null
+        if (result != null) {
+            val numbers = flickerNumbers(sides, result)
+            Animatable(0, Int.VectorConverter).animateTo(numbers.size, tween(ROLL_MILLIS, easing = LinearOutSlowInEasing)) {
+                flicker = numbers.getOrNull(value)
             }
             flicker = null
         }
@@ -209,6 +210,17 @@ private fun RollResult(
         )
     }
 }
+
+/** Random numbers to show before [result], each different from the one after it so every step is visible. */
+internal fun flickerNumbers(
+    sides: Int,
+    result: Int,
+): List<Int> =
+    generateSequence(result) { next ->
+        // Picks from every number but the next one.
+        val pick = Random.nextInt(1, sides)
+        if (pick < next) pick else pick + 1
+    }.drop(1).take(ROLL_STEPS).toList().reversed()
 
 /** Centers a popup on [center], moved as little as needed to fit inside the window. */
 internal class CenteredAt(

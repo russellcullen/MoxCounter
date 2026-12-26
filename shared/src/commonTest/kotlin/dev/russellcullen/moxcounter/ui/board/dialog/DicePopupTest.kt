@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class DicePopupTest {
@@ -66,6 +67,18 @@ class DicePopupTest {
 
             onNodeWithText("20").assertExists()
         }
+
+    @Test
+    fun `every die flickers through its own numbers`() {
+        listOf(2, 4, 6, 8, 10, 12, 20).forEach { sides ->
+            val shown = List(200) { flickerNumbers(sides, result = sides) }
+
+            assertEquals((1..sides).toSet(), shown.flatten().toSet())
+            shown.forEach { numbers ->
+                assertTrue((numbers + sides).zipWithNext().all { (a, b) -> a != b }, "d$sides repeats in $numbers")
+            }
+        }
+    }
 
     @Test
     fun `popup is centered but stays inside the window`() {

@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,12 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.game.LETHAL_COMMANDER_DAMAGE
@@ -76,39 +79,42 @@ internal fun CommanderDamagePanel(
     modifier: Modifier = Modifier,
 ) {
     var removing by remember { mutableStateOf(false) }
-    BoxWithConstraints(modifier.fillMaxSize().padding(GRID_UNIT)) {
-        val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
-        Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
-            Column(
-                modifier = Modifier.fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = "${player.totalLife}",
-                    fontSize = 32.sp,
-                    lineHeight = 36.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+    // The text has to fit the blocks, so it doesn't grow with the system's font size.
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
+        BoxWithConstraints(modifier.fillMaxSize().padding(GRID_UNIT)) {
+            val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
+            Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
+                Column(
+                    modifier = Modifier.fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "${player.totalLife}",
+                        fontSize = 32.sp,
+                        lineHeight = 36.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                    val buttons = @Composable {
+                        RemoveToggle(checked = removing, onCheckedChange = { removing = it })
+                        DoneButton(onClick = onDone)
+                    }
+                    if (stackButtons) {
+                        Column(verticalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
+                    }
+                }
+                DamageBlocks(
+                    modifier = Modifier.weight(1f),
+                    player = player,
+                    // Your own commander goes last, as it only matters when someone else controls it.
+                    sources = players.sortedBy { it.id == player.id },
+                    removing = removing,
+                    onDamageChange = onDamageChange,
                 )
-                val buttons = @Composable {
-                    RemoveToggle(checked = removing, onCheckedChange = { removing = it })
-                    DoneButton(onClick = onDone)
-                }
-                if (stackButtons) {
-                    Column(verticalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
-                }
             }
-            DamageBlocks(
-                modifier = Modifier.weight(1f),
-                player = player,
-                // Your own commander goes last, as it only matters when someone else controls it.
-                sources = players.sortedBy { it.id == player.id },
-                removing = removing,
-                onDamageChange = onDamageChange,
-            )
         }
     }
 }
@@ -195,15 +201,6 @@ private fun DamageBlock(
                     },
         ) {
             val isCompact = minOf(maxWidth, maxHeight) < FULL_BLOCK_MIN_SIZE
-            if (isOwn && !isCompact) {
-                Text(
-                    modifier = Modifier.padding(horizontal = 6.dp).clearAndSetSemantics {},
-                    text = ownLabel,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
             Column(
                 modifier = Modifier.fillMaxWidth().align(Alignment.Center).clearAndSetSemantics {},
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -222,7 +219,15 @@ private fun DamageBlock(
                         ),
                 )
                 if (!isCompact) {
-                    Text(text = if (removing) "—" else "+", fontSize = 14.sp, lineHeight = 14.sp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (isOwn) {
+                            Text(text = ownLabel, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(text = if (removing) "—" else "+", fontSize = 14.sp, lineHeight = 14.sp)
+                    }
                 }
             }
         }

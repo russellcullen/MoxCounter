@@ -1,7 +1,9 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -115,10 +118,10 @@ class CommanderDamagePanelTest {
         }
 
     @Test
-    fun `every block is large enough to tap in every seat`() {
+    fun `every block is large enough to tap in every seat, even with large text`() {
         PlayerLayout.entries.forEach { layout ->
             repeat(layout.numPlayers) { playerId ->
-                runBoardTest(layout) {
+                runBoardTest(layout, startingLife = 140, fontScale = 2f) {
                     openDamage(playerId)
                     val blocks = onAllNodesWithContentDescription("add damage").assertCountEquals(layout.numPlayers)
                     repeat(layout.numPlayers) { i ->
@@ -154,10 +157,16 @@ class CommanderDamagePanelTest {
         width: Int = 390,
         height: Int = 780,
         infoRowExpanded: Boolean = false,
+        startingLife: Int = 40,
+        fontScale: Float = 1f,
         block: suspend ComposeUiTest.(GameState) -> Unit,
     ) = runComposeUiTest {
-        val state = GameState(Game.new(layout, startingLife = 40), infoRowExpanded)
-        setContent { GameBoard(modifier = Modifier.size(width.dp, height.dp), state = state) }
+        val state = GameState(Game.new(layout, startingLife), infoRowExpanded)
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                GameBoard(modifier = Modifier.size(width.dp, height.dp), state = state)
+            }
+        }
         block(state)
     }
 }

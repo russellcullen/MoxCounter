@@ -59,6 +59,23 @@ class DicePopupTest {
         }
 
     @Test
+    fun `result stays hidden until the die stops rolling`() =
+        runPopupTest {
+            onNodeWithContentDescription("roll d6").performClick()
+            onNodeWithText("6").assertExists()
+            mainClock.autoAdvance = false
+
+            onNodeWithContentDescription("roll d6").performClick()
+
+            repeat(10) {
+                mainClock.advanceTimeByFrame()
+                onNodeWithText("6").assertDoesNotExist()
+            }
+            mainClock.advanceTimeBy(1000)
+            onNodeWithText("6").assertExists()
+        }
+
+    @Test
     fun `a d20 is ready to roll at first`() =
         runPopupTest {
             assertEquals(0, random.rolls)

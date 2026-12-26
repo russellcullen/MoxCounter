@@ -163,16 +163,16 @@ private fun RollResult(
     onClick: () -> Unit,
 ) {
     // Flicker through other numbers first, so rolling the same number twice still looks like a roll.
-    var flicker by remember { mutableStateOf<Int?>(null) }
+    // Starting over with each roll keeps its result hidden from the very first frame.
+    val numbers = remember(rollCount) { result?.let { flickerNumbers(sides, it) }.orEmpty() }
+    var step by remember(rollCount) { mutableIntStateOf(0) }
     LaunchedEffect(rollCount) {
-        if (result != null) {
-            val numbers = flickerNumbers(sides, result)
-            Animatable(0, Int.VectorConverter).animateTo(numbers.size, tween(ROLL_MILLIS, easing = LinearEasing)) {
-                flicker = numbers.getOrNull(value)
-            }
-            flicker = null
+        Animatable(0, Int.VectorConverter).animateTo(numbers.size, tween(ROLL_MILLIS, easing = LinearEasing)) {
+            step = value
         }
+        step = numbers.size
     }
+    val flicker = numbers.getOrNull(step)
     val finalText = result?.toString() ?: stringResource(Res.string.die_name, sides)
     Box(
         modifier =
@@ -193,12 +193,12 @@ private fun RollResult(
             tint = MaterialTheme.colorScheme.primary,
         )
         Text(
-            // Screen readers get the final number right away, without the flicker.
+            // Screen readers skip the flicker. Clearing the text makes a repeated number count as a change.
             modifier =
                 Modifier
                     .alpha(if (flicker == null) 1f else 0.5f)
                     .clearAndSetSemantics {
-                        text = AnnotatedString(finalText)
+                        text = AnnotatedString(if (flicker == null) finalText else "")
                         liveRegion = LiveRegionMode.Polite
                     },
             text = flicker?.toString() ?: finalText,

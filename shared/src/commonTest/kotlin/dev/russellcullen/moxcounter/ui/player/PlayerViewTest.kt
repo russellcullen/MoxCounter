@@ -2,6 +2,9 @@ package dev.russellcullen.moxcounter.ui.player
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -33,23 +36,29 @@ class PlayerViewTest {
                     damage.foldIndexed(Game.new(PlayerLayout.SIX_SIDES, startingLife = 105)) { i, game, amount ->
                         game.changeCommanderDamage(playerId = 0, fromId = i + 1, delta = amount)
                     }
+                var player by mutableStateOf(game.players.first())
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 2f)) {
                         PlayerView(
                             modifier = Modifier.size(width.dp, height.dp),
-                            player = game.players.first(),
+                            player = player,
                             playersById = game.players.associateBy { it.id },
                             onLifeChange = {},
                         )
                     }
                 }
 
-                val life = onNodeWithText("40", useUnmergedTree = true).getBoundsInRoot()
+                runOnIdle { player = player.changeLife(-10) }
+
+                val life = onNodeWithText("30", useUnmergedTree = true).getBoundsInRoot()
+                val change = onNodeWithText("−10", useUnmergedTree = true).getBoundsInRoot()
                 assertTrue(life.fits(width, height), "life at $life")
+                assertTrue(change.fits(width, height), "change at $change")
                 damage.forEach {
                     val badge = onNodeWithText("$it", useUnmergedTree = true).getBoundsInRoot()
                     assertTrue(badge.fits(width, height), "$it at $badge")
                     assertFalse(badge.overlaps(life), "$it at $badge covers the life total at $life")
+                    assertFalse(badge.overlaps(change), "$it at $badge covers the change at $change")
                 }
                 onNodeWithContentDescription("commander damage", useUnmergedTree = true).assertExists()
             }

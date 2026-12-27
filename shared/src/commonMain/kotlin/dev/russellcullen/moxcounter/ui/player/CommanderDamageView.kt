@@ -4,9 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -18,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
@@ -28,19 +30,16 @@ import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val MAX_CELL_WIDTH = 18.dp
+private const val CELLS_PER_ROW = 3
+private val CELL_WIDTH = 17.dp
 private val CELL_HEIGHT = 16.dp
-
-// Space for the icon and the color picker's button, which share the top of the tile with the damage.
-private val RESERVED_WIDTH = 88.dp
 
 /**
  * Opens the commander damage counters, and shows the damage taken so far in a strip beside its icon.
- * The strip stays on one line, so it takes the same small space on every tile.
+ * The strip wraps instead of growing towards the life total, so it stays in the corner of every tile.
  */
 @Composable
 fun CommanderDamageView(
-    tileWidth: Dp,
     modifier: Modifier = Modifier,
     damageByColor: Map<Color, Int> = emptyMap(),
     onAssignCommanderDamage: () -> Unit = {},
@@ -61,41 +60,52 @@ fun CommanderDamageView(
             tint = LocalContentColor.current,
         )
         if (damageTaken.isNotEmpty()) {
-            DamageStrip(
-                damageByColor = damageTaken,
-                cellWidth = minOf((tileWidth - RESERVED_WIDTH) / damageTaken.size, MAX_CELL_WIDTH),
-            )
+            DamageStrip(damageTaken)
         }
     }
 }
 
-/** The damage from each commander, side by side in a single outline. */
+/** The damage from each commander in a single outline. A shorter second row stretches to fill it. */
 @Composable
-private fun DamageStrip(
-    damageByColor: Map<Color, Int>,
-    cellWidth: Dp,
-) {
+private fun DamageStrip(damageByColor: Map<Color, Int>) {
+    val rows = damageByColor.toList().let { it.chunked(if (it.size == 4) 2 else CELLS_PER_ROW) }
     // The white behind the cells shows as the outline and the lines between them.
-    Row(
-        modifier = Modifier.background(Color.White, RoundedCornerShape(GRID_UNIT / 2)).padding(1.dp).clip(RoundedCornerShape(3.dp)),
-        horizontalArrangement = Arrangement.spacedBy(1.dp),
+    Column(
+        modifier =
+            Modifier
+                .background(Color.White, RoundedCornerShape(GRID_UNIT / 2))
+                .padding(1.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .width((CELL_WIDTH + 1.dp) * rows.first().size - 1.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        damageByColor.forEach { (color, damage) ->
-            Box(
-                modifier = Modifier.size(width = cellWidth - 1.dp, height = CELL_HEIGHT).background(color),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "$damage",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    letterSpacing = 0.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                )
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                row.forEach { (color, damage) -> DamageCell(color, damage, Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+@Composable
+private fun DamageCell(
+    color: Color,
+    damage: Int,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.height(CELL_HEIGHT).background(color),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "$damage",
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            letterSpacing = 0.sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+        )
     }
 }

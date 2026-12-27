@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,8 +41,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -188,7 +186,6 @@ private fun LifePanel(
             fontSize = lifeFontSize(digits = "${player.totalLife}".length, tileWidth = maxWidth, tileHeight = maxHeight),
         )
         CommanderDamageView(
-            tileWidth = maxWidth,
             damageByColor =
                 player.commanderDamage.mapKeys { (k) ->
                     playersById[k]?.color ?: Color.Transparent
@@ -228,28 +225,7 @@ private fun LifeCounter(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Bottom,
-        ) {
-            Text(
-                text = diff.formatAsDiff().orEmpty(),
-                textAlign = TextAlign.Center,
-                style =
-                    MaterialTheme.typography.headlineSmall.copy(
-                        lineHeightStyle =
-                            LineHeightStyle(
-                                LineHeightStyle.Alignment.Bottom,
-                                trim = LineHeightStyle.Trim.None,
-                            ),
-                    ),
-                fontSize = maxOf(14f, fontSize.value * 0.17f).sp,
-                lineHeight = maxOf(18f, fontSize.value * 0.2f).sp,
-                maxLines = 1,
-                overflow = TextOverflow.Visible,
-            )
-        }
+        Spacer(modifier = Modifier.weight(1f))
         Row(
             modifier = Modifier,
             verticalAlignment = Alignment.CenterVertically,
@@ -261,7 +237,19 @@ private fun LifeCounter(
             LifeTotal("$life", fontSize)
             Text(modifier = Modifier.clearAndSetSemantics {}, text = "+", fontSize = signSize)
         }
-        Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
+        // Below the total, as the space above is for the commander damage and the menu button.
+        Box(modifier = Modifier.weight(1f)) {
+            Text(
+                // Moves into the empty space under the digits, so it also fits the shortest tiles.
+                modifier = Modifier.offset(y = -(fontSize.value * 0.1f).dp),
+                text = diff.formatAsDiff().orEmpty(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontSize = maxOf(14f, fontSize.value * 0.17f).sp,
+                lineHeight = maxOf(18f, fontSize.value * 0.2f).sp,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+            )
+        }
     }
 }
 
@@ -274,7 +262,7 @@ private fun LifeTotal(
         modifier = Modifier.wrapContentHeight(),
         text = text,
         fontSize = fontSize,
-        // Leaves room above it for the recent change, even on the shortest tiles.
+        // Leaves room below it for the recent change, even on the shortest tiles.
         lineHeight = fontSize,
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,

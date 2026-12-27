@@ -235,12 +235,9 @@ private fun LifeCounter(
 }
 
 @Composable
-internal fun LifeTotal(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+private fun LifeTotal(text: String) {
     Text(
-        modifier = modifier.wrapContentHeight(),
+        modifier = Modifier.wrapContentHeight(),
         text = text,
         fontSize = if (text.length <= 2) 48.sp else 40.sp,
         fontFamily = FontFamily.Monospace,

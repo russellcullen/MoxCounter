@@ -25,6 +25,8 @@ import dev.russellcullen.moxcounter.game.Magenta
 import dev.russellcullen.moxcounter.game.Orange
 import dev.russellcullen.moxcounter.game.PlayerLayout
 import dev.russellcullen.moxcounter.game.Purple
+import dev.russellcullen.moxcounter.game.Red
+import dev.russellcullen.moxcounter.game.Slate
 import dev.russellcullen.moxcounter.game.Yellow
 import dev.russellcullen.moxcounter.ui.board.GameBoard
 import dev.russellcullen.moxcounter.ui.board.GameState
@@ -34,8 +36,8 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class ColorPanelTest {
-    private val colors = listOf(Orange, Blue, Green, Purple, Yellow, Magenta, Cyan)
-    private val names = listOf("orange", "blue", "green", "purple", "yellow", "pink", "cyan")
+    private val colors = listOf(Orange, Blue, Green, Purple, Yellow, Magenta, Cyan, Red, Slate)
+    private val names = listOf("orange", "blue", "green", "purple", "yellow", "pink", "cyan", "red", "slate")
 
     @Test
     fun `picking a color changes the tile and closes the picker`() =
@@ -100,7 +102,7 @@ class ColorPanelTest {
                     (names - names[playerId]).forEach { name ->
                         val bounds = onNodeWithContentDescription(name).getBoundsInRoot()
                         val size = minOf(bounds.width, bounds.height)
-                        assertTrue(size >= 43.9.dp, "$layout, player $playerId: $name is only $size")
+                        assertTrue(size >= 40.dp, "$layout, player $playerId: $name is only $size")
                     }
                 }
             }

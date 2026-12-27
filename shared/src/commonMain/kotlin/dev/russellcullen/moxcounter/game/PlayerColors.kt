@@ -18,16 +18,19 @@ package dev.russellcullen.moxcounter.game
 
 import androidx.compose.ui.graphics.Color
 
-val Orange = Color(0xFFEA580C)
+val Red = Color(0xFFA3121F)
+val Orange = Color(0xFFE04E0A)
 val Yellow = Color(0xFFCA8A04)
-val Green = Color(0xFF16A34A)
-val Cyan = Color(0xFF06B6D4)
+val Green = Color(0xFF128F46)
+val Cyan = Color(0xFF069FBF)
 val Blue = Color(0xFF1D4ED8)
-val Purple = Color(0xFF9333EA)
+val Purple = Color(0xFFA44DF7)
 val Magenta = Color(0xFFEC4899)
+val Slate = Color(0xFF4A5160)
 
 val PlayerColors: List<Color> =
     listOf(
+        Red,
         Orange,
         Yellow,
         Green,
@@ -35,4 +38,5 @@ val PlayerColors: List<Color> =
         Blue,
         Purple,
         Magenta,
+        Slate,
     )

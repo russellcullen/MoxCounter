@@ -94,6 +94,16 @@ class ColorPanelTest {
         }
 
     @Test
+    fun `closing the menu closes the picker`() =
+        runBoardTest(PlayerLayout.TWO) { state ->
+            openColors(playerId = 0)
+            runOnIdle { state.hideInfoRow() }
+
+            onAllNodesWithContentDescription("keep color").assertCountEquals(0)
+            onAllNodesWithContentDescription("lose life").assertCountEquals(2)
+        }
+
+    @Test
     fun `every color is large enough to tap in every seat, even with large text`() {
         PlayerLayout.entries.forEach { layout ->
             repeat(layout.numPlayers) { playerId ->

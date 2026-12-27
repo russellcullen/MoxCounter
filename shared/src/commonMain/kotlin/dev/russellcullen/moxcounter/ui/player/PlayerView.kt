@@ -8,11 +8,12 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,16 +32,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.game.Player
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
@@ -51,7 +57,15 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val COMMANDER_DAMAGE_WIDTH_FRACTION = 0.25f
+private const val MAX_LIFE_FONT_SIZE = 160f
+private const val LIFE_DIGIT_WIDTH_EM = 0.6f
+
+// The life total and its signs together take up to about half the tile's width. This is the signs' share.
+private val LIFE_SIGNS_WIDTH = 56.dp
+
+/** A minus sign as wide as the plus, unlike a hyphen or a dash. */
+internal const val MINUS = "−"
+internal const val PLUS = "+"
 
 /** What a player's tile is showing. */
 private enum class TileContent { LIFE, COMMANDER_DAMAGE, COLORS }
@@ -76,6 +90,10 @@ fun PlayerView(
 
     var content by remember { mutableStateOf(TileContent.LIFE) }
     val assigningDamage = content == TileContent.COMMANDER_DAMAGE
+
+    LaunchedEffect(canChangeColor) {
+        if (!canChangeColor && content == TileContent.COLORS) content = TileContent.LIFE
+    }
 
     val isDead = player.totalLife <= 0
 
@@ -106,37 +124,40 @@ fun PlayerView(
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead || assigningDamage },
     ) {
-        when (content) {
-            TileContent.LIFE -> {
-                LifePanel(
-                    player = player,
-                    playersById = playersById,
-                    recentChange = diff,
-                    canChangeColor = canChangeColor,
-                    onLifeChange = onLifeChange,
-                    onAssignCommanderDamage = { content = TileContent.COMMANDER_DAMAGE },
-                    onPickColor = { content = TileContent.COLORS },
-                )
-            }
+        // The text has to fit the tile, so it doesn't grow with the system's font size.
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
+            when (content) {
+                TileContent.LIFE -> {
+                    LifePanel(
+                        player = player,
+                        playersById = playersById,
+                        recentChange = diff,
+                        canChangeColor = canChangeColor,
+                        onLifeChange = onLifeChange,
+                        onAssignCommanderDamage = { content = TileContent.COMMANDER_DAMAGE },
+                        onPickColor = { content = TileContent.COLORS },
+                    )
+                }
 
-            TileContent.COMMANDER_DAMAGE -> {
-                CommanderDamagePanel(
-                    player = player,
-                    players = playersById.values,
-                    onDamageChange = onCommanderDamageChange,
-                    onDone = { content = TileContent.LIFE },
-                )
-            }
+                TileContent.COMMANDER_DAMAGE -> {
+                    CommanderDamagePanel(
+                        player = player,
+                        players = playersById.values,
+                        onDamageChange = onCommanderDamageChange,
+                        onDone = { content = TileContent.LIFE },
+                    )
+                }
 
-            TileContent.COLORS -> {
-                ColorPanel(
-                    player = player,
-                    onColorPick = {
-                        onColorChange(it)
-                        content = TileContent.LIFE
-                    },
-                    onCancel = { content = TileContent.LIFE },
-                )
+                TileContent.COLORS -> {
+                    ColorPanel(
+                        player = player,
+                        onColorPick = {
+                            onColorChange(it)
+                            content = TileContent.LIFE
+                        },
+                        onCancel = { content = TileContent.LIFE },
+                    )
+                }
             }
         }
     }
@@ -153,15 +174,17 @@ private fun LifePanel(
     onAssignCommanderDamage: () -> Unit,
     onPickColor: () -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         CounterButtonOverlay(
             showNegative = player.totalLife > 0,
             onValueChange = onLifeChange,
         )
-        LifeCounter(diff = recentChange, text = player.totalLife.toString())
+        LifeCounter(
+            life = player.totalLife,
+            diff = recentChange,
+            fontSize = lifeFontSize(digits = "${player.totalLife}".length, tileWidth = maxWidth, tileHeight = maxHeight),
+        )
         CommanderDamageView(
-            modifier = Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION),
-            totalPlayers = playersById.size,
             damageByColor =
                 player.commanderDamage.mapKeys { (k) ->
                     playersById[k]?.color ?: Color.Transparent
@@ -191,55 +214,55 @@ private fun LifePanel(
 
 @Composable
 private fun LifeCounter(
+    life: Int,
     diff: Int,
-    text: String,
+    fontSize: TextUnit,
 ) {
+    val signSize = maxOf(20f, fontSize.value * 0.36f).sp
     Column(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Bottom,
-        ) {
-            Text(
-                text = diff.formatAsDiff().orEmpty(),
-                textAlign = TextAlign.Center,
-                style =
-                    MaterialTheme.typography.headlineSmall.copy(
-                        lineHeightStyle =
-                            LineHeightStyle(
-                                LineHeightStyle.Alignment.Bottom,
-                                trim = LineHeightStyle.Trim.None,
-                            ),
-                    ),
-                fontSize = 14.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Visible,
-            )
-        }
+        Spacer(modifier = Modifier.weight(1f))
         Row(
             modifier = Modifier,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(GRID_UNIT * 2),
         ) {
             // The tap areas already have labels, so screen readers can skip these signs.
-            Text(modifier = Modifier.clearAndSetSemantics {}, text = "—")
-            LifeTotal(text)
-            Text(modifier = Modifier.clearAndSetSemantics {}, text = "+")
+            // At zero there is no life left to lose, but the sign keeps its space so the total stays centered.
+            Text(modifier = Modifier.alpha(if (life > 0) 1f else 0f).clearAndSetSemantics {}, text = MINUS, fontSize = signSize)
+            LifeTotal("$life", fontSize)
+            Text(modifier = Modifier.clearAndSetSemantics {}, text = PLUS, fontSize = signSize)
         }
-        Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
+        // Below the total, as the space above is for the commander damage and the menu button.
+        Box(modifier = Modifier.weight(1f)) {
+            Text(
+                // Moves into the empty space under the digits, so it also fits the shortest tiles.
+                modifier = Modifier.offset(y = -(fontSize.value * 0.1f).dp),
+                text = diff.formatAsDiff().orEmpty(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontSize = maxOf(14f, fontSize.value * 0.17f).sp,
+                lineHeight = maxOf(18f, fontSize.value * 0.2f).sp,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+            )
+        }
     }
 }
 
 @Composable
-private fun LifeTotal(text: String) {
+private fun LifeTotal(
+    text: String,
+    fontSize: TextUnit,
+) {
     Text(
         modifier = Modifier.wrapContentHeight(),
         text = text,
-        fontSize = if (text.length <= 2) 48.sp else 40.sp,
+        fontSize = fontSize,
+        // Leaves room below it for the recent change, even on the shortest tiles.
+        lineHeight = fontSize,
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
@@ -251,9 +274,23 @@ private fun LifeTotal(text: String) {
     )
 }
 
+/** The largest life total that leaves room for its signs, the recent change and the commander damage. */
+private fun lifeFontSize(
+    digits: Int,
+    tileWidth: Dp,
+    tileHeight: Dp,
+): TextUnit {
+    // One digit gets the same size as two, so the total doesn't jump at ten.
+    val widthInEm = maxOf(digits, 2) * LIFE_DIGIT_WIDTH_EM
+    val byWidth = (tileWidth / 2 - LIFE_SIGNS_WIDTH).value / widthInEm
+    val byHeight = tileHeight.value / 2
+    val smallest = if (digits <= 2) 48f else 40f
+    return minOf(byWidth, byHeight, MAX_LIFE_FONT_SIZE).coerceAtLeast(smallest).sp
+}
+
 private fun Int.formatAsDiff(): String? =
     when {
         this == 0 -> null
-        this > 0 -> "+$this"
-        else -> this.toString()
+        this > 0 -> "$PLUS$this"
+        else -> "$MINUS${-this}"
     }

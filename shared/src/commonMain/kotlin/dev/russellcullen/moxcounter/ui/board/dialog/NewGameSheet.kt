@@ -153,6 +153,8 @@ private fun RowScope.SeatsOption(
     onClick: () -> Unit,
 ) {
     PickerOption(
+        // Labels can wrap differently, but the options should match.
+        modifier = Modifier.fillMaxHeight(),
         selected = selected,
         onClick = onClick,
     ) {

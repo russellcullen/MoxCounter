@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,14 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -108,27 +105,24 @@ internal fun CommanderDamagePanel(
     modifier: Modifier = Modifier,
 ) {
     var removing by remember { mutableStateOf(false) }
-    // The text has to fit the blocks, so it doesn't grow with the system's font size.
-    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
-        BoxWithConstraints(modifier.fillMaxSize().padding(GRID_UNIT)) {
-            val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
-            Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
-                PanelControls(
-                    life = player.totalLife,
-                    stackButtons = stackButtons,
-                    removing = removing,
-                    onRemovingChange = { removing = it },
-                    onDone = onDone,
-                )
-                DamageBlocks(
-                    modifier = Modifier.weight(1f),
-                    player = player,
-                    // Your own commander goes last, as it only matters when someone else controls it.
-                    sources = players.sortedBy { it.id == player.id },
-                    removing = removing,
-                    onDamageChange = onDamageChange,
-                )
-            }
+    BoxWithConstraints(modifier.fillMaxSize().padding(GRID_UNIT)) {
+        val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
+        Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
+            PanelControls(
+                life = player.totalLife,
+                stackButtons = stackButtons,
+                removing = removing,
+                onRemovingChange = { removing = it },
+                onDone = onDone,
+            )
+            DamageBlocks(
+                modifier = Modifier.weight(1f),
+                player = player,
+                // Your own commander goes last, as it only matters when someone else controls it.
+                sources = players.sortedBy { it.id == player.id },
+                removing = removing,
+                onDamageChange = onDamageChange,
+            )
         }
     }
 }
@@ -255,7 +249,7 @@ private fun DamageBlock(
                 text = BlockText.fitting(maxWidth, maxHeight),
                 damage = damage,
                 label = ownLabel.takeIf { isOwn },
-                sign = if (removing) "—" else "+",
+                sign = if (removing) MINUS else PLUS,
             )
         }
     }

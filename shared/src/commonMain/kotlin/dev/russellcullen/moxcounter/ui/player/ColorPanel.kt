@@ -43,6 +43,7 @@ import dev.russellcullen.moxcounter.shared.generated.resources.color_red
 import dev.russellcullen.moxcounter.shared.generated.resources.color_slate
 import dev.russellcullen.moxcounter.shared.generated.resources.color_yellow
 import dev.russellcullen.moxcounter.shared.generated.resources.keep_color_label
+import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import org.jetbrains.compose.resources.stringResource
 
 private const val ROWS = 2
@@ -77,7 +78,8 @@ internal fun ColorPanel(
             modifier
                 .fillMaxSize()
                 .clickable(role = Role.Button, onClick = onCancel)
-                .semantics { contentDescription = keepLabel },
+                .semantics { contentDescription = keepLabel }
+                .padding(GRID_UNIT / 2),
         contentAlignment = Alignment.Center,
     ) {
         val swatchSize = minOf(maxWidth / columns, maxHeight / ROWS, MAX_SWATCH_SIZE)

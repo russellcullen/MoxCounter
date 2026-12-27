@@ -29,10 +29,10 @@ class GameBoardTest {
             setContent { GameBoard(state = state) }
 
             runOnIdle { state.changeLife(playerId = 0, delta = -20) }
-            onAllNodesWithText("-20").assertCountEquals(1)
+            onAllNodesWithText("−20").assertCountEquals(1)
             // Let the recent change settle, so 20 becomes the baseline.
             mainClock.advanceTimeBy(3000)
-            onAllNodesWithText("-20").assertCountEquals(0)
+            onAllNodesWithText("−20").assertCountEquals(0)
 
             runOnIdle { state.startNewGame(startingLife = 40) }
 

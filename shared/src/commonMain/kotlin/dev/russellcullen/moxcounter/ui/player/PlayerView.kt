@@ -65,6 +65,7 @@ private val LIFE_SIGNS_WIDTH = 56.dp
 
 /** A minus sign as wide as the plus, unlike a hyphen or a dash. */
 internal const val MINUS = "−"
+internal const val PLUS = "+"
 
 /** What a player's tile is showing. */
 private enum class TileContent { LIFE, COMMANDER_DAMAGE, COLORS }
@@ -235,7 +236,7 @@ private fun LifeCounter(
             // At zero there is no life left to lose, but the sign keeps its space so the total stays centered.
             Text(modifier = Modifier.alpha(if (life > 0) 1f else 0f).clearAndSetSemantics {}, text = MINUS, fontSize = signSize)
             LifeTotal("$life", fontSize)
-            Text(modifier = Modifier.clearAndSetSemantics {}, text = "+", fontSize = signSize)
+            Text(modifier = Modifier.clearAndSetSemantics {}, text = PLUS, fontSize = signSize)
         }
         // Below the total, as the space above is for the commander damage and the menu button.
         Box(modifier = Modifier.weight(1f)) {
@@ -292,6 +293,6 @@ private fun lifeFontSize(
 private fun Int.formatAsDiff(): String? =
     when {
         this == 0 -> null
-        this > 0 -> "+$this"
+        this > 0 -> "$PLUS$this"
         else -> "$MINUS${-this}"
     }

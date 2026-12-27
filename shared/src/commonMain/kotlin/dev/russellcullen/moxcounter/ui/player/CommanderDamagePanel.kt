@@ -249,7 +249,7 @@ private fun DamageBlock(
                 text = BlockText.fitting(maxWidth, maxHeight),
                 damage = damage,
                 label = ownLabel.takeIf { isOwn },
-                sign = if (removing) MINUS else "+",
+                sign = if (removing) MINUS else PLUS,
             )
         }
     }

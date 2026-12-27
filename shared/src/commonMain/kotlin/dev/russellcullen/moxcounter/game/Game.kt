@@ -31,6 +31,24 @@ data class Game(
         delta: Int,
     ): Game = updatePlayer(playerId) { it.changeCommanderDamage(fromId, delta) }
 
+    /** Gives a player [color]. Whoever has it gets the player's old color, so no two players match. */
+    fun changeColor(
+        playerId: Int,
+        color: Color,
+    ): Game {
+        val oldColor = players.first { it.id == playerId }.color
+        return copy(
+            players =
+                players.map {
+                    when {
+                        it.id == playerId -> it.copy(color = color)
+                        it.color == color -> it.copy(color = oldColor)
+                        else -> it
+                    }
+                },
+        )
+    }
+
     private fun updatePlayer(
         playerId: Int,
         update: (Player) -> Player,

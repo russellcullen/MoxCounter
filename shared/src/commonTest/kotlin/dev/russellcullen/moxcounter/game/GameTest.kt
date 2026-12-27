@@ -27,6 +27,24 @@ class GameTest {
     }
 
     @Test
+    fun `changing to a color nobody has only affects the given player`() {
+        val unused = PlayerColors.first { color -> game.players.none { it.color == color } }
+
+        val changed = game.changeColor(playerId = 1, color = unused)
+
+        assertEquals(game.players.map { if (it.id == 1) it.copy(color = unused) else it }, changed.players)
+    }
+
+    @Test
+    fun `changing to another player's color trades with them`() {
+        val (first, second, third, fourth) = game.players.map { it.color }
+
+        val changed = game.changeColor(playerId = 1, color = fourth)
+
+        assertEquals(listOf(first, fourth, third, second), changed.players.map { it.color })
+    }
+
+    @Test
     fun `restart clears life and damage but keeps the players`() {
         val restarted =
             game

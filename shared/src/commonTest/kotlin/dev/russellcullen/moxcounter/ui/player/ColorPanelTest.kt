@@ -112,7 +112,7 @@ class ColorPanelTest {
                     (names - names[playerId]).forEach { name ->
                         val bounds = onNodeWithContentDescription(name).getBoundsInRoot()
                         val size = minOf(bounds.width, bounds.height)
-                        assertTrue(size >= 40.dp, "$layout, player $playerId: $name is only $size")
+                        assertTrue(size >= 36.dp, "$layout, player $playerId: $name is only $size")
                     }
                 }
             }

@@ -150,8 +150,6 @@ fun PlayerView(
 
                 TileContent.COLORS -> {
                     ColorPanel(
-                        // Keeps the colors off the border.
-                        modifier = Modifier.padding(if (isDead) GRID_UNIT / 2 else 0.dp),
                         player = player,
                         onColorPick = {
                             onColorChange(it)

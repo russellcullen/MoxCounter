@@ -19,12 +19,17 @@ package dev.russellcullen.moxcounter.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
-/** The app is always dark, whatever the system setting. */
+/**
+ * The app is always dark, whatever the system setting. Text and icons are pure white, which is easier
+ * to read on the player colors than Material's off-white.
+ */
 @Composable
 fun MoxCounterTheme(content: @Composable () -> Unit) {
+    val colorScheme = dynamicDarkColorScheme() ?: darkColorScheme()
     MaterialTheme(
-        colorScheme = dynamicDarkColorScheme() ?: darkColorScheme(),
+        colorScheme = colorScheme.copy(onBackground = Color.White, onSurface = Color.White),
         typography = Typography,
         content = content,
     )

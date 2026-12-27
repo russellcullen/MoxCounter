@@ -103,8 +103,6 @@ fun PlayerView(
     Surface(
         modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
         color = bgColor,
-        // Pure white is easier to read on the player colors than the theme's off-white.
-        contentColor = if (assigningDamage) MaterialTheme.colorScheme.onSurface else Color.White,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead || assigningDamage },
     ) {

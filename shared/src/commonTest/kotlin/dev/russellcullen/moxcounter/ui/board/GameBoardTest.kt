@@ -5,14 +5,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.russellcullen.moxcounter.game.Game
 import dev.russellcullen.moxcounter.game.PlayerLayout
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -29,7 +34,7 @@ class GameBoardTest {
             mainClock.advanceTimeBy(3000)
             onAllNodesWithText("-20").assertCountEquals(0)
 
-            runOnIdle { state.reset(startingLife = 40) }
+            runOnIdle { state.startNewGame(startingLife = 40) }
 
             onAllNodesWithText("+20").assertCountEquals(0)
             onAllNodesWithText("40").assertCountEquals(4)
@@ -46,5 +51,35 @@ class GameBoardTest {
             val offsetX = (button.left + button.right - board.left - board.right).value / 2
             val offsetY = (button.top + button.bottom - board.top - board.bottom).value / 2
             assertTrue(abs(offsetX) <= 1f && abs(offsetY) <= 1f, "Button is $offsetX, $offsetY from the center")
+        }
+
+    @Test
+    fun `dice float over the middle of the board`() =
+        runComposeUiTest {
+            val state = GameState(Game.new(PlayerLayout.SIX_ENDS, startingLife = 40), infoRowExpanded = true)
+            setContent { GameBoard(modifier = Modifier.fillMaxSize(), state = state) }
+            val button = onNodeWithContentDescription("roll dice")
+            val bar = button.getBoundsInRoot()
+
+            button.performClick()
+
+            val popup = onNode(isPopup()).getBoundsInRoot()
+            val offsetY = (popup.top + popup.bottom - bar.top - bar.bottom).value / 2
+            assertTrue(abs(offsetY) <= 1f, "Dice are $offsetY from the middle")
+        }
+
+    @Test
+    fun `new game sheet changes the board and closes`() =
+        runComposeUiTest {
+            val state = GameState(Game.new(PlayerLayout.FOUR_ENDS, startingLife = 40), infoRowExpanded = true)
+            setContent { GameBoard(modifier = Modifier.fillMaxSize(), state = state) }
+
+            onNodeWithContentDescription("new game").performClick()
+            onNodeWithText("3").performClick()
+            onNodeWithText("Start new game").performScrollTo().performClick()
+
+            waitUntil { state.dialog == null }
+            assertEquals(PlayerLayout.THREE, state.tileLayout)
+            onAllNodesWithText("40").assertCountEquals(3)
         }
 }

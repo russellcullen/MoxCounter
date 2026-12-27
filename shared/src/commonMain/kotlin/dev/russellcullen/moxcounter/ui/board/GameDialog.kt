@@ -6,10 +6,7 @@ import androidx.compose.runtime.Stable
 @Stable
 sealed class GameDialog {
     @Immutable
-    data object ChangeLayout : GameDialog()
-
-    @Immutable
-    data object ResetGame : GameDialog()
+    data object NewGame : GameDialog()
 
     @Immutable
     data object RollDice : GameDialog()

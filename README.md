@@ -25,14 +25,14 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 - Damage comes off your life total automatically, and color-coded badges on your tile show who dealt it.
 
 **Table setup**
-- Tap the gem on the board to change the players, reset the game or roll dice.
+- Tap the gem on the board to start a new game or roll dice.
 - 2–6 players, with each tile rotated to face the person using it.
 - With 4 or 6 players, choose between everyone along the sides or a seat at each end of the table.
 - Start at 20, 30, 40 or 60 life. The app opens ready for a four-player Commander game at 40.
 
 **Extras**
-- Changing the layout or resetting the game sweeps a highlight around the table and stops on a random player, which is handy for deciding who goes first.
-- Roll a d2, d4, d6, d8, d10, d12 or d20.
+- Starting a new game sweeps a highlight around the table and stops on a random player, which is handy for deciding who goes first.
+- Roll a d2, d4, d6, d8, d10, d12 or d20 with one tap.
 - The game continues where you left off when you reopen the app.
 - The screen stays on while the app is open.
 - No accounts, ads or network access.
@@ -92,7 +92,7 @@ Inside `commonMain`, `game` holds the rules, players and layouts. `ui/board` hol
 
 ### How state flows
 
-[`GameState`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/board/GameState.kt) is the single source of truth for the current game and the open dialog. Its properties are Compose state with private setters, so every change goes through a method such as `changeLife` or `reset`. The game itself is an immutable [`Game`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/game/Game.kt) with the players, the layout and the rules for changing them.
+[`GameState`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/ui/board/GameState.kt) is the single source of truth for the current game and the open dialog. Its properties are Compose state with private setters, so every change goes through a method such as `changeLife` or `startNewGame`. The game itself is an immutable [`Game`](shared/src/commonMain/kotlin/dev/russellcullen/moxcounter/game/Game.kt) with the players, the layout and the rules for changing them.
 
 State goes down to composables as immutable values, and events come back up as callbacks. When a player taps their tile, `PlayerView` reports only the change, such as -1. `GameState` applies it to the latest `Game`, so quick changes can't overwrite each other.
 

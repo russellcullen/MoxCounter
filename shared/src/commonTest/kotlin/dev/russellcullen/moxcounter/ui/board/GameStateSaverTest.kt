@@ -21,8 +21,8 @@ class GameStateSaverTest {
     fun `game in progress is restored`() {
         val (original, restored) =
             saveAndRestore {
-                changeLayout(PlayerLayout.SIX_SIDES)
-                reset(startingLife = 30)
+                startNewGame(layout = PlayerLayout.SIX_SIDES)
+                startNewGame(startingLife = 30)
                 changeLife(playerId = 0, delta = -18)
                 changeCommanderDamage(playerId = 1, fromId = 0, delta = 7)
                 changeCommanderDamage(playerId = 1, fromId = 4, delta = 2)
@@ -35,9 +35,9 @@ class GameStateSaverTest {
 
     @Test
     fun `starting life is restored`() {
-        val (_, restored) = saveAndRestore { reset(startingLife = 20) }
+        val (_, restored) = saveAndRestore { startNewGame(startingLife = 20) }
 
-        restored.changeLayout(PlayerLayout.THREE)
+        restored.startNewGame(layout = PlayerLayout.THREE)
 
         assertEquals(listOf(20, 20, 20), restored.players.map { it.life })
     }

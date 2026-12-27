@@ -16,16 +16,15 @@ class InfoRowTest {
             setContent {
                 InfoRow(
                     onRowClose = { actions += "close" },
-                    onGameReset = { actions += "reset" },
-                    onLayoutChange = { actions += "layout" },
+                    onNewGame = { actions += "new game" },
                     onDiceClick = { actions += "dice" },
                 )
             }
 
-            listOf("hide settings", "reset game", "change players", "roll dice").forEach {
+            listOf("hide settings", "new game", "roll dice").forEach {
                 onNodeWithContentDescription(it).performClick()
             }
 
-            runOnIdle { assertEquals(listOf("close", "reset", "layout", "dice"), actions) }
+            runOnIdle { assertEquals(listOf("close", "new game", "dice"), actions) }
         }
 }

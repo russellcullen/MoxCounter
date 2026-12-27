@@ -46,6 +46,8 @@ internal fun <T> LayoutGrid(
     infoRow: @Composable () -> Unit = {},
     infoButton: @Composable () -> Unit = {},
     infoRowExpanded: Boolean = false,
+    /** Called with the center of the info row, in the window, when it moves. */
+    onInfoCenterChange: (IntOffset) -> Unit = {},
     itemContent: @Composable (T) -> Unit,
 ) {
     Box(modifier) {
@@ -65,6 +67,7 @@ internal fun <T> LayoutGrid(
                     Box(
                         Modifier.fillMaxWidth().onGloballyPositioned { coords ->
                             infoCenter = coords.positionInParent() + coords.size.center.toOffset()
+                            onInfoCenterChange(coords.localToWindow(coords.size.center.toOffset()).round())
                         },
                     ) {
                         // Named in full, as the enclosing column's version doesn't apply inside the box.

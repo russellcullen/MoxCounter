@@ -24,8 +24,8 @@ class GameStoreTest {
         val store = FakeGameStore()
         val before =
             launch(store) {
-                changeLayout(PlayerLayout.SIX_SIDES)
-                reset(startingLife = 30)
+                startNewGame(layout = PlayerLayout.SIX_SIDES)
+                startNewGame(startingLife = 30)
                 changeLife(playerId = 0, delta = -18)
                 changeCommanderDamage(playerId = 1, fromId = 0, delta = 7)
                 changeCommanderDamage(playerId = 1, fromId = 4, delta = 2)
@@ -43,9 +43,9 @@ class GameStoreTest {
         launch(store) {
             players.forEach { changeLife(it.id, delta = -20) }
         }
-        launch(store) { reset(startingLife = 20) }
+        launch(store) { startNewGame(startingLife = 20) }
 
-        val after = launch(store) { changeLayout(PlayerLayout.THREE) }
+        val after = launch(store) { startNewGame(layout = PlayerLayout.THREE) }
 
         assertEquals(listOf(20, 20, 20), after.players.map { it.life })
     }
@@ -61,7 +61,7 @@ class GameStoreTest {
     fun `every layout is stored`() {
         PlayerLayout.entries.forEach { layout ->
             val store = FakeGameStore()
-            launch(store) { changeLayout(layout) }
+            launch(store) { startNewGame(layout = layout) }
 
             assertEquals(layout, launch(store).tileLayout)
         }

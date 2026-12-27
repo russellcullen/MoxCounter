@@ -101,7 +101,7 @@ class CommanderDamagePanelTest {
     fun `a new game closes the damage counters`() =
         runBoardTest(PlayerLayout.TWO) { state ->
             openDamage(playerId = 0)
-            runOnIdle { state.reset(startingLife = 40) }
+            runOnIdle { state.startNewGame(startingLife = 40) }
 
             onAllNodesWithText("Done").assertCountEquals(0)
         }

@@ -214,16 +214,20 @@ private fun RollResult(
     }
 }
 
-/** Random numbers to show before [result], each different from the one after it so every step is visible. */
+/**
+ * Random numbers to show before [result], which isn't in the list: [RollResult] shows it once these run out.
+ * Each number differs from the one shown after it, so every step is visible.
+ */
 internal fun flickerNumbers(
     sides: Int,
     result: Int,
 ): List<Int> =
-    generateSequence(result) { next ->
-        // Picks from every number but the next one.
-        val pick = Random.nextInt(1, sides)
-        if (pick < next) pick else pick + 1
-    }.drop(1).take(ROLL_STEPS).toList().reversed()
+    // Works backwards from the result, so the last number differs from it too.
+    generateSequence(result) { shownAfter -> (1..sides).filter { it != shownAfter }.random() }
+        .drop(1) // The result itself.
+        .take(ROLL_STEPS)
+        .toList()
+        .reversed()
 
 /** Centers a popup on [center], moved as little as needed to fit inside the window. */
 internal class CenteredAt(

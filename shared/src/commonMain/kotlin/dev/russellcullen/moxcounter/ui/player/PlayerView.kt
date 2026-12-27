@@ -33,9 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -258,7 +256,7 @@ private fun LifeTotal(
     fontSize: TextUnit,
 ) {
     Text(
-        modifier = Modifier.wrapContentHeight(),
+        modifier = Modifier.wrapContentHeight().rotateWithShadow(),
         text = text,
         fontSize = fontSize,
         // Leaves room below it for the recent change, even on the shortest tiles.
@@ -267,10 +265,7 @@ private fun LifeTotal(
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         overflow = TextOverflow.Visible,
-        style =
-            MaterialTheme.typography.displayLarge.copy(
-                shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-            ),
+        style = MaterialTheme.typography.displayLarge.copy(shadow = NumberShadow),
     )
 }
 

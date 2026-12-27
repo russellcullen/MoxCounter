@@ -28,9 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -268,6 +266,7 @@ private fun DamageBlockText(
 ) {
     Box(modifier = Modifier.fillMaxSize().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         Text(
+            modifier = Modifier.rotateWithShadow(),
             text = "$damage",
             fontSize = text.numberSize,
             letterSpacing = 0.sp,
@@ -275,10 +274,7 @@ private fun DamageBlockText(
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Visible,
-            style =
-                MaterialTheme.typography.bodyLarge.copy(
-                    shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                ),
+            style = MaterialTheme.typography.bodyLarge.copy(shadow = NumberShadow),
         )
         // Placed by distance from the center, as line heights would add more space than short blocks have.
         if (label != null && text != BlockText.NUMBER_ONLY) {

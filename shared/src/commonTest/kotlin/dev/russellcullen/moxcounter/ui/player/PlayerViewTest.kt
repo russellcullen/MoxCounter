@@ -56,6 +56,30 @@ class PlayerViewTest {
         }
     }
 
+    @Test
+    fun `life total grows with the tile`() {
+        val heights =
+            listOf(smallestEnd, 374 to 183, 374 to 390).map { (width, height) ->
+                var textHeight = 0.dp
+                runComposeUiTest {
+                    val player = Game.new(PlayerLayout.TWO, startingLife = 40).players.first()
+                    setContent {
+                        PlayerView(
+                            modifier = Modifier.size(width.dp, height.dp),
+                            player = player,
+                            playersById = mapOf(player.id to player),
+                            onLifeChange = {},
+                        )
+                    }
+                    val life = onNodeWithText("40", useUnmergedTree = true).getBoundsInRoot()
+                    assertTrue(life.fits(width, height), "life at $life")
+                    textHeight = life.bottom - life.top
+                }
+                textHeight
+            }
+        assertTrue(heights[0] < heights[1] && heights[1] < heights[2], "Heights are $heights")
+    }
+
     private fun DpRect.fits(
         width: Int,
         height: Int,

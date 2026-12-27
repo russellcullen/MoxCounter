@@ -1,32 +1,24 @@
 package dev.russellcullen.moxcounter.ui.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
@@ -36,90 +28,74 @@ import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val BADGES_BESIDE_ICON = 3
+private val MAX_CELL_WIDTH = 18.dp
+private val CELL_HEIGHT = 16.dp
+
+// Space for the icon and the color picker's button, which share the top of the tile with the damage.
+private val RESERVED_WIDTH = 88.dp
 
 /**
- * Opens the commander damage counters, and shows the damage taken so far below its icon.
- *
- * @param compact Puts the first badges beside the icon instead, to keep them all clear of the life total on small tiles.
+ * Opens the commander damage counters, and shows the damage taken so far in a strip beside its icon.
+ * The strip stays on one line, so it takes the same small space on every tile.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CommanderDamageView(
+    tileWidth: Dp,
     modifier: Modifier = Modifier,
-    totalPlayers: Int,
     damageByColor: Map<Color, Int> = emptyMap(),
-    compact: Boolean = false,
     onAssignCommanderDamage: () -> Unit = {},
 ) {
-    val badges = damageByColor.filter { it.value > 0 }.toList()
-    Column(
+    val damageTaken = damageByColor.filterValues { it > 0 }
+    Row(
         modifier =
             modifier
                 .clip(RoundedCornerShape(GRID_UNIT))
                 .clickable { onAssignCommanderDamage() }
                 .padding(GRID_UNIT / 2),
-        verticalArrangement = Arrangement.spacedBy(GRID_UNIT / 2),
-        horizontalAlignment = if (compact) Alignment.Start else Alignment.CenterHorizontally,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (compact) {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                CommanderDamageIcon()
-                badges.take(BADGES_BESIDE_ICON).forEach { (color, damage) ->
-                    DamageBadge(color, damage, Modifier.padding(top = GRID_UNIT))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                badges.drop(BADGES_BESIDE_ICON).forEach { (color, damage) -> DamageBadge(color, damage) }
-            }
-        } else {
-            CommanderDamageIcon()
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                maxItemsInEachRow = totalPlayers / 2,
-            ) {
-                badges.forEach { (color, damage) -> DamageBadge(color, damage) }
-            }
+        Icon(
+            modifier = Modifier.padding(start = GRID_UNIT, top = GRID_UNIT, bottom = GRID_UNIT, end = GRID_UNIT / 2).size(28.dp),
+            painter = painterResource(Res.drawable.skullcrown),
+            contentDescription = stringResource(Res.string.commander_damage_label),
+            tint = LocalContentColor.current,
+        )
+        if (damageTaken.isNotEmpty()) {
+            DamageStrip(
+                damageByColor = damageTaken,
+                cellWidth = minOf((tileWidth - RESERVED_WIDTH) / damageTaken.size, MAX_CELL_WIDTH),
+            )
         }
     }
 }
 
+/** The damage from each commander, side by side in a single outline. */
 @Composable
-private fun CommanderDamageIcon() {
-    Icon(
-        modifier = Modifier.padding(GRID_UNIT).size(28.dp),
-        painter = painterResource(Res.drawable.skullcrown),
-        contentDescription = stringResource(Res.string.commander_damage_label),
-        tint = LocalContentColor.current,
-    )
-}
-
-@Composable
-private fun DamageBadge(
-    color: Color,
-    damage: Int,
-    modifier: Modifier = Modifier,
+private fun DamageStrip(
+    damageByColor: Map<Color, Int>,
+    cellWidth: Dp,
 ) {
-    Box(
-        modifier =
-            modifier
-                .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(GRID_UNIT / 2))
-                .background(color, shape = RoundedCornerShape(GRID_UNIT / 2))
-                .size(22.dp),
-        contentAlignment = Alignment.Center,
+    // The white behind the cells shows as the outline and the lines between them.
+    Row(
+        modifier = Modifier.background(Color.White, RoundedCornerShape(GRID_UNIT / 2)).padding(1.dp).clip(RoundedCornerShape(3.dp)),
+        horizontalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        Text(
-            text = damage.toString(),
-            fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Visible,
-            style =
-                LocalTextStyle.current.copy(
-                    shadow = Shadow(offset = Offset(1f, 1f), blurRadius = 1f),
-                ),
-        )
+        damageByColor.forEach { (color, damage) ->
+            Box(
+                modifier = Modifier.size(width = cellWidth - 1.dp, height = CELL_HEIGHT).background(color),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "$damage",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    letterSpacing = 0.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                )
+            }
+        }
     }
 }

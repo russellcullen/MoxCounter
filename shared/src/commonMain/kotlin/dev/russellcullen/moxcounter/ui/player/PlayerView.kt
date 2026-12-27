@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.game.Player
@@ -57,11 +59,11 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val COMMANDER_DAMAGE_WIDTH_FRACTION = 0.25f
+private const val MAX_LIFE_FONT_SIZE = 160f
+private const val LIFE_DIGIT_WIDTH_EM = 0.6f
 
-// Smaller tiles don't have room for commander damage from every player below its icon.
-private val ROOMY_TILE_WIDTH = 232.dp
-private val ROOMY_TILE_HEIGHT = 102.dp
+// The life total and its signs together take up to about half the tile's width. This is the signs' share.
+private val LIFE_SIGNS_WIDTH = 56.dp
 
 /** A minus sign as wide as the plus, unlike a hyphen or a dash. */
 internal const val MINUS = "−"
@@ -176,16 +178,17 @@ private fun LifePanel(
     onPickColor: () -> Unit,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isRoomy = maxWidth >= ROOMY_TILE_WIDTH && maxHeight >= ROOMY_TILE_HEIGHT
         CounterButtonOverlay(
             showNegative = player.totalLife > 0,
             onValueChange = onLifeChange,
         )
-        LifeCounter(life = player.totalLife, diff = recentChange)
+        LifeCounter(
+            life = player.totalLife,
+            diff = recentChange,
+            fontSize = lifeFontSize(digits = "${player.totalLife}".length, tileWidth = maxWidth, tileHeight = maxHeight),
+        )
         CommanderDamageView(
-            modifier = if (isRoomy) Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION) else Modifier,
-            compact = !isRoomy,
-            totalPlayers = playersById.size,
+            tileWidth = maxWidth,
             damageByColor =
                 player.commanderDamage.mapKeys { (k) ->
                     playersById[k]?.color ?: Color.Transparent
@@ -217,7 +220,9 @@ private fun LifePanel(
 private fun LifeCounter(
     life: Int,
     diff: Int,
+    fontSize: TextUnit,
 ) {
+    val signSize = maxOf(20f, fontSize.value * 0.36f).sp
     Column(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
@@ -239,8 +244,8 @@ private fun LifeCounter(
                                 trim = LineHeightStyle.Trim.None,
                             ),
                     ),
-                fontSize = 14.sp,
-                lineHeight = 18.sp,
+                fontSize = maxOf(14f, fontSize.value * 0.17f).sp,
+                lineHeight = maxOf(18f, fontSize.value * 0.2f).sp,
                 maxLines = 1,
                 overflow = TextOverflow.Visible,
             )
@@ -252,22 +257,25 @@ private fun LifeCounter(
         ) {
             // The tap areas already have labels, so screen readers can skip these signs.
             // At zero there is no life left to lose, but the sign keeps its space so the total stays centered.
-            Text(modifier = Modifier.alpha(if (life > 0) 1f else 0f).clearAndSetSemantics {}, text = MINUS, fontSize = 20.sp)
-            LifeTotal("$life")
-            Text(modifier = Modifier.clearAndSetSemantics {}, text = "+", fontSize = 20.sp)
+            Text(modifier = Modifier.alpha(if (life > 0) 1f else 0f).clearAndSetSemantics {}, text = MINUS, fontSize = signSize)
+            LifeTotal("$life", fontSize)
+            Text(modifier = Modifier.clearAndSetSemantics {}, text = "+", fontSize = signSize)
         }
         Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
     }
 }
 
 @Composable
-private fun LifeTotal(text: String) {
+private fun LifeTotal(
+    text: String,
+    fontSize: TextUnit,
+) {
     Text(
         modifier = Modifier.wrapContentHeight(),
         text = text,
-        fontSize = if (text.length <= 2) 48.sp else 40.sp,
+        fontSize = fontSize,
         // Leaves room above it for the recent change, even on the shortest tiles.
-        lineHeight = 48.sp,
+        lineHeight = fontSize,
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
@@ -277,6 +285,20 @@ private fun LifeTotal(text: String) {
                 shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
             ),
     )
+}
+
+/** The largest life total that leaves room for its signs, the recent change and the commander damage. */
+private fun lifeFontSize(
+    digits: Int,
+    tileWidth: Dp,
+    tileHeight: Dp,
+): TextUnit {
+    // One digit gets the same size as two, so the total doesn't jump at ten.
+    val widthInEm = maxOf(digits, 2) * LIFE_DIGIT_WIDTH_EM
+    val byWidth = (tileWidth / 2 - LIFE_SIGNS_WIDTH).value / widthInEm
+    val byHeight = tileHeight.value / 2
+    val smallest = if (digits <= 2) 48f else 40f
+    return minOf(byWidth, byHeight, MAX_LIFE_FONT_SIZE).coerceAtLeast(smallest).sp
 }
 
 private fun Int.formatAsDiff(): String? =

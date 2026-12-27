@@ -69,16 +69,6 @@ class GameTest {
     }
 
     @Test
-    fun `games saved with replaced colors get the new shades`() {
-        val oldColors = listOf(0xFFEA580C, 0xFFCA8A04, 0xFF16A34A, 0xFF06B6D4, 0xFF1D4ED8, 0xFF9333EA)
-        val players = oldColors.mapIndexed { id, color -> "$id,40,${color.toInt()}" }
-
-        val decoded = Game.decode("40,SIX_ENDS;" + players.joinToString(";"))
-
-        assertEquals(listOf(Orange, Yellow, Green, Cyan, Blue, Purple), decoded?.players?.map { it.color })
-    }
-
-    @Test
     fun `decode rejects invalid games`() {
         val player = "40,-1"
         assertNotNull(Game.decode("40,TWO;0,$player;1,$player,0,5"))

@@ -107,7 +107,7 @@ private fun List<String>.toPlayer(): Player? {
     return Player(
         id = id,
         life = life,
-        color = Color(color).let { ReplacedColors[it] ?: it },
+        color = Color(color),
         commanderDamage = values.drop(3).chunked(2).associate { (fromId, damage) -> fromId to damage },
     )
 }

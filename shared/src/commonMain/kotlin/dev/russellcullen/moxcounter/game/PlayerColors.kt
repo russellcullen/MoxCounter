@@ -40,12 +40,3 @@ val PlayerColors: List<Color> =
         Magenta,
         Slate,
     )
-
-/** Shades that older versions saved in games, and the ones that replaced them. */
-internal val ReplacedColors: Map<Color, Color> =
-    mapOf(
-        Color(0xFFEA580C) to Orange,
-        Color(0xFF16A34A) to Green,
-        Color(0xFF06B6D4) to Cyan,
-        Color(0xFF9333EA) to Purple,
-    )

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,7 +51,7 @@ fun PlayerView(
     player: Player,
     playersById: Map<Int, Player>,
     onLifeChange: (delta: Int) -> Unit,
-    onAssignCommanderDamage: () -> Unit = {},
+    onCommanderDamageChange: (fromId: Int, delta: Int) -> Unit = { _, _ -> },
 ) {
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
@@ -59,11 +60,16 @@ fun PlayerView(
         lastLife = player.life
     }
 
+    var assigningDamage by remember { mutableStateOf(false) }
+
     val isDead = player.totalLife <= 0
-    val value = player.totalLife
 
     val bgColor =
         when {
+            assigningDamage -> {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            }
+
             isDead -> {
                 Color.Transparent
             }
@@ -83,27 +89,52 @@ fun PlayerView(
         modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
         color = bgColor,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
-        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead },
+        border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead || assigningDamage },
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            CounterButtonOverlay(
-                showNegative = value > 0,
-                onValueChange = onLifeChange,
+        if (assigningDamage) {
+            CommanderDamagePanel(
+                player = player,
+                players = playersById.values,
+                onDamageChange = onCommanderDamageChange,
+                onDone = { assigningDamage = false },
             )
-            LifeCounter(diff = diff, text = value.toString())
-        }
-        Row(modifier = Modifier.fillMaxSize()) {
-            CommanderDamageView(
-                modifier = Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION),
-                totalPlayers = playersById.size,
-                damageByColor =
-                    player.commanderDamage.mapKeys { (k) ->
-                        playersById[k]?.color ?: Color.Transparent
-                    },
-                onAssignCommanderDamage = onAssignCommanderDamage,
+        } else {
+            LifePanel(
+                player = player,
+                playersById = playersById,
+                recentChange = diff,
+                onLifeChange = onLifeChange,
+                onAssignCommanderDamage = { assigningDamage = true },
             )
         }
-        if (isDead) {
+    }
+}
+
+/** Fills a player's tile with their life total and the commander damage they have taken. */
+@Composable
+private fun LifePanel(
+    player: Player,
+    playersById: Map<Int, Player>,
+    recentChange: Int,
+    onLifeChange: (delta: Int) -> Unit,
+    onAssignCommanderDamage: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        CounterButtonOverlay(
+            showNegative = player.totalLife > 0,
+            onValueChange = onLifeChange,
+        )
+        LifeCounter(diff = recentChange, text = player.totalLife.toString())
+        CommanderDamageView(
+            modifier = Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION),
+            totalPlayers = playersById.size,
+            damageByColor =
+                player.commanderDamage.mapKeys { (k) ->
+                    playersById[k]?.color ?: Color.Transparent
+                },
+            onAssignCommanderDamage = onAssignCommanderDamage,
+        )
+        if (player.totalLife <= 0) {
             Icon(
                 modifier = Modifier.padding(GRID_UNIT * 2).fillMaxSize(),
                 tint = Color.White.copy(alpha = 0.1f),

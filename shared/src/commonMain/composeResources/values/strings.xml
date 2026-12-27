@@ -7,7 +7,8 @@
     <string name="seats_each_end">One player at each end</string>
     <string name="seats_sides">Everyone on the sides</string>
     <string name="seats_one_end">One player at the end</string>
-    <string name="commander_dmg_title">Assign Damage</string>
+    <string name="done_cta">Done</string>
+    <string name="own_commander_label">You</string>
     <string name="show_info_label">show settings</string>
     <string name="hide_info_label">hide settings</string>
     <string name="new_game_label">new game</string>
@@ -19,4 +20,5 @@
     <string name="remove_damage_label">remove damage</string>
     <string name="die_name">d%1$d</string>
     <string name="roll_die_label">roll d%1$d</string>
+    <string name="remove_mode_label">remove instead of add</string>
 </resources>

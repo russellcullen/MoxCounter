@@ -215,7 +215,7 @@ private fun RollResult(
 }
 
 /**
- * Random numbers to show before [result], which isn't in the list: [RollResult] shows it once these run out.
+ * Random numbers to show before [result]. Once these run out, [RollResult] shows the result itself.
  * Each number differs from the one shown after it, so every step is visible.
  */
 internal fun flickerNumbers(

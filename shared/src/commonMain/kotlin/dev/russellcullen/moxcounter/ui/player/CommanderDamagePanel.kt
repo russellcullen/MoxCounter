@@ -2,6 +2,7 @@ package dev.russellcullen.moxcounter.ui.player
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +40,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.game.LETHAL_COMMANDER_DAMAGE
@@ -63,11 +66,34 @@ private val BUTTON_HEIGHT = 48.dp
 // The least height that fits the life total above two stacked buttons.
 private val STACKED_BUTTONS_MIN_HEIGHT = 144.dp
 
-// Below this width or height, a block has room only for its number.
-private val FULL_BLOCK_MIN_SIZE = 48.dp
+/**
+ * The text that fits in a block of a certain size.
+ *
+ * @property sideOffset How far the label and sign are from the center of the block.
+ */
+private enum class BlockText(
+    val numberSize: TextUnit,
+    val labelSize: TextUnit = TextUnit.Unspecified,
+    val signSize: TextUnit = TextUnit.Unspecified,
+    val sideOffset: Dp = 0.dp,
+) {
+    NUMBER_ONLY(numberSize = 18.sp),
+    SMALL(numberSize = 24.sp, labelSize = 10.sp, signSize = 12.sp, sideOffset = 16.dp),
+    LARGE(numberSize = 28.sp, labelSize = 12.sp, signSize = 14.sp, sideOffset = 20.dp),
+    ;
 
-// Below this height, a block needs smaller text.
-private val LARGE_TEXT_MIN_HEIGHT = 60.dp
+    companion object {
+        fun fitting(
+            width: Dp,
+            height: Dp,
+        ): BlockText =
+            when {
+                minOf(width, height) < 48.dp -> NUMBER_ONLY
+                height < 60.dp -> SMALL
+                else -> LARGE
+            }
+    }
+}
 
 /**
  * Fills a player's tile with a block for each commander that can damage them. Tapping a block adds
@@ -87,32 +113,13 @@ internal fun CommanderDamagePanel(
         BoxWithConstraints(modifier.fillMaxSize().padding(GRID_UNIT)) {
             val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
             Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
-                Column(
-                    // A fixed width, so a long life total can't squeeze the blocks.
-                    modifier = Modifier.fillMaxHeight().width(if (stackButtons) BUTTON_WIDTH else BUTTON_WIDTH * 2 + BLOCK_SPACING),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    val life = "${player.totalLife}"
-                    Text(
-                        text = life,
-                        fontSize = if (life.length <= 2) 32.sp else 26.sp,
-                        lineHeight = 36.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                    )
-                    val buttons = @Composable {
-                        RemoveToggle(checked = removing, onCheckedChange = { removing = it })
-                        DoneButton(onClick = onDone)
-                    }
-                    if (stackButtons) {
-                        Column(verticalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
-                    }
-                }
+                PanelControls(
+                    life = player.totalLife,
+                    stackButtons = stackButtons,
+                    removing = removing,
+                    onRemovingChange = { removing = it },
+                    onDone = onDone,
+                )
                 DamageBlocks(
                     modifier = Modifier.weight(1f),
                     player = player,
@@ -122,6 +129,43 @@ internal fun CommanderDamagePanel(
                     onDamageChange = onDamageChange,
                 )
             }
+        }
+    }
+}
+
+/** The player's life total, above the buttons for the whole panel. */
+@Composable
+private fun PanelControls(
+    life: Int,
+    stackButtons: Boolean,
+    removing: Boolean,
+    onRemovingChange: (Boolean) -> Unit,
+    onDone: () -> Unit,
+) {
+    Column(
+        // A fixed width, so a long life total can't squeeze the blocks.
+        modifier = Modifier.fillMaxHeight().width(if (stackButtons) BUTTON_WIDTH else BUTTON_WIDTH * 2 + BLOCK_SPACING),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val lifeText = "$life"
+        Text(
+            text = lifeText,
+            fontSize = if (lifeText.length <= 2) 32.sp else 26.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+        )
+        val buttons = @Composable {
+            RemoveToggle(checked = removing, onCheckedChange = onRemovingChange)
+            DoneButton(onClick = onDone)
+        }
+        if (stackButtons) {
+            Column(verticalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
         }
     }
 }
@@ -206,50 +250,60 @@ private fun DamageBlock(
                         contentDescription = label
                         stateDescription = if (isOwn) "$ownLabel, $damage" else "$damage"
                     },
-            contentAlignment = Alignment.Center,
         ) {
-            val isCompact = minOf(maxWidth, maxHeight) < FULL_BLOCK_MIN_SIZE
-            val isShort = maxHeight < LARGE_TEXT_MIN_HEIGHT
-            // The number is centered in every block, so the numbers line up. The other text is placed
-            // by its distance from the center, as line heights would add more space than short blocks have.
-            val sideTextOffset = if (isShort) 16.dp else 20.dp
-            if (isOwn && !isCompact) {
-                Text(
-                    modifier = Modifier.offset(y = -sideTextOffset).clearAndSetSemantics {},
-                    text = ownLabel,
-                    fontSize = if (isShort) 10.sp else 12.sp,
-                    letterSpacing = 0.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
-            }
+            DamageBlockText(
+                text = BlockText.fitting(maxWidth, maxHeight),
+                damage = damage,
+                label = ownLabel.takeIf { isOwn },
+                sign = if (removing) "—" else "+",
+            )
+        }
+    }
+}
+
+/**
+ * The [damage] in the center of a block, so the numbers line up across blocks, with the [label]
+ * above it and the [sign] below. The block describes itself, so screen readers skip these.
+ */
+@Composable
+private fun DamageBlockText(
+    text: BlockText,
+    damage: Int,
+    label: String?,
+    sign: String,
+) {
+    Box(modifier = Modifier.fillMaxSize().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        Text(
+            text = "$damage",
+            fontSize = text.numberSize,
+            letterSpacing = 0.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+            style =
+                MaterialTheme.typography.bodyLarge.copy(
+                    shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+                ),
+        )
+        // Placed by distance from the center, as line heights would add more space than short blocks have.
+        if (label != null && text != BlockText.NUMBER_ONLY) {
             Text(
-                modifier = Modifier.clearAndSetSemantics {},
-                text = "$damage",
-                fontSize =
-                    when {
-                        isCompact -> 18.sp
-                        isShort -> 24.sp
-                        else -> 28.sp
-                    },
+                modifier = Modifier.offset(y = -text.sideOffset),
+                text = label,
+                fontSize = text.labelSize,
                 letterSpacing = 0.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Visible,
-                style =
-                    MaterialTheme.typography.bodyLarge.copy(
-                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                    ),
             )
-            if (!isCompact) {
-                Text(
-                    modifier = Modifier.offset(y = sideTextOffset).clearAndSetSemantics {},
-                    text = if (removing) "—" else "+",
-                    fontSize = if (isShort) 12.sp else 14.sp,
-                    letterSpacing = 0.sp,
-                )
-            }
+        }
+        if (text != BlockText.NUMBER_ONLY) {
+            Text(
+                modifier = Modifier.offset(y = text.sideOffset),
+                text = sign,
+                fontSize = text.signSize,
+                letterSpacing = 0.sp,
+            )
         }
     }
 }

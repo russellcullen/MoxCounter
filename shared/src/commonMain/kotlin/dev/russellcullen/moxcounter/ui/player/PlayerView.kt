@@ -63,7 +63,6 @@ fun PlayerView(
     var assigningDamage by remember { mutableStateOf(false) }
 
     val isDead = player.totalLife <= 0
-    val value = player.totalLife
 
     val bgColor =
         when {
@@ -99,27 +98,43 @@ fun PlayerView(
                 onDamageChange = onCommanderDamageChange,
                 onDone = { assigningDamage = false },
             )
-            return@Surface
-        }
-        Box(modifier = Modifier.fillMaxSize()) {
-            CounterButtonOverlay(
-                showNegative = value > 0,
-                onValueChange = onLifeChange,
-            )
-            LifeCounter(diff = diff, text = value.toString())
-        }
-        Row(modifier = Modifier.fillMaxSize()) {
-            CommanderDamageView(
-                modifier = Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION),
-                totalPlayers = playersById.size,
-                damageByColor =
-                    player.commanderDamage.mapKeys { (k) ->
-                        playersById[k]?.color ?: Color.Transparent
-                    },
+        } else {
+            LifePanel(
+                player = player,
+                playersById = playersById,
+                recentChange = diff,
+                onLifeChange = onLifeChange,
                 onAssignCommanderDamage = { assigningDamage = true },
             )
         }
-        if (isDead) {
+    }
+}
+
+/** Fills a player's tile with their life total and the commander damage they have taken. */
+@Composable
+private fun LifePanel(
+    player: Player,
+    playersById: Map<Int, Player>,
+    recentChange: Int,
+    onLifeChange: (delta: Int) -> Unit,
+    onAssignCommanderDamage: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        CounterButtonOverlay(
+            showNegative = player.totalLife > 0,
+            onValueChange = onLifeChange,
+        )
+        LifeCounter(diff = recentChange, text = player.totalLife.toString())
+        CommanderDamageView(
+            modifier = Modifier.fillMaxWidth(COMMANDER_DAMAGE_WIDTH_FRACTION),
+            totalPlayers = playersById.size,
+            damageByColor =
+                player.commanderDamage.mapKeys { (k) ->
+                    playersById[k]?.color ?: Color.Transparent
+                },
+            onAssignCommanderDamage = onAssignCommanderDamage,
+        )
+        if (player.totalLife <= 0) {
             Icon(
                 modifier = Modifier.padding(GRID_UNIT * 2).fillMaxSize(),
                 tint = Color.White.copy(alpha = 0.1f),

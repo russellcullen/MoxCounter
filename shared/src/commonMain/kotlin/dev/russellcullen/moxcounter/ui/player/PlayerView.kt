@@ -103,6 +103,8 @@ fun PlayerView(
     Surface(
         modifier = modifier.fillMaxSize().padding(GRID_UNIT / 2),
         color = bgColor,
+        // Pure white is easier to read on the player colors than the theme's off-white.
+        contentColor = if (assigningDamage) MaterialTheme.colorScheme.onSurface else Color.White,
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead || assigningDamage },
     ) {
@@ -235,12 +237,9 @@ private fun LifeCounter(
 }
 
 @Composable
-internal fun LifeTotal(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+private fun LifeTotal(text: String) {
     Text(
-        modifier = modifier.wrapContentHeight(),
+        modifier = Modifier.wrapContentHeight(),
         text = text,
         fontSize = if (text.length <= 2) 48.sp else 40.sp,
         fontFamily = FontFamily.Monospace,

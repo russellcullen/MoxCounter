@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -74,7 +73,7 @@ fun CommanderDamageView(
                     Box(
                         modifier =
                             Modifier
-                                .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(GRID_UNIT / 2))
+                                .border(1.dp, LocalContentColor.current, RoundedCornerShape(GRID_UNIT / 2))
                                 .background(color, shape = RoundedCornerShape(GRID_UNIT / 2))
                                 .size(22.dp),
                         contentAlignment = Alignment.Center,

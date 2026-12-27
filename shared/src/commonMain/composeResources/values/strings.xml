@@ -18,6 +18,7 @@
     <string name="lose_life_label">lose life</string>
     <string name="change_color_label">change color</string>
     <string name="keep_color_label">keep color</string>
+    <string name="color_red">red</string>
     <string name="color_orange">orange</string>
     <string name="color_yellow">yellow</string>
     <string name="color_green">green</string>
@@ -25,6 +26,7 @@
     <string name="color_blue">blue</string>
     <string name="color_purple">purple</string>
     <string name="color_pink">pink</string>
+    <string name="color_slate">slate</string>
     <string name="add_damage_label">add damage</string>
     <string name="remove_damage_label">remove damage</string>
     <string name="die_name">d%1$d</string>

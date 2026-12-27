@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -50,7 +49,6 @@ import dev.russellcullen.moxcounter.shared.generated.resources.start_game_cta
 import dev.russellcullen.moxcounter.shared.generated.resources.starting_life_heading
 import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
-import dev.russellcullen.moxcounter.ui.theme.ITEM_SPACING
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -133,33 +131,13 @@ private fun NewGameForm(
 }
 
 @Composable
-private fun PickerRow(
-    title: String,
-    options: @Composable RowScope.() -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(ITEM_SPACING)) {
-        Text(
-            modifier = Modifier.semantics { heading() },
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING),
-            content = options,
-        )
-    }
-}
-
-@Composable
 private fun RowScope.NumberOption(
     number: Int,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     PickerOption(
-        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+        modifier = Modifier.heightIn(min = 52.dp),
         selected = selected,
         onClick = onClick,
     ) {
@@ -175,7 +153,6 @@ private fun RowScope.SeatsOption(
     onClick: () -> Unit,
 ) {
     PickerOption(
-        modifier = Modifier.weight(1f),
         selected = selected,
         onClick = onClick,
     ) {

@@ -139,7 +139,7 @@ private fun DiceRoller(random: Random) {
             diceIcons.keys.forEach { die ->
                 val label = stringResource(Res.string.roll_die_label, die)
                 PickerOption(
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics { contentDescription = label },
+                    modifier = Modifier.heightIn(min = 52.dp).semantics { contentDescription = label },
                     selected = die == sides,
                     role = Role.Button,
                     onClick = { roll(die) },

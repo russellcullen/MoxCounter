@@ -59,8 +59,10 @@ internal fun GameBoard(
                 player = player,
                 playersById = playersById,
                 highlight = player.id == state.highlightedPlayerId,
+                canChangeColor = state.infoRowExpanded,
                 onLifeChange = { delta -> state.changeLife(player.id, delta) },
                 onCommanderDamageChange = { fromId, delta -> state.changeCommanderDamage(player.id, fromId, delta) },
+                onColorChange = { color -> state.changeColor(player.id, color) },
             )
         }
     }

@@ -1,5 +1,10 @@
 package dev.russellcullen.moxcounter.ui.player
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,12 +43,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import dev.russellcullen.moxcounter.game.Player
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
+import dev.russellcullen.moxcounter.shared.generated.resources.change_color_label
 import dev.russellcullen.moxcounter.shared.generated.resources.death
+import dev.russellcullen.moxcounter.shared.generated.resources.palette
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val COMMANDER_DAMAGE_WIDTH_FRACTION = 0.25f
+
+/** What a player's tile is showing. */
+private enum class TileContent { LIFE, COMMANDER_DAMAGE, COLORS }
 
 @Composable
 fun PlayerView(
@@ -50,8 +62,10 @@ fun PlayerView(
     highlight: Boolean = false,
     player: Player,
     playersById: Map<Int, Player>,
+    canChangeColor: Boolean = false,
     onLifeChange: (delta: Int) -> Unit,
     onCommanderDamageChange: (fromId: Int, delta: Int) -> Unit = { _, _ -> },
+    onColorChange: (Color) -> Unit = {},
 ) {
     var lastLife by remember { mutableIntStateOf(player.life) }
     val diff = player.life - lastLife
@@ -60,7 +74,8 @@ fun PlayerView(
         lastLife = player.life
     }
 
-    var assigningDamage by remember { mutableStateOf(false) }
+    var content by remember { mutableStateOf(TileContent.LIFE) }
+    val assigningDamage = content == TileContent.COMMANDER_DAMAGE
 
     val isDead = player.totalLife <= 0
 
@@ -91,21 +106,38 @@ fun PlayerView(
         shape = RoundedCornerShape(GRID_UNIT * 1.5f),
         border = BorderStroke(GRID_UNIT / 2, player.color).takeIf { isDead || assigningDamage },
     ) {
-        if (assigningDamage) {
-            CommanderDamagePanel(
-                player = player,
-                players = playersById.values,
-                onDamageChange = onCommanderDamageChange,
-                onDone = { assigningDamage = false },
-            )
-        } else {
-            LifePanel(
-                player = player,
-                playersById = playersById,
-                recentChange = diff,
-                onLifeChange = onLifeChange,
-                onAssignCommanderDamage = { assigningDamage = true },
-            )
+        when (content) {
+            TileContent.LIFE -> {
+                LifePanel(
+                    player = player,
+                    playersById = playersById,
+                    recentChange = diff,
+                    canChangeColor = canChangeColor,
+                    onLifeChange = onLifeChange,
+                    onAssignCommanderDamage = { content = TileContent.COMMANDER_DAMAGE },
+                    onPickColor = { content = TileContent.COLORS },
+                )
+            }
+
+            TileContent.COMMANDER_DAMAGE -> {
+                CommanderDamagePanel(
+                    player = player,
+                    players = playersById.values,
+                    onDamageChange = onCommanderDamageChange,
+                    onDone = { content = TileContent.LIFE },
+                )
+            }
+
+            TileContent.COLORS -> {
+                ColorPanel(
+                    player = player,
+                    onColorPick = {
+                        onColorChange(it)
+                        content = TileContent.LIFE
+                    },
+                    onCancel = { content = TileContent.LIFE },
+                )
+            }
         }
     }
 }
@@ -116,8 +148,10 @@ private fun LifePanel(
     player: Player,
     playersById: Map<Int, Player>,
     recentChange: Int,
+    canChangeColor: Boolean,
     onLifeChange: (delta: Int) -> Unit,
     onAssignCommanderDamage: () -> Unit,
+    onPickColor: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         CounterButtonOverlay(
@@ -134,6 +168,16 @@ private fun LifePanel(
                 },
             onAssignCommanderDamage = onAssignCommanderDamage,
         )
+        AnimatedVisibility(
+            modifier = Modifier.align(Alignment.TopEnd).padding(GRID_UNIT / 2),
+            visible = canChangeColor,
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut() + scaleOut(),
+        ) {
+            IconButton(onClick = onPickColor) {
+                Icon(painterResource(Res.drawable.palette), contentDescription = stringResource(Res.string.change_color_label))
+            }
+        }
         if (player.totalLife <= 0) {
             Icon(
                 modifier = Modifier.padding(GRID_UNIT * 2).fillMaxSize(),
@@ -183,23 +227,31 @@ private fun LifeCounter(
         ) {
             // The tap areas already have labels, so screen readers can skip these signs.
             Text(modifier = Modifier.clearAndSetSemantics {}, text = "—")
-            Text(
-                modifier = Modifier.wrapContentHeight(),
-                text = text,
-                fontSize = if (text.length <= 2) 48.sp else 40.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Visible,
-                style =
-                    MaterialTheme.typography.displayLarge.copy(
-                        shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
-                    ),
-            )
+            LifeTotal(text)
             Text(modifier = Modifier.clearAndSetSemantics {}, text = "+")
         }
         Spacer(modifier = Modifier.weight(1f).fillMaxWidth())
     }
+}
+
+@Composable
+internal fun LifeTotal(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        modifier = modifier.wrapContentHeight(),
+        text = text,
+        fontSize = if (text.length <= 2) 48.sp else 40.sp,
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        overflow = TextOverflow.Visible,
+        style =
+            MaterialTheme.typography.displayLarge.copy(
+                shadow = Shadow(offset = Offset(1f, 2f), blurRadius = 4f),
+            ),
+    )
 }
 
 private fun Int.formatAsDiff(): String? =

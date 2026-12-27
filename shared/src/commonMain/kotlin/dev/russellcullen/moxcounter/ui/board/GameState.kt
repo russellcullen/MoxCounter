@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.Color
 import dev.russellcullen.moxcounter.game.Game
 import dev.russellcullen.moxcounter.game.GameStore
 import dev.russellcullen.moxcounter.game.Player
@@ -56,6 +57,13 @@ class GameState(
     /** The player currently highlighted by [animatePlayerHighlight], if any. */
     val highlightedPlayerId: Int?
         get() = if (highlightStep < 0) null else players[highlightStep % players.size].id
+
+    fun changeColor(
+        playerId: Int,
+        color: Color,
+    ) {
+        game = game.changeColor(playerId, color)
+    }
 
     fun changeLife(
         playerId: Int,

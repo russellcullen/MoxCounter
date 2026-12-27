@@ -28,6 +28,7 @@ Both apps share a single codebase, UI included, built with [Kotlin Multiplatform
 - Tap the gem on the board to start a new game or roll dice.
 - 2–6 players, with each tile rotated to face the person using it.
 - With 4 or 6 players, choose between everyone along the sides or a seat at each end of the table.
+- While the menu is open, tap the palette on your tile to pick its color. If someone already has that color, you trade.
 - Start at 20, 30, 40 or 60 life. The app opens ready for a four-player Commander game at 40.
 
 **Extras**

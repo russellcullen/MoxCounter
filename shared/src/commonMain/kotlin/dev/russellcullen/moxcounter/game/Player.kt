@@ -3,6 +3,9 @@ package dev.russellcullen.moxcounter.game
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
+/** The combat damage from one commander that makes a player lose. The app shows it, but players make the call. */
+const val LETHAL_COMMANDER_DAMAGE = 21
+
 @Immutable
 data class Player(
     val id: Int,

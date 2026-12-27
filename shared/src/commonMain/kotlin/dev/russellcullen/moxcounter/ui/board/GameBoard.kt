@@ -5,10 +5,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import dev.russellcullen.moxcounter.game.Player
 import dev.russellcullen.moxcounter.game.PlayerLayout
 import dev.russellcullen.moxcounter.ui.board.dialog.ChooseLayoutDialog
-import dev.russellcullen.moxcounter.ui.board.dialog.CommanderDamageDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.ResetGameDialog
 import dev.russellcullen.moxcounter.ui.board.dialog.RollDiceDialog
 import dev.russellcullen.moxcounter.ui.player.PlayerView
@@ -33,8 +31,6 @@ internal fun GameBoard(
                 state.reset(it)
                 scope.launch { state.animatePlayerHighlight() }
             },
-            playersById = playersById,
-            onCommanderDamageChange = { playerId, fromId, delta -> state.changeCommanderDamage(playerId, fromId, delta) },
         )
     }
     LayoutGrid(
@@ -54,14 +50,14 @@ internal fun GameBoard(
             )
         },
     ) { player ->
-        // Start each game with fresh tiles, so the recent life change doesn't carry over.
+        // Start each game with fresh tiles, so the recent life change and open damage counters don't carry over.
         key(state.gameId) {
             PlayerView(
                 player = player,
                 playersById = playersById,
                 highlight = player.id == state.highlightedPlayerId,
                 onLifeChange = { delta -> state.changeLife(player.id, delta) },
-                onAssignCommanderDamage = { state.openDialog(GameDialog.CommanderDamage(player.id)) },
+                onCommanderDamageChange = { fromId, delta -> state.changeCommanderDamage(player.id, fromId, delta) },
             )
         }
     }
@@ -73,8 +69,6 @@ private fun GameDialogSwitcher(
     onDialogDismiss: () -> Unit,
     onGameReset: (Int) -> Unit,
     onLayoutChange: (PlayerLayout) -> Unit,
-    playersById: Map<Int, Player>,
-    onCommanderDamageChange: (playerId: Int, fromId: Int, delta: Int) -> Unit,
 ) = when (dialog) {
     is GameDialog.RollDice -> {
         RollDiceDialog(onDialogDismiss)
@@ -91,15 +85,6 @@ private fun GameDialogSwitcher(
         ResetGameDialog(
             onDismissRequest = onDialogDismiss,
             onGameReset = onGameReset,
-        )
-    }
-
-    is GameDialog.CommanderDamage -> {
-        CommanderDamageDialog(
-            onDismissRequest = onDialogDismiss,
-            currentPlayer = playersById.getValue(dialog.playerId),
-            players = playersById.values.toList(),
-            onDamageChange = { fromId, delta -> onCommanderDamageChange(dialog.playerId, fromId, delta) },
         )
     }
 }

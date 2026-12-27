@@ -39,12 +39,13 @@ class AccessibilityTest {
         runComposeUiTest {
             val state = GameState(Game.new(PlayerLayout.TWO, startingLife = 40), infoRowExpanded = false)
             setContent { GameBoard(state = state) }
-            runOnIdle { state.openDialog(GameDialog.CommanderDamage(playerId = 0)) }
+            onAllNodesWithContentDescription("commander damage").onFirst().performClick()
 
             onAllNodesWithContentDescription("add damage").assertCountEquals(2).onFirst().performClick()
             runOnIdle { assertEquals(39, state.players[0].totalLife) }
 
-            onAllNodesWithContentDescription("remove damage").assertCountEquals(1).onFirst().performClick()
+            onNodeWithContentDescription("remove instead of add").performClick()
+            onAllNodesWithContentDescription("remove damage").assertCountEquals(2).onFirst().performClick()
             runOnIdle { assertEquals(40, state.players[0].totalLife) }
         }
 
@@ -70,6 +71,7 @@ class AccessibilityTest {
         runComposeUiTest {
             val state = GameState(Game.new(PlayerLayout.FOUR_ENDS, startingLife = 40), infoRowExpanded = true)
             setContent { GameBoard(state = state) }
+            onAllNodesWithContentDescription("commander damage").onFirst().performClick()
 
             val named = hasContentDescription("", substring = true) or hasText("", substring = true)
             onAllNodes(hasClickAction() and !named).assertCountEquals(0)

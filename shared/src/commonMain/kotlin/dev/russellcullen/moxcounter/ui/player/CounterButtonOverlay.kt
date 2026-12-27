@@ -41,10 +41,8 @@ fun CounterButtonOverlay(
                         .fillMaxHeight()
                         .fillMaxWidth(0.5f)
                         .align(Alignment.CenterStart)
-                        // pulseOnHold must precede clickable: it runs on PointerEventPass.Initial
-                        // and consumes the up event after a hold, suppressing clickable.
-                        .pulseOnHold { onValueChange(-changeOnHold) }
-                        .labeledButton(stringResource(Res.string.lose_life_label)) { onValueChange(-changeOnClick) },
+                        .changeOnTapOrHold(changeOnClick, changeOnHold) { onValueChange(-it) }
+                        .labeled(stringResource(Res.string.lose_life_label)),
             )
         }
         Box(
@@ -53,17 +51,24 @@ fun CounterButtonOverlay(
                     .fillMaxHeight()
                     .fillMaxWidth(0.5f)
                     .align(Alignment.CenterEnd)
-                    .pulseOnHold { onValueChange(changeOnHold) }
-                    .labeledButton(stringResource(Res.string.gain_life_label)) { onValueChange(changeOnClick) },
+                    .changeOnTapOrHold(changeOnClick, changeOnHold) { onValueChange(it) }
+                    .labeled(stringResource(Res.string.gain_life_label)),
         )
     }
 }
 
-/** Makes the area clickable, and names it for screen readers since it has no content of its own. */
-private fun Modifier.labeledButton(
-    label: String,
-    onClick: () -> Unit,
-) = clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }
+/** Names the area for screen readers, since it has no content of its own. */
+private fun Modifier.labeled(label: String) = semantics { contentDescription = label }
+
+/** Makes the area a button that reports [onTap] for each tap, and [onHold] repeatedly while held. */
+internal fun Modifier.changeOnTapOrHold(
+    onTap: Int = 1,
+    onHold: Int = 5,
+    onChange: (amount: Int) -> Unit,
+) = // pulseOnHold must precede clickable: it runs on PointerEventPass.Initial
+    // and consumes the up event after a hold, suppressing clickable.
+    pulseOnHold { onChange(onHold) }
+        .clickable(role = Role.Button) { onChange(onTap) }
 
 private fun Modifier.pulseOnHold(
     holdDelay: Long = 1000,

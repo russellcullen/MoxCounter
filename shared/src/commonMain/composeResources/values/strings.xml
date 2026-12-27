@@ -8,7 +8,8 @@
     <string name="reset_title">Reset Game</string>
     <string name="reset_subtitle">Starting life total:</string>
     <string name="roll_cta">Roll</string>
-    <string name="commander_dmg_title">Assign Damage</string>
+    <string name="done_cta">Done</string>
+    <string name="own_commander_label">You</string>
     <string name="layout_sides_label">everyone along the sides</string>
     <string name="layout_ends_label">one player at each end</string>
     <string name="show_info_label">show settings</string>
@@ -22,4 +23,5 @@
     <string name="lose_life_label">lose life</string>
     <string name="add_damage_label">add damage</string>
     <string name="remove_damage_label">remove damage</string>
+    <string name="remove_mode_label">remove instead of add</string>
 </resources>

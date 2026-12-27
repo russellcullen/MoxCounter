@@ -84,6 +84,9 @@ private val diceIcons =
 private const val ROLL_STEPS = 8
 private const val ROLL_MILLIS = 500
 
+// Leaves some of the board visible on both sides of the card, even on a phone.
+private val MAX_CARD_WIDTH = 334.dp
+
 /** Rolls dice in a card that floats over the board, centered on [center] in the window. */
 @Composable
 fun DicePopup(
@@ -100,7 +103,7 @@ fun DicePopup(
         AnimatedVisibility(visibleState = visibility, enter = fadeIn() + scaleIn(initialScale = 0.8f)) {
             Surface(
                 // The padding leaves room for the shadow, which the popup would otherwise cut off.
-                modifier = Modifier.padding(GRID_UNIT * 1.5f).widthIn(max = 334.dp),
+                modifier = Modifier.padding(GRID_UNIT * 1.5f).widthIn(max = MAX_CARD_WIDTH),
                 shape = RoundedCornerShape(GRID_UNIT * 3.5f),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shadowElevation = GRID_UNIT,

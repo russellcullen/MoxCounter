@@ -43,9 +43,7 @@ jobs:
             ios=true
           else
             android=$(changed "${build[@]}" app shared/src/commonMain shared/src/androidMain)
-            # Mac minutes are expensive, so this leaves out commonMain. The next job
-            # already checks that it compiles for iOS.
-            ios=$(changed "${build[@]}" iosApp shared/src/iosMain)
+            ios=$(changed "${build[@]}" iosApp shared/src/commonMain shared/src/iosMain)
           fi
           echo "android=$android" | tee -a "$GITHUB_OUTPUT"
           echo "ios=$ios" | tee -a "$GITHUB_OUTPUT"
@@ -161,7 +159,7 @@ jobs:
   ios:
     name: iOS app build
     needs: changes
-    # Not repeated on main, to save Mac minutes.
+    # Not repeated on main, because the pull request already ran it.
     if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.ios != 'false' }}
     runs-on: xcode-27 # The same as the iOS deploy, so problems show up here first.
     timeout-minutes: 25

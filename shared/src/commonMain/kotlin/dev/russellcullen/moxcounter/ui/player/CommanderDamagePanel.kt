@@ -58,8 +58,10 @@ private val BLOCK_SPACING = 6.dp
 private val BUTTON_WIDTH = 58.dp
 private val BUTTON_HEIGHT = 48.dp
 
-// The least height that fits the life total above two stacked buttons.
-private val STACKED_BUTTONS_MIN_HEIGHT = 144.dp
+private val LIFE_HEIGHT = 36.dp
+
+// Shorter panels put the buttons side by side. Those are always wide, so the blocks still fit next to them.
+private val STACKED_BUTTONS_MIN_HEIGHT = 120.dp
 
 /**
  * The text that fits in a block of a certain size.
@@ -72,10 +74,14 @@ private enum class BlockText(
     val signSize: TextUnit = TextUnit.Unspecified,
     val sideOffset: Dp = 0.dp,
 ) {
+    SMALL_NUMBER_ONLY(numberSize = 14.sp),
     NUMBER_ONLY(numberSize = 18.sp),
     SMALL(numberSize = 24.sp, labelSize = 10.sp, signSize = 12.sp, sideOffset = 16.dp),
     LARGE(numberSize = 28.sp, labelSize = 12.sp, signSize = 14.sp, sideOffset = 20.dp),
     ;
+
+    val fitsLabelAndSign: Boolean
+        get() = sideOffset > 0.dp
 
     companion object {
         fun fitting(
@@ -83,6 +89,7 @@ private enum class BlockText(
             height: Dp,
         ): BlockText =
             when {
+                minOf(width, height) < 28.dp -> SMALL_NUMBER_ONLY
                 minOf(width, height) < 48.dp -> NUMBER_ONLY
                 height < 60.dp -> SMALL
                 else -> LARGE
@@ -105,10 +112,13 @@ internal fun CommanderDamagePanel(
     var removing by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier.fillMaxSize().padding(GRID_UNIT)) {
         val stackButtons = maxHeight >= STACKED_BUTTONS_MIN_HEIGHT
+        // On narrow phones, stacked buttons shrink a little to fit below the life total.
+        val buttonHeight = if (stackButtons) minOf(BUTTON_HEIGHT, (maxHeight - LIFE_HEIGHT - BLOCK_SPACING) / 2) else BUTTON_HEIGHT
         Row(horizontalArrangement = Arrangement.spacedBy(GRID_UNIT)) {
             PanelControls(
                 life = player.totalLife,
                 stackButtons = stackButtons,
+                buttonHeight = buttonHeight,
                 removing = removing,
                 onRemovingChange = { removing = it },
                 onDone = onDone,
@@ -130,6 +140,7 @@ internal fun CommanderDamagePanel(
 private fun PanelControls(
     life: Int,
     stackButtons: Boolean,
+    buttonHeight: Dp,
     removing: Boolean,
     onRemovingChange: (Boolean) -> Unit,
     onDone: () -> Unit,
@@ -151,8 +162,8 @@ private fun PanelControls(
             overflow = TextOverflow.Visible,
         )
         val buttons = @Composable {
-            RemoveToggle(checked = removing, onCheckedChange = onRemovingChange)
-            DoneButton(onClick = onDone)
+            RemoveToggle(checked = removing, height = buttonHeight, onCheckedChange = onRemovingChange)
+            DoneButton(height = buttonHeight, onClick = onDone)
         }
         if (stackButtons) {
             Column(verticalArrangement = Arrangement.spacedBy(BLOCK_SPACING)) { buttons() }
@@ -165,10 +176,11 @@ private fun PanelControls(
 @Composable
 private fun RemoveToggle(
     checked: Boolean,
+    height: Dp,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     FilledTonalIconToggleButton(
-        modifier = Modifier.width(BUTTON_WIDTH).height(BUTTON_HEIGHT),
+        modifier = Modifier.width(BUTTON_WIDTH).height(height),
         checked = checked,
         onCheckedChange = onCheckedChange,
         shape = CircleShape,
@@ -178,9 +190,12 @@ private fun RemoveToggle(
 }
 
 @Composable
-private fun DoneButton(onClick: () -> Unit) {
+private fun DoneButton(
+    height: Dp,
+    onClick: () -> Unit,
+) {
     Button(
-        modifier = Modifier.width(BUTTON_WIDTH).height(BUTTON_HEIGHT),
+        modifier = Modifier.width(BUTTON_WIDTH).height(height),
         contentPadding = PaddingValues(0.dp),
         onClick = onClick,
     ) {
@@ -277,7 +292,7 @@ private fun DamageBlockText(
             style = MaterialTheme.typography.bodyLarge.copy(shadow = NumberShadow),
         )
         // Placed by distance from the center, as line heights would add more space than short blocks have.
-        if (label != null && text != BlockText.NUMBER_ONLY) {
+        if (label != null && text.fitsLabelAndSign) {
             Text(
                 modifier = Modifier.offset(y = -text.sideOffset),
                 text = label,
@@ -287,7 +302,7 @@ private fun DamageBlockText(
                 maxLines = 1,
             )
         }
-        if (text != BlockText.NUMBER_ONLY) {
+        if (text.fitsLabelAndSign) {
             Text(
                 modifier = Modifier.offset(y = text.sideOffset),
                 text = sign,

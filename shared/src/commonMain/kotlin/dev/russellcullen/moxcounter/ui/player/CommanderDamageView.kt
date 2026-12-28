@@ -100,7 +100,8 @@ private fun DamageCell(
         Text(
             text = "$damage",
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
+            // Three digits only fit when smaller. Cut off, 120 would read as 12.
+            fontSize = if (damage < 100) 11.sp else 8.sp,
             lineHeight = 14.sp,
             letterSpacing = 0.sp,
             maxLines = 1,

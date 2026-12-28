@@ -135,6 +135,25 @@ class CommanderDamagePanelTest {
     }
 
     @Test
+    fun `blocks keep a usable size on a narrow phone`() {
+        PlayerLayout.entries.forEach { layout ->
+            repeat(layout.numPlayers) { playerId ->
+                runBoardTest(layout, width = 320, height = 640) {
+                    openDamage(playerId)
+                    onNodeWithContentDescription("remove instead of add").assertIsDisplayed()
+                    onNodeWithText("Done").assertIsDisplayed()
+                    val blocks = onAllNodesWithContentDescription("add damage")
+                    repeat(layout.numPlayers) { i ->
+                        val bounds = blocks[i].getBoundsInRoot()
+                        val size = minOf(bounds.width, bounds.height)
+                        assertTrue(size >= 32.dp, "$layout, player $playerId: block $i is only $size")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun `the controls fit on a small screen with the menu open`() =
         runBoardTest(PlayerLayout.SIX_ENDS, width = 360, height = 592, infoRowExpanded = true) { state ->
             openDamage(playerId = 0)

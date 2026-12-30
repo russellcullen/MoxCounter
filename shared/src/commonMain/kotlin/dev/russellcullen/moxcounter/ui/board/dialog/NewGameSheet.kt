@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +43,7 @@ import dev.russellcullen.moxcounter.game.SeatRow
 import dev.russellcullen.moxcounter.shared.generated.resources.Res
 import dev.russellcullen.moxcounter.shared.generated.resources.new_game_title
 import dev.russellcullen.moxcounter.shared.generated.resources.players_heading
+import dev.russellcullen.moxcounter.shared.generated.resources.privacy_policy_cta
 import dev.russellcullen.moxcounter.shared.generated.resources.seats_each_end
 import dev.russellcullen.moxcounter.shared.generated.resources.seats_heading
 import dev.russellcullen.moxcounter.shared.generated.resources.seats_one_end
@@ -51,6 +54,8 @@ import dev.russellcullen.moxcounter.ui.theme.CONTENT_PADDING
 import dev.russellcullen.moxcounter.ui.theme.GRID_UNIT
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+
+private const val PRIVACY_POLICY_URL = "https://github.com/russellcullen/MoxCounter/blob/main/PRIVACY.md"
 
 private val lifeOptions = listOf(20, 30, 40, 60)
 
@@ -90,6 +95,7 @@ private fun NewGameForm(
 ) {
     var layout by remember { mutableStateOf(initialLayout) }
     var life by remember { mutableIntStateOf(initialLife) }
+    val uriHandler = LocalUriHandler.current
     Column(
         modifier =
             Modifier
@@ -126,6 +132,13 @@ private fun NewGameForm(
             onClick = { onGameStart(layout, life) },
         ) {
             Text(text = stringResource(Res.string.start_game_cta), style = MaterialTheme.typography.titleMedium)
+        }
+        TextButton(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            // Opening a link throws on a device with no browser.
+            onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
+        ) {
+            Text(stringResource(Res.string.privacy_policy_cta))
         }
     }
 }

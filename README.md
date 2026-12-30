@@ -134,6 +134,10 @@ The shared tests cover the game rules as well as the board, dialogs and controls
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents should also read [AGENTS.md](AGENTS.md).
 
+## Privacy
+
+Mox Counter collects no data. See the [privacy policy](PRIVACY.md).
+
 ## License
 
 Mox Counter is available under the [Apache License 2.0](LICENSE).

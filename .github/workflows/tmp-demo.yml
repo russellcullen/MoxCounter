@@ -11,10 +11,19 @@ permissions:
 
 jobs:
   record:
-    runs-on: xcode-27
-    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: xcode-27, xcode: "27.2", runtime: iOS-27-2, device: iPhone 17e }
+          # A fallback, if iOS 27 is too slow on these machines.
+          - { os: macos-26, xcode: "26.6", runtime: iOS-26-5, device: iPhone 17 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app
+      RUNTIME: ${{ matrix.runtime }}
+      DEVICE: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,7 +40,7 @@ jobs:
       - run: bash iosApp/DemoUITests/publish.sh build
         if: always()
       - run: bash iosApp/DemoUITests/record.sh boot
-        timeout-minutes: 16
+        timeout-minutes: 40
       - run: bash iosApp/DemoUITests/publish.sh boot
         if: always()
       # Mac runners can take hours to get, so after each take this one waits a while for a fixed script.

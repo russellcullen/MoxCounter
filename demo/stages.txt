@@ -1,6 +1,0 @@
-04:47:11 build
-04:58:28 build exit 0
-04:58:34 boot
-05:00:11 boot exit 0
-05:01:41 openurl exit 60
-05:03:27 screenshot exit 142

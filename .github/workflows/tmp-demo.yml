@@ -16,8 +16,6 @@ jobs:
       matrix:
         include:
           - { os: xcode-27, xcode: "27.2", runtime: iOS-27-2, device: iPhone 17e }
-          # A fallback, if iOS 27 is too slow on these machines.
-          - { os: macos-26, xcode: "26.6", runtime: iOS-26-5, device: iPhone 17 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     env:

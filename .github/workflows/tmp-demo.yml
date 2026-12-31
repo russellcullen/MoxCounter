@@ -1,0 +1,57 @@
+name: Temporary App Review recording
+
+# Never merged. Records the app on the iOS simulator and hands the video over on this branch.
+on:
+  push:
+    branches: [claude/project-thread-u1ma05]
+    paths: [.github/workflows/tmp-demo.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: xcode-27
+    timeout-minutes: 100
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Start the simulator
+        run: |
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          print(next(d['udid'] for r in sorted(devices, reverse=True) if '.iOS-27-2' in r for d in devices[r] if d['name'] == 'iPhone 18 Pro'))")
+          xcrun simctl boot "$UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "XCARGS=-project iosApp/iosApp.xcodeproj -scheme Demo -configuration Release -destination id=$UDID -derivedDataPath /tmp/derived -parallel-testing-enabled NO ARCHS=arm64 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=" >> "$GITHUB_ENV"
+      # Mac runners can take hours to get, so after each take this one waits a while for a fixed script.
+      - name: Record, and record again if the script changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          xcrun simctl bootstatus "$UDID" -b
+          for take in 1 2 3 4; do
+            tree=$(git rev-parse HEAD:iosApp)
+            bash iosApp/DemoUITests/record.sh || true
+            tail -5 /tmp/demo/test.log || true
+            git checkout -q -- .
+            rm -rf demo && mkdir demo && cp /tmp/demo/* demo/
+            tail -c 300000 /tmp/demo/build.log > demo/build.log
+            git add demo && git commit -qm "Temporary recording, take $take" && git pull -q --rebase && git push -q
+            for _ in $(seq 40); do
+              git pull -q --rebase
+              [ -e stop ] && exit 0
+              [ "$(git rev-parse HEAD:iosApp)" != "$tree" ] && continue 2
+              sleep 30
+            done
+            exit 0
+          done

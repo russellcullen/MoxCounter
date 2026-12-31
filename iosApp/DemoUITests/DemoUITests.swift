@@ -13,6 +13,13 @@ final class DemoUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         pause(3)
 
+        // Turn to the Home Screen page with the app.
+        let icon = springboard.icons["Mox Counter"].firstMatch
+        for _ in 0..<2 where !icon.isHittable {
+            springboard.swipeLeft()
+            pause(2)
+        }
+
         // Hand over to the recorder, and wait until it is running.
         write("ready", "")
         let deadline = Date().addingTimeInterval(60)
@@ -20,15 +27,9 @@ final class DemoUITests: XCTestCase {
         pause(2)
 
         // Launch from the Home Screen.
-        let icon = springboard.icons["Mox Counter"].firstMatch
-        for _ in 0..<3 where !(icon.exists && icon.isHittable) {
-            springboard.swipeLeft()
-            pause(1)
-        }
         if icon.exists && icon.isHittable { icon.tap() } else { miss("app icon", in: springboard); app.activate() }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
         pause(4)
-        dump("tree-board")
 
         // Life totals. The bottom seat faces the viewer.
         tap("lose life", times: 3)
@@ -64,7 +65,6 @@ final class DemoUITests: XCTestCase {
         // New game, with the privacy policy.
         tap("new game")
         pause(2)
-        dump("tree-sheet")
         tap("Privacy policy")
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         if safari.wait(for: .runningForeground, timeout: 15) {
@@ -94,19 +94,25 @@ final class DemoUITests: XCTestCase {
 
     /// The center of an element with this exact label, either the highest or the lowest on screen.
     private func point(_ label: String, at pick: Pick = .last) -> XCUICoordinate? {
-        let query = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", label))
-        guard query.firstMatch.waitForExistence(timeout: 6) else {
-            miss(label, in: app)
-            return nil
+        // One snapshot per look, because each takes a second or more on a slow machine.
+        var frames: [CGRect] = []
+        let deadline = Date().addingTimeInterval(8)
+        while frames.isEmpty && Date() < deadline {
+            if let root = try? app.snapshot() { frames = self.frames(label, in: root) }
         }
-        let frames = query.allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty }.sorted { $0.midY < $1.midY }
+        frames.sort { $0.midY < $1.midY }
         guard let frame = pick == .first ? frames.first : frames.last else {
             miss(label, in: app)
             return nil
         }
         log("\(label): \(frames)")
         return app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY))
+            .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+    }
+
+    private func frames(_ label: String, in root: XCUIElementSnapshot) -> [CGRect] {
+        let own = root.label.caseInsensitiveCompare(label) == .orderedSame && !root.frame.isEmpty ? [root.frame] : []
+        return own + root.children.flatMap { frames(label, in: $0) }
     }
 
     private func tap(_ label: String, at pick: Pick = .last, times: Int = 1) {
@@ -123,8 +129,6 @@ final class DemoUITests: XCTestCase {
         write("miss-\(misses).txt", "\(label)\n\(root.debugDescription)")
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/miss-\(misses).png"))
     }
-
-    private func dump(_ name: String) { write("\(name).txt", app.debugDescription) }
 
     private func log(_ text: String) { print("DEMO \(text)") }
 

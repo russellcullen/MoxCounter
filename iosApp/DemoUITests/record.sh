@@ -56,6 +56,8 @@ take)
   rm -f $out/{ready,go,done,demo.mov,test.log,miss-*,tree-*}
   # A fresh install, so the walkthrough starts like a first launch.
   limit 60 xcrun simctl uninstall "$udid" $app
+  limit 120 xcrun simctl install "$udid" /tmp/derived/Build/Products/Release-iphonesimulator/iosApp.app
+  say "install exit $?"
   settle
   say "test starts"
   limit 900 xcodebuild test-without-building $flags -destination "id=$udid" -parallel-testing-enabled NO > $out/test.log 2>&1 &

@@ -4,6 +4,11 @@ name: Deploy Android
 on:
   workflow_dispatch:
     inputs:
+      track:
+        description: Closed testing (alpha) or internal testing
+        type: choice
+        options: [alpha, internal]
+        default: alpha
       status:
         description: Release to testers now, or leave a draft to finish in Play Console
         type: choice
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Google Play internal testing
+    name: Google Play (${{ inputs.track }})
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -60,5 +65,5 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: dev.russellcullen.moxcounter
           releaseFiles: MoxCounter.aab
-          tracks: internal
+          tracks: ${{ inputs.track }}
           status: ${{ inputs.status }}

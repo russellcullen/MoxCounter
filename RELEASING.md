@@ -2,7 +2,7 @@
 
 Two GitHub Actions workflows build the app from `main` and send it to testers:
 
-- **Deploy Android** uploads to the internal testing track on Google Play.
+- **Deploy Android** uploads to a testing track on Google Play: closed testing (`alpha`) unless you pick `internal`. Google may review a closed testing release before testers get it. Internal testing is quicker, for trying a build yourself first.
 - **Deploy iOS** uploads to App Store Connect, where the build appears in TestFlight once Apple has processed it.
 
 To start one, open the Actions tab, pick the workflow and choose **Run workflow**. Promoting a build beyond testers is done by hand in Play Console or App Store Connect.

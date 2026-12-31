@@ -2,6 +2,8 @@ package dev.russellcullen.moxcounter.ui.board.dialog
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
@@ -18,6 +20,13 @@ import kotlin.test.assertEquals
 class NewGameSheetTest {
     private val started = mutableListOf<Pair<PlayerLayout, Int>>()
     private var dismissCount = 0
+    private val openedLinks = mutableListOf<String>()
+    private val uriHandler =
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                openedLinks += uri
+            }
+        }
 
     @Test
     fun `current settings are selected and can be started right away`() =
@@ -89,6 +98,16 @@ class NewGameSheetTest {
             assertEquals(1, started.size)
         }
 
+    @Test
+    fun `privacy policy opens without starting a game`() =
+        runSheetTest {
+            onNodeWithText("Privacy policy").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(listOf("https://github.com/russellcullen/MoxCounter/blob/main/PRIVACY.md"), openedLinks)
+            assertEquals(emptyList(), started)
+        }
+
     private suspend fun ComposeUiTest.start() {
         onNodeWithText("Start new game").performScrollTo().performClick()
         waitForIdle()
@@ -101,7 +120,7 @@ class NewGameSheetTest {
         test: suspend ComposeUiTest.() -> Unit,
     ) = runComposeUiTest {
         setContent {
-            CompositionLocalProvider(LocalDensity provides Density(density)) {
+            CompositionLocalProvider(LocalDensity provides Density(density), LocalUriHandler provides uriHandler) {
                 NewGameSheet(
                     layout = layout,
                     startingLife = startingLife,

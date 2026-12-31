@@ -58,6 +58,10 @@ take)
   limit 60 xcrun simctl uninstall "$udid" $app
   limit 120 xcrun simctl install "$udid" /tmp/derived/Build/Products/Release-iphonesimulator/iosApp.app
   say "install exit $?"
+  # The first launch after an install takes many seconds on a slow machine. Get it out of the way.
+  limit 120 xcrun simctl launch "$udid" $app
+  sleep 30
+  limit 60 xcrun simctl terminate "$udid" $app
   settle
   say "test starts"
   limit 900 xcodebuild test-without-building $flags -destination "id=$udid" -parallel-testing-enabled NO > $out/test.log 2>&1 &

@@ -1,0 +1,482 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project iosApp/iosApp.xcodeproj -scheme Demo -configuration Release -derivedDataPath /tmp/derived -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -parallel-testing-enabled NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+2026-12-31 05:26:23.621790+0000 DemoUITests-Runner[31160:87198] [Default] Running tests...
+2026-12-31 05:26:23.753668+0000 DemoUITests-Runner[31160:87819] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-31 05:26:23.798137+0000 DemoUITests-Runner[31160:87821] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[31160]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109678310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109720398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-31 05:26:34.875.
+Test Suite 'DemoUITests.xctest' started at 2026-12-31 05:26:34.881.
+Test Suite 'DemoUITests' started at 2026-12-31 05:26:34.881.
+Test Case '-[DemoUITests.DemoUITests testWalkthrough]' started.
+    t =     0.00s Start Test at 2026-12-31 05:26:34.886
+    t =     1.11s Set Up
+    t =     1.11s Terminate dev.russellcullen.moxcounter.ios:0
+    t =     1.11s Pressing Home button
+    t =    12.01s Checking existence of `"Mox Counter" Icon`
+    t =    12.36s Swipe left Application 'com.apple.springboard'
+    t =    12.36s     Wait for com.apple.springboard to idle
+    t =    12.37s     Find the Application 'com.apple.springboard'
+    t =    12.43s     Check for interrupting elements affecting " " Application
+    t =    12.51s     Synthesize event
+    t =    13.11s     Wait for com.apple.springboard to idle
+    t =    14.58s Checking existence of `"Mox Counter" Icon`
+    t =    14.79s Swipe left Application 'com.apple.springboard'
+    t =    14.79s     Wait for com.apple.springboard to idle
+    t =    14.79s     Find the Application 'com.apple.springboard'
+    t =    14.85s     Check for interrupting elements affecting " " Application
+    t =    14.92s     Synthesize event
+    t =    15.35s     Wait for com.apple.springboard to idle
+    t =    16.54s Checking existence of `"Mox Counter" Icon`
+    t =    16.72s Swipe left Application 'com.apple.springboard'
+    t =    16.72s     Wait for com.apple.springboard to idle
+    t =    16.73s     Find the Application 'com.apple.springboard'
+    t =    16.78s     Check for interrupting elements affecting " " Application
+    t =    16.85s     Synthesize event
+    t =    17.29s     Wait for com.apple.springboard to idle
+    t =    18.49s Checking existence of `"Mox Counter" Icon`
+DEMO MISSING app icon
+    t =    18.67s Requesting snapshot of accessibility hierarchy for app with pid 18982
+    t =    19.20s Requesting snapshot of accessibility hierarchy for app with pid 18982
+    t =    19.77s Open dev.russellcullen.moxcounter.ios
+    t =    19.77s     Launch dev.russellcullen.moxcounter.ios
+2026-12-31 05:26:56.837 xcodebuild[29594:83176] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 05:26:56.838 xcodebuild[29594:83176] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    28.74s         Setting up automation session
+    t =    31.24s         Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    36.49s Wait for dev.russellcullen.moxcounter.ios to become Running Foreground
+    t =    40.50s Requesting snapshot of accessibility hierarchy for app with pid 32780
+    t =    40.75s Requesting snapshot of accessibility hierarchy for app with pid 32780
+    t =    40.79s Waiting 6.0s for Any (First Match) to exist
+    t =    41.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.87s         Checking existence of `Any (First Match)`
+    t =    42.09s Get all elements bound by index for: Elements matching predicate 'label ==[c] "lose life"'
+    t =    42.25s Find the Any (Element at index 0)
+    t =    42.32s Find the Any (Element at index 1)
+    t =    42.37s Find the Any (Element at index 2)
+    t =    42.47s Find the Any (Element at index 3)
+DEMO lose life: [(201.0, 70.0, 193.0, 184.3333282470703), (8.0, 262.3333435058594, 189.0, 188.33334350585938), (205.0, 451.0, 189.0, 188.33331298828125), (8.0, 647.3333129882812, 193.0, 184.66668701171875)]
+    t =    42.50s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    42.54s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    42.59s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (104.5, 739.7)
+    t =    42.59s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    42.59s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    42.63s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    42.70s     Synthesize event
+    t =    42.71s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    42.73s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    42.75s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    43.09s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    43.51s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (104.5, 739.7)
+    t =    43.51s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    43.52s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    43.54s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    43.56s     Synthesize event
+    t =    43.57s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    43.59s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    43.61s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    43.94s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    44.37s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (104.5, 739.7)
+    t =    44.37s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    44.37s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    44.40s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    44.44s     Synthesize event
+    t =    44.45s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    44.46s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    44.50s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    44.81s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    45.22s Waiting 6.0s for Any (First Match) to exist
+    t =    46.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    46.27s         Checking existence of `Any (First Match)`
+    t =    46.32s Get all elements bound by index for: Elements matching predicate 'label ==[c] "gain life"'
+    t =    46.38s Find the Any (Element at index 0)
+    t =    46.43s Find the Any (Element at index 1)
+    t =    46.45s Find the Any (Element at index 2)
+    t =    46.49s Find the Any (Element at index 3)
+DEMO gain life: [(8.0, 70.0, 193.0, 184.3333282470703), (205.0, 262.3333435058594, 189.0, 188.66665649414062), (8.0, 450.6666564941406, 189.0, 188.66665649414062), (201.0, 647.3333129882812, 193.0, 184.66668701171875)]
+    t =    46.54s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    46.56s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    46.57s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (297.5, 739.7)
+    t =    46.57s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    46.58s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    46.64s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    46.67s     Synthesize event
+    t =    46.67s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    46.69s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    46.76s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    47.07s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    47.49s Waiting 6.0s for Any (First Match) to exist
+    t =    48.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    48.58s         Checking existence of `Any (First Match)`
+    t =    48.70s Get all elements bound by index for: Elements matching predicate 'label ==[c] "lose life"'
+    t =    48.74s Find the Any (Element at index 0)
+    t =    48.79s Find the Any (Element at index 1)
+    t =    48.82s Find the Any (Element at index 2)
+    t =    48.86s Find the Any (Element at index 3)
+DEMO lose life: [(201.0, 70.0, 193.0, 184.3333282470703), (8.0, 262.3333435058594, 189.0, 188.33334350585938), (205.0, 451.0, 189.0, 188.33331298828125), (8.0, 647.3333129882812, 193.0, 184.66668701171875)]
+    t =    48.91s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    48.94s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    48.96s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (297.5, 162.2)
+    t =    48.96s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    48.96s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.01s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    49.03s     Synthesize event
+    t =    49.04s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.05s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.09s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.40s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    49.83s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (297.5, 162.2)
+    t =    49.83s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    49.83s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.87s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    49.91s     Synthesize event
+    t =    49.92s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.94s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    49.97s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    50.31s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    50.72s Waiting 6.0s for Any (First Match) to exist
+    t =    51.77s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    51.77s         Checking existence of `Any (First Match)`
+    t =    51.86s Get all elements bound by index for: Elements matching predicate 'label ==[c] "lose life"'
+    t =    51.93s Find the Any (Element at index 0)
+    t =    51.98s Find the Any (Element at index 1)
+    t =    52.06s Find the Any (Element at index 2)
+    t =    52.11s Find the Any (Element at index 3)
+DEMO lose life: [(201.0, 70.0, 193.0, 184.3333282470703), (8.0, 262.3333435058594, 189.0, 188.33334350585938), (205.0, 451.0, 189.0, 188.33331298828125), (8.0, 647.3333129882812, 193.0, 184.66668701171875)]
+    t =    52.18s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    52.21s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    52.23s Press Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (104.5, 739.7) for 1.8 seconds
+    t =    52.23s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    52.24s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    52.29s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    52.33s     Synthesize event
+    t =    52.34s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    52.39s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    52.43s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    54.49s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    56.51s Waiting 6.0s for Any (First Match) to exist
+    t =    57.55s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    57.55s         Checking existence of `Any (First Match)`
+    t =    57.64s Get all elements bound by index for: Elements matching predicate 'label ==[c] "commander damage"'
+    t =    57.81s Find the Any (Element at index 0)
+    t =    57.88s Find the Any (Element at index 1)
+    t =    57.92s Find the Any (Element at index 2)
+    t =    57.95s Find the Any (Element at index 3)
+    t =    57.98s Find the Any (Element at index 4)
+    t =    58.02s Find the Any (Element at index 5)
+    t =    58.07s Find the Any (Element at index 6)
+    t =    58.11s Find the Any (Element at index 7)
+DEMO commander damage: [(346.0, 202.3333282470703, 48.0, 52.0), (354.0, 214.3333282470703, 28.0, 28.0), (145.0, 262.3333435058594, 52.0, 48.0), (157.0, 274.3333435058594, 28.0, 28.0), (217.0, 599.3333129882812, 28.0, 28.0), (205.0, 591.3333129882812, 52.0, 48.0), (8.0, 647.3333129882812, 48.0, 52.0), (20.0, 659.3333129882812, 28.0, 28.0)]
+    t =    58.16s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    58.18s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    58.20s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (34.0, 673.3)
+    t =    58.20s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    58.21s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    58.24s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    58.29s     Synthesize event
+    t =    58.30s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    58.32s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    58.35s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    58.67s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    60.09s Waiting 6.0s for Any (First Match) to exist
+    t =    61.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    61.11s         Checking existence of `Any (First Match)`
+    t =    61.39s Get all elements bound by index for: Elements matching predicate 'label ==[c] "add damage"'
+    t =    61.67s Find the Any (Element at index 0)
+    t =    61.82s Find the Any (Element at index 1)
+    t =    61.93s Find the Any (Element at index 2)
+    t =    62.03s Find the Any (Element at index 3)
+DEMO add damage: [(82.0, 655.3333129882812, 71.33334350585938, 168.66668701171875), (159.3333282470703, 655.3333129882812, 71.33332824707031, 168.66668701171875), (236.6666717529297, 655.3333129882812, 71.66667175292969, 168.66668701171875), (314.3333435058594, 655.3333129882812, 71.66665649414062, 168.66668701171875)]
+    t =    62.09s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    62.25s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    62.38s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (117.7, 739.7)
+    t =    62.38s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    62.54s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    62.91s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    63.78s     Synthesize event
+    t =    63.78s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    63.83s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    63.85s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    64.18s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    64.59s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (117.7, 739.7)
+    t =    64.59s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    64.59s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    64.86s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    64.97s     Synthesize event
+    t =    64.98s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    65.05s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    65.09s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    65.46s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    65.91s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (117.7, 739.7)
+    t =    65.91s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    65.92s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    66.31s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    66.55s     Synthesize event
+    t =    66.57s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    66.72s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    67.03s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    67.38s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    68.82s Waiting 6.0s for Any (First Match) to exist
+    t =    69.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    69.87s         Checking existence of `Any (First Match)`
+    t =    72.01s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Done"'
+    t =    72.25s Find the Any (Element at index 0)
+    t =    72.72s Find the Any (Element at index 1)
+DEMO Done: [(16.0, 776.0, 58.0, 48.0), (27.33333396911621, 790.0, 35.666664123535156, 20.0)]
+    t =    72.90s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    73.10s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    73.21s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (45.2, 800.0)
+    t =    73.21s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    73.21s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    73.32s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    73.39s     Synthesize event
+    t =    73.49s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    73.57s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    73.70s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    74.14s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    76.56s Waiting 6.0s for Any (First Match) to exist
+    t =    77.60s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    77.60s         Checking existence of `Any (First Match)`
+    t =    78.16s Get all elements bound by index for: Elements matching predicate 'label ==[c] "show settings"'
+    t =    78.29s Find the Any (Element at index 0)
+    t =    78.66s Find the Any (Element at index 1)
+DEMO show settings: [(177.0, 619.3333129882812, 48.0, 48.0), (189.0, 631.3333129882812, 24.0, 24.0)]
+    t =    79.01s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    79.30s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    79.38s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (201.0, 643.3)
+    t =    79.39s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    79.40s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    79.50s     Check for interrupting elements affecting "Mox Counter" Application
+    t =    79.63s     Synthesize event
+    t =    80.04s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    81.11s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    81.60s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =    82.29s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =    83.74s Waiting 6.0s for Any (First Match) to exist
+    t =    84.77s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    84.77s         Checking existence of `Any (First Match)`
+    t =    90.04s         Capturing element debug description
+    t =    90.04s     Checking existence of `Any (First Match)`
+    t =   102.54s Get all elements bound by index for: Elements matching predicate 'label ==[c] "roll dice"'
+    t =   103.63s Find the Any (Element at index 0)
+    t =   105.26s Find the Any (Element at index 1)
+DEMO roll dice: [(177.0, 607.3333129882812, 48.0, 48.0), (189.0, 619.3333129882812, 24.0, 24.0)]
+    t =   106.68s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   107.21s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   108.93s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (201.0, 631.3)
+    t =   108.93s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   108.93s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   109.49s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   111.46s     Synthesize event
+    t =   111.64s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   111.82s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   113.69s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   114.94s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   117.06s Waiting 6.0s for Any (First Match) to exist
+    t =   118.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   118.10s         Checking existence of `Any (First Match)`
+    t =   122.28s Get all elements bound by index for: Elements matching predicate 'label ==[c] "roll d20"'
+    t =   122.37s Find the Any (Element at index 0)
+DEMO roll d20: [(312.0, 723.3333129882812, 48.0, 52.0)]
+    t =   122.53s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   122.65s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   122.77s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (336.0, 749.3)
+    t =   122.77s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   122.78s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   122.89s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   123.01s     Synthesize event
+    t =   123.01s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   123.14s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   123.31s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   123.71s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   126.64s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.50, 0.12]
+    t =   126.64s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   126.65s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   126.83s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   127.11s     Synthesize event
+    t =   127.12s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   127.30s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   127.37s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   127.86s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   129.38s Waiting 6.0s for Any (First Match) to exist
+    t =   130.44s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   130.44s         Checking existence of `Any (First Match)`
+    t =   131.09s Get all elements bound by index for: Elements matching predicate 'label ==[c] "change color"'
+    t =   131.19s Find the Any (Element at index 0)
+    t =   131.35s Find the Any (Element at index 1)
+    t =   131.64s Find the Any (Element at index 2)
+    t =   131.82s Find the Any (Element at index 3)
+    t =   132.48s Find the Any (Element at index 4)
+    t =   132.75s Find the Any (Element at index 5)
+    t =   133.04s Find the Any (Element at index 6)
+    t =   133.19s Find the Any (Element at index 7)
+DEMO change color: [(12.0, 190.3333282470703, 48.0, 48.0), (24.0, 202.3333282470703, 24.0, 24.0), (209.0, 254.3333282470703, 48.0, 47.99998474121094), (221.0, 266.3333435058594, 24.0, 24.0), (145.0, 551.3333129882812, 48.0, 48.0), (157.0, 563.3333129882812, 24.0, 24.0), (342.0, 663.3333129882812, 48.0, 48.0), (354.0, 675.3333129882812, 24.0, 24.0)]
+    t =   133.84s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   133.96s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   134.21s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (366.0, 687.3)
+    t =   134.21s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   134.22s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   134.48s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   134.62s     Synthesize event
+    t =   134.63s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   134.70s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   134.74s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   135.09s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   137.00s Waiting 6.0s for Any (First Match) to exist
+    t =   138.03s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   138.03s         Checking existence of `Any (First Match)`
+    t =   138.37s Get all elements bound by index for: Elements matching predicate 'label ==[c] "pink"'
+    t =   138.57s Find the Any (Element at index 0)
+DEMO pink: [(201.0, 745.6666870117188, 64.0, 64.0)]
+    t =   138.71s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   138.75s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   138.80s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (233.0, 777.7)
+    t =   138.80s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   138.81s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   139.01s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   139.21s     Synthesize event
+    t =   139.22s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   139.30s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   139.36s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   139.72s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   142.13s Waiting 6.0s for Any (First Match) to exist
+    t =   143.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   143.17s         Checking existence of `Any (First Match)`
+    t =   143.85s Get all elements bound by index for: Elements matching predicate 'label ==[c] "new game"'
+    t =   143.94s Find the Any (Element at index 0)
+    t =   144.12s Find the Any (Element at index 1)
+DEMO new game: [(66.66666412353516, 607.3333129882812, 48.0, 48.0), (78.66666412353516, 619.3333129882812, 24.0, 24.0)]
+    t =   144.34s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   144.40s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   144.58s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (90.7, 631.3)
+    t =   144.58s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   144.58s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   144.71s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   144.87s     Synthesize event
+    t =   144.88s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   144.99s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   145.29s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   146.33s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   148.87s Requesting snapshot of accessibility hierarchy for app with pid 32780
+    t =   149.15s Requesting snapshot of accessibility hierarchy for app with pid 32780
+    t =   149.29s Waiting 6.0s for Any (First Match) to exist
+    t =   150.35s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   150.35s         Checking existence of `Any (First Match)`
+    t =   152.66s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Privacy policy"'
+    t =   153.54s Find the Any (Element at index 0)
+    t =   153.69s Find the Any (Element at index 1)
+DEMO Privacy policy: [(141.3333282470703, 768.0, 119.33332824707031, 48.0), (153.3333282470703, 782.0, 95.33332824707031, 20.0)]
+    t =   153.90s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   154.01s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   154.15s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (201.0, 792.0)
+    t =   154.15s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   154.16s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   154.27s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   154.48s     Synthesize event
+    t =   154.53s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   154.70s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   154.86s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   155.23s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   155.90s Wait for com.apple.mobilesafari to become Running Foreground
+    t =   161.93s Swipe up Application 'com.apple.mobilesafari'
+    t =   161.93s     Wait for com.apple.mobilesafari to idle
+    t =   162.30s     Find the Application 'com.apple.mobilesafari'
+    t =   162.51s     Check for interrupting elements affecting "Safari" Application
+    t =   162.64s     Synthesize event
+    t =   163.13s     Wait for com.apple.mobilesafari to idle
+    t =   167.33s Checking existence of `Any (First Match)`
+    t =   167.54s Ignoring failure to get hierarchy for remote element in process 33567 (Error getting main window kAXErrorServerNotFound)
+    t =   167.55s Ignoring failure to get hierarchy for remote element in process 33567 (Error getting main window kAXErrorServerNotFound)
+    t =   167.58s Find the Any (First Match)
+    t =   167.64s Ignoring failure to get hierarchy for remote element in process 33567 (Error getting main window kAXErrorServerNotFound)
+    t =   167.64s Ignoring failure to get hierarchy for remote element in process 33567 (Error getting main window kAXErrorServerNotFound)
+    t =   167.70s Tap "breadcrumb" Button
+    t =   167.70s     Wait for com.apple.springboard to idle
+    t =   167.70s     Find the "breadcrumb" Button
+    t =   167.77s Ignoring failure to get hierarchy for remote element in process 33567 (Error getting main window kAXErrorServerNotFound)
+    t =   167.77s Ignoring failure to get hierarchy for remote element in process 33567 (Error getting main window kAXErrorServerNotFound)
+    t =   167.78s     Check for interrupting elements affecting "breadcrumb" Button
+    t =   167.79s         Wait for com.apple.mobilesafari to idle
+    t =   167.96s     Synthesize event
+    t =   168.46s     Wait for com.apple.springboard to idle
+    t =   169.30s Wait for dev.russellcullen.moxcounter.ios to become Running Foreground
+    t =   171.30s Waiting 6.0s for Any (First Match) to exist
+    t =   172.34s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   172.34s         Checking existence of `Any (First Match)`
+    t =   173.44s Get all elements bound by index for: Elements matching predicate 'label ==[c] "2"'
+    t =   173.69s Find the Any (Element at index 0)
+    t =   174.11s Find the Any (Element at index 1)
+DEMO 2: [(24.0, 376.0, 64.66666412353516, 52.0), (51.33333206176758, 390.0, 10.333332061767578, 24.0)]
+    t =   174.53s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   174.61s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   174.73s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (56.5, 402.0)
+    t =   174.73s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   174.73s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   174.91s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   174.99s     Synthesize event
+    t =   174.99s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   175.20s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   175.44s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   175.80s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   177.22s Waiting 6.0s for Any (First Match) to exist
+    t =   178.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   178.27s         Checking existence of `Any (First Match)`
+    t =   179.20s Get all elements bound by index for: Elements matching predicate 'label ==[c] "20"'
+    t =   179.25s Find the Any (Element at index 0)
+    t =   179.63s Find the Any (Element at index 1)
+DEMO 20: [(24.0, 620.0, 82.33333587646484, 52.0), (54.66666793823242, 634.0, 21.000003814697266, 24.0)]
+    t =   179.74s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   179.84s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   179.88s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (65.2, 646.0)
+    t =   179.88s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   179.89s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   180.01s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   180.17s     Synthesize event
+    t =   180.28s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   180.33s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   180.41s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   180.74s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   182.17s Waiting 6.0s for Any (First Match) to exist
+    t =   183.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   183.20s         Checking existence of `Any (First Match)`
+    t =   183.40s Get all elements bound by index for: Elements matching predicate 'label ==[c] "Start new game"'
+    t =   183.63s Find the Any (Element at index 0)
+    t =   183.70s Find the Any (Element at index 1)
+DEMO Start new game: [(24.0, 692.0, 354.0, 56.0), (139.0, 708.0, 124.33334350585938, 24.0)]
+    t =   184.32s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   184.35s Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   184.39s Tap Target Application 'dev.russellcullen.moxcounter.ios'[0.00, 0.00] -> (201.2, 720.0)
+    t =   184.39s     Wait for dev.russellcullen.moxcounter.ios to idle
+    t =   184.40s     Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   184.60s     Check for interrupting elements affecting "Mox Counter" Application
+    t =   184.84s     Synthesize event
+    t =   184.88s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   184.98s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   185.09s         Find the Target Application 'dev.russellcullen.moxcounter.ios'
+    t =   185.42s     Wait for dev.russellcullen.moxcounter.ios to idle
+/Users/runner/work/MoxCounter/MoxCounter/iosApp/DemoUITests/DemoUITests.swift:90: error: -[DemoUITests.DemoUITests testWalkthrough] : XCTAssertEqual failed: ("1") is not equal to ("0")
+    t =   195.21s Tear Down
+Test Case '-[DemoUITests.DemoUITests testWalkthrough]' failed (196.068 seconds).
+Test Suite 'DemoUITests' failed at 2026-12-31 05:29:50.953.
+	 Executed 1 test, with 1 failure (0 unexpected) in 196.068 (196.072) seconds
+Test Suite 'DemoUITests.xctest' failed at 2026-12-31 05:29:50.953.
+	 Executed 1 test, with 1 failure (0 unexpected) in 196.068 (196.072) seconds
+Test Suite 'All tests' failed at 2026-12-31 05:29:50.954.
+	 Executed 1 test, with 1 failure (0 unexpected) in 196.068 (196.078) seconds
+2026-12-31 05:30:42.984 xcodebuild[29594:83176] [MT] IDETestOperationsObserverDebug: 284.717 elapsed -- Testing started completed.
+2026-12-31 05:30:42.986 xcodebuild[29594:83176] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 05:30:42.986 xcodebuild[29594:83176] [MT] IDETestOperationsObserverDebug: 284.717 sec, +284.717 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/derived/Logs/Test/Test-Demo-2026.12.31_05-25-50-+0000.xcresult
+
+Failing tests:
+	DemoUITests.testWalkthrough()
+
+** TEST EXECUTE FAILED **
+
+Testing started

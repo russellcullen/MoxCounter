@@ -21,3 +21,4 @@ kill -INT $recorder
 wait $recorder
 wait $test
 echo "test exit $?" >> /tmp/demo/test.log
+# Needs the privacy policy link from main.

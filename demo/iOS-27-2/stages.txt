@@ -18,3 +18,12 @@
 05:29:45 screenshot exit 0 in 2s, load averages: 198.17 304.00 202.92, System-wide memory free percentage: 57%
 05:29:48 openurl exit 0
 05:30:56 screenshot exit 0
+05:31:26 screenshot exit 0 in 4s, load averages: 284.71 298.02 211.34, System-wide memory free percentage: 54%
+05:31:46 screenshot exit 0 in 4s, load averages: 307.49 302.26 214.87, System-wide memory free percentage: 54%
+05:32:07 screenshot exit 0 in 5s, load averages: 316.88 305.04 217.91, System-wide memory free percentage: 53%
+05:32:25 screenshot exit 0 in 3s, load averages: 252.03 291.20 214.98, System-wide memory free percentage: 53%
+05:32:43 screenshot exit 0 in 3s, load averages: 193.29 275.24 211.03, System-wide memory free percentage: 52%
+05:33:01 screenshot exit 0 in 2s, load averages: 154.17 262.59 207.64, System-wide memory free percentage: 52%
+05:33:01 test starts
+05:34:01 recording
+05:36:40 test exit 65

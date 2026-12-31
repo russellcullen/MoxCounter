@@ -1,0 +1,80 @@
+Attributes: Application, 0x111dfe080, pid: 40673, label: 'Mox Counter'
+Element subtree:
+ →Application, 0x111dfe080, pid: 40673, label: 'Mox Counter'
+    Window (Main), 0x111dfe300, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x111dfe440, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x111dfe580, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x111dfe6c0, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x111dfe800, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x111dfe940, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x111dfea80, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x111dfebc0, {{0.0, 0.0}, {390.0, 844.0}}
+                ScrollView, 0x111dfed00, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x111dfee40, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x111dfef80, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x111dff0c0, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x111dff200, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x111dff340, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x111dff480, {{0.0, 0.0}, {390.0, 844.0}}
+            ScrollView, 0x111dff5c0, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x111dff700, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x111dff840, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x111dff980, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x111dffac0, {{0.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x111dffc00, {{0.0, 218.0}, {390.0, 592.0}}
+                    Other, 0x111dffd40, {{0.0, 218.0}, {390.0, 626.0}}
+                    Button, 0x111dffe80, {{171.0, 218.0}, {48.0, 48.0}}, label: 'Drag handle'
+                      Other, 0x111de1a40, {{179.0, 240.0}, {32.0, 4.0}}, label: 'Drag handle'
+                    Other, 0x111e18000, {{0.0, 266.0}, {390.0, 544.0}}
+                      Other, 0x111e18140, {{24.0, 266.0}, {119.3, 32.0}}, label: 'New game'
+                      Other, 0x111e18280, {{24.0, 318.0}, {50.0, 20.0}}, label: 'Players'
+                      Other, 0x111e183c0, {{24.0, 346.0}, {342.0, 52.0}}
+                      Button, 0x111e18500, {{24.0, 346.0}, {62.0, 52.0}}, label: '2'
+                        StaticText, 0x111e18640, {{50.0, 360.0}, {10.3, 24.0}}, label: '2'
+                      Button, 0x111e18780, {{94.0, 346.0}, {62.0, 52.0}}, label: '3'
+                        StaticText, 0x111e188c0, {{119.7, 360.0}, {10.7, 24.0}}, label: '3'
+                      Button, 0x111e18a00, {{164.0, 346.0}, {62.0, 52.0}}, label: '4', Selected
+                        StaticText, 0x111e18b40, {{189.7, 360.0}, {11.0, 24.0}}, label: '4'
+                      Button, 0x111e18c80, {{234.0, 346.0}, {62.0, 52.0}}, label: '5'
+                        StaticText, 0x111e18dc0, {{259.7, 360.0}, {10.7, 24.0}}, label: '5'
+                      Button, 0x111e18f00, {{304.0, 346.0}, {62.0, 52.0}}, label: '6'
+                        StaticText, 0x111e19040, {{329.7, 360.0}, {10.7, 24.0}}, label: '6'
+                      Other, 0x111e19180, {{24.0, 418.0}, {38.7, 20.0}}, label: 'Seats'
+                      Other, 0x111e192c0, {{24.0, 446.0}, {342.0, 96.0}}
+                      Button, 0x111e19400, {{24.0, 446.0}, {167.0, 96.0}}, label: 'Everyone on the sides'
+                        Other, 0x111e19540, {{22.7, 451.7}, {48.0, 48.0}}
+                        Other, 0x111e19680, {{45.7, 451.7}, {48.0, 48.0}}
+                        StaticText, 0x111e197c0, {{92.0, 474.0}, {87.0, 40.0}}, label: 'Everyone on the sides'
+                        Other, 0x111e19900, {{22.7, 488.7}, {48.0, 48.0}}
+                        Other, 0x111e19a40, {{45.7, 488.7}, {48.0, 48.0}}
+                      Button, 0x111e19b80, {{199.0, 446.0}, {167.0, 96.0}}, label: 'One player at each end', Selected
+                        Other, 0x111e19cc0, {{209.0, 442.7}, {48.0, 48.0}}
+                        StaticText, 0x111e19e00, {{267.0, 474.0}, {87.0, 40.0}}, label: 'One player at each end'
+                        Other, 0x111e19f40, {{197.7, 470.0}, {48.0, 48.0}}
+                        Other, 0x111e1a080, {{220.7, 470.0}, {48.0, 48.0}}
+                        Other, 0x111e1a1c0, {{209.0, 497.7}, {48.0, 48.0}}
+                      Other, 0x111e1a300, {{24.0, 562.0}, {80.0, 20.0}}, label: 'Starting life'
+                      Other, 0x111e1a440, {{24.0, 590.0}, {342.0, 52.0}}
+                      Button, 0x111e1a580, {{24.0, 590.0}, {79.3, 52.0}}, label: '20'
+                        StaticText, 0x111e1a6c0, {{53.3, 604.0}, {21.0, 24.0}}, label: '20'
+                      Button, 0x111e1a800, {{111.3, 590.0}, {79.3, 52.0}}, label: '30'
+                        StaticText, 0x111e1a940, {{140.3, 604.0}, {21.3, 24.0}}, label: '30'
+                      Button, 0x111e1aa80, {{198.7, 590.0}, {79.7, 52.0}}, label: '40', Selected
+                        StaticText, 0x111e1abc0, {{227.7, 604.0}, {21.7, 24.0}}, label: '40'
+                      Button, 0x111e1ad00, {{286.3, 590.0}, {79.7, 52.0}}, label: '60'
+                        StaticText, 0x111e1ae40, {{315.7, 604.0}, {21.3, 24.0}}, label: '60'
+                      Button, 0x111e1af80, {{24.0, 662.0}, {342.0, 56.0}}, label: 'Start new game'
+                        StaticText, 0x111e1b0c0, {{133.0, 678.0}, {124.3, 24.0}}, label: 'Start new game'
+                      Button, 0x111e1b200, {{135.3, 738.0}, {119.3, 48.0}}, label: 'Privacy policy'
+                        StaticText, 0x111e1b340, {{147.3, 752.0}, {95.3, 20.0}}, label: 'Privacy policy'
+                    Button, 0x111e1b480, {{0.0, 0.0}, {390.0, 218.0}}, label: 'Close sheet'
+    Window, 0x111e1b5c0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x111e1b700, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x111e1b840, {{0.0, 0.0}, {390.0, 844.0}}
+Path to element:
+ →Application, 0x111dfe080, pid: 40673, label: 'Mox Counter'
+Query chain:
+ →Find: Target Application 'dev.russellcullen.moxcounter.ios'
+  Output: {
+    Application, 0x111e1b980, pid: 40673, label: 'Mox Counter'
+  }
